@@ -20,5 +20,25 @@
   "item.bakersbounty.gritty_flour_sac": "Sac of Gritty Flour",
   "item.bakersbounty.coarse_flour_sac": "Sac of Coarse Flour",
   "item.bakersbounty.ground_stone": "Ground Stone",
+
+  "item.bakersbounty.sickle": "Sickle",
+
+  "item.bakersbounty.wheat_sheaf": "Wheat Sheaf",
+  "item.bakersbounty.einkorn_sheaf": "Einkorn Sheaf",
+  "item.bakersbounty.dried_wheat_sheaf": "Dried Wheat Sheaf",
+  "item.bakersbounty.dried_einkorn_sheaf": "Dried Einkorn Sheaf",
+
+  "item.bakersbounty.wheat_stook": "Wheat Stook",
+  "block.bakersbounty.wheat_stook": "Wheat Stook",
+  "item.bakersbounty.einkorn_stook": "Einkorn Stook",
+  "block.bakersbounty.einkorn_stook": "Einkorn Stook",
+  "item.bakersbounty.dried_wheat_stook": "Dried Wheat Stook",
+  "block.bakersbounty.dried_wheat_stook": "Dried Wheat Stook",
+  "item.bakersbounty.dried_einkorn_stook": "Dried Einkorn Stook",
+  "block.bakersbounty.dried_einkorn_stook": "Dried Einkorn Stook",
+
+  "item.bakersbounty.threshing_pile": "Threshing Pile",
+  "block.bakersbounty.threshing_pile": "Threshing Pile",
+
   "itemGroup.bakersbounty": "Baker's Bounty"
 }

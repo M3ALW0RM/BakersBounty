@@ -3,6 +3,7 @@ package com.mcmodders.bakersbounty.registry;
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.blockentities.QuernBlockEntity;
 import com.mcmodders.bakersbounty.blockentities.StookBlockEntity;
+import com.mcmodders.bakersbounty.blockentities.ThreshingPileBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -21,5 +22,10 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("stook", () ->
                     BlockEntityType.Builder.of(StookBlockEntity::new,
                                     ModBlocks.WHEAT_STOOK.get(), ModBlocks.EINKORN_STOOK.get())
+                            .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ThreshingPileBlockEntity>> THRESHING_PILE =
+            BLOCK_ENTITIES.register("threshing_pile", () ->
+                    BlockEntityType.Builder.of(ThreshingPileBlockEntity::new, ModBlocks.THRESHING_PILE.get())
                             .build(null));
 }

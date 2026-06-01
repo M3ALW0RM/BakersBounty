@@ -83,6 +83,8 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
                                 .add(LootItem.lootTableItem(ModItems.DRIED_EINKORN_SHEAF.get())
                                         .apply(SetItemCountFunction.setCount(ConstantValue.exactly(4.0F)))))));
 
+        // Threshing pile drops are handled in onRemove — empty loot table here
+        this.add(ModBlocks.THRESHING_PILE.get(), block -> LootTable.lootTable());
     }
 
     @Override

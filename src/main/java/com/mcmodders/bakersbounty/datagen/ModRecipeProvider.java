@@ -90,5 +90,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
                 .save(output);
 
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHEAT_SEEDS, 2)
+                .requires(ModItems.DRIED_WHEAT_SHEAF)
+                .unlockedBy("has_dried_wheat_sheaf", has(ModItems.DRIED_WHEAT_SHEAF))
+                .save(output, BakersBounty.MODID + ":dried_wheat_sheaf_to_seeds");
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.EINKORN_SEEDS.get(), 2)
+                .requires(ModItems.DRIED_EINKORN_SHEAF)
+                .unlockedBy("has_dried_einkorn_sheaf", has(ModItems.DRIED_EINKORN_SHEAF))
+                .save(output, BakersBounty.MODID + ":dried_einkorn_sheaf_to_seeds");
+
     }
 }

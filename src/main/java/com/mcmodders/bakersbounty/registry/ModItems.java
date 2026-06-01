@@ -1,10 +1,12 @@
 package com.mcmodders.bakersbounty.registry;
 
 import com.mcmodders.bakersbounty.BakersBounty;
+import com.mcmodders.bakersbounty.items.DriedSheafItem;
 import com.mcmodders.bakersbounty.items.EinkornSeedItem;
 import com.mcmodders.bakersbounty.items.GroundStoneItem;
 import com.mcmodders.bakersbounty.items.SheafItem;
 import com.mcmodders.bakersbounty.items.SickleItem;
+import com.mcmodders.bakersbounty.blockentities.ThreshingPileBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
@@ -62,8 +64,10 @@ ModItems {
             () -> new SheafItem(ModBlocks.WHEAT_STOOK, new Item.Properties()));
     public static final DeferredItem<Item> EINKORN_SHEAF = ITEMS.register("einkorn_sheaf",
             () -> new SheafItem(ModBlocks.EINKORN_STOOK, new Item.Properties()));
-    public static final DeferredItem<Item> DRIED_WHEAT_SHEAF = ITEMS.registerSimpleItem("dried_wheat_sheaf");
-    public static final DeferredItem<Item> DRIED_EINKORN_SHEAF = ITEMS.registerSimpleItem("dried_einkorn_sheaf");
+    public static final DeferredItem<Item> DRIED_WHEAT_SHEAF = ITEMS.register("dried_wheat_sheaf",
+            () -> new DriedSheafItem(ThreshingPileBlockEntity.GRAIN_WHEAT, new Item.Properties()));
+    public static final DeferredItem<Item> DRIED_EINKORN_SHEAF = ITEMS.register("dried_einkorn_sheaf",
+            () -> new DriedSheafItem(ThreshingPileBlockEntity.GRAIN_EINKORN, new Item.Properties()));
 
     public static final DeferredItem<Item> SICKLE = ITEMS.register("sickle",
             () -> new SickleItem(new Item.Properties().durability(64)));
@@ -78,6 +82,9 @@ ModItems {
             () -> new BlockItem(ModBlocks.DRIED_WHEAT_STOOK.get(), new Item.Properties()));
     public static final DeferredItem<Item> DRIED_EINKORN_STOOK = ITEMS.register("dried_einkorn_stook",
             () -> new BlockItem(ModBlocks.DRIED_EINKORN_STOOK.get(), new Item.Properties()));
+
+    public static final DeferredItem<Item> THRESHING_PILE = ITEMS.register("threshing_pile",
+            () -> new BlockItem(ModBlocks.THRESHING_PILE.get(), new Item.Properties()));
 
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, BakersBounty.MODID);
@@ -107,6 +114,7 @@ ModItems {
                 output.accept(ModItems.EINKORN_STOOK.get());
                 output.accept(ModItems.DRIED_WHEAT_STOOK.get());
                 output.accept(ModItems.DRIED_EINKORN_STOOK.get());
+                output.accept(ModItems.THRESHING_PILE.get());
             }).build());
 
     public static void register(IEventBus eventBus) {

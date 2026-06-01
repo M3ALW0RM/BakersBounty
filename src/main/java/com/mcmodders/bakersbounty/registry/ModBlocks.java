@@ -3,6 +3,7 @@ package com.mcmodders.bakersbounty.registry;
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.blocks.QuernBlock;
 import com.mcmodders.bakersbounty.blocks.StookBlock;
+import com.mcmodders.bakersbounty.blocks.ThreshingPileBlock;
 import com.mcmodders.bakersbounty.world.level.block.EinkornBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
@@ -54,6 +55,13 @@ public class ModBlocks {
             () -> new Block(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BROWN)
                     .strength(0.8f)
+                    .ignitedByLava()
+                    .noOcclusion()));
+
+    public static final DeferredBlock<Block> THRESHING_PILE = BLOCKS.register("threshing_pile",
+            () -> new ThreshingPileBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BROWN)
+                    .strength(0.5f)
                     .ignitedByLava()
                     .noOcclusion()));
 
