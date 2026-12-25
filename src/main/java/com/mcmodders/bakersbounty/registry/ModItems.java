@@ -14,8 +14,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
-public class
-ModItems {
+public class ModItems {
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(BakersBounty.MODID);
 
@@ -110,10 +109,7 @@ ModItems {
             }).build());
 
     public static void register(IEventBus eventBus) {
-        System.out.println("Registering Baker's Bounty items...");
         ITEMS.register(eventBus);
-        System.out.println("Registering Baker's Bounty creative tab...");
         CREATIVE_MODE_TABS.register(eventBus);
-        System.out.println("Registration complete!");
     }
 }

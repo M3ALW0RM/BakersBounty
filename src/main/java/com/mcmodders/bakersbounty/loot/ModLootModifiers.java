@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 
 /**
  * Registry for Global Loot Modifiers
- * Handles registration of both Swap and SwapOrAdd modifiers
+ * Handles registration of the swap and sickle harvest modifiers
  */
 public class ModLootModifiers {
 
@@ -24,10 +24,6 @@ public class ModLootModifiers {
 
     public static final Supplier<MapCodec<SickleLootModifier>> SICKLE_HARVEST =
             GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("sickle_harvest", () -> SickleLootModifier.CODEC);
-
-    // Register the SwapOrAdd modifier serializer
-    //public static final Supplier<Codec<SwapOrAddLootModifier>> SWAP_OR_ADD =
-    //        LOOT_MODIFIERS.register("swap_or_add", () -> SwapOrAddLootModifier.Serializer.CODEC);
 
     /**
      * Register all loot modifiers

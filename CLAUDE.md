@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **Mod ID:** `bakersbounty`
 - **Package:** `com.mcmodders.bakersbounty`
-- **Platform:** NeoForge 21.1.209, Java 21
+- **Platform:** NeoForge 21.1.230, Java 21
 
 ## Build Commands
 
@@ -35,8 +35,8 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 
 ### Entry Points
 
-- **`BakersBounty.java`** — Main `@Mod` class. Wires all registries to the mod event bus and registers the common config.
-- **`BakersBountyClient.java`** — `@Mod(dist = Dist.CLIENT)` class. Registers the config screen. Client-only setup (render layers) lives in `ClientEvents.java`.
+- **`BakersBounty.java`** — Main `@Mod` class. Wires all registries to the mod event bus.
+- **`client/ClientEvents.java`** — Client-only setup: render layers, block entity renderers, extra models.
 
 ### Registry Pattern
 
@@ -57,7 +57,7 @@ Each registry class has a `register(IEventBus)` method called from `BakersBounty
 Blocks that need state go in `blocks/`, block entities in `blockentities/`. The Quern is the reference implementation:
 
 - `QuernBlock` extends `BaseEntityBlock`, implements `MapCodec`, holds a `FACING` `DirectionProperty`, and handles `useWithoutItem` interaction to drive the block entity.
-- `QuernBlockEntity` stores `inputItem`, `outputItem`, and `grindingProgress`. It uses `HolderLookup.Provider` in `saveAdditional`/`loadAdditional` and sends client updates via `ClientboundBlockEntityDataPacket`.
+- `QuernBlockEntity` stores `inputItem` and `grindingProgress`. It uses `HolderLookup.Provider` in `saveAdditional`/`loadAdditional` and sends client updates via `ClientboundBlockEntityDataPacket`.
 - `QuernBlockEntityRenderer` renders the floating item above the block. Registered in `ClientEvents.registerRenderers`.
 
 ### Custom Recipe Type Pattern
@@ -83,7 +83,7 @@ Blocks that need state go in `blocks/`, block entities in `blockentities/`. The 
 ### Client / Server Split
 
 - Server-only logic stays in `blocks/`, `blockentities/`, `recipes/`, `loot/`.
-- Client-only code lives under `client/` and is guarded by `@EventBusSubscriber(value = Dist.CLIENT)` or `@Mod(dist = Dist.CLIENT)`.
+- Client-only code lives under `client/` and is guarded by `@EventBusSubscriber(value = Dist.CLIENT)`.
 
 ## Critical NeoForge Gotchas
 
@@ -106,4 +106,7 @@ Blocks that need state go in `blocks/`, block entities in `blockentities/`. The 
 | SwapLootModifier (grass → einkorn seeds) | Implemented |
 | Creative tab with all items | Implemented |
 | Wheat threshing recipe | Implemented (shapeless) |
+| Sickle, sheaves, stooks and sun drying | Implemented |
+| Swappable millstones | Not yet started (quern always has one) |
+| Kneading Table, bread shapes, Fare, freshness | Not yet started |
 | Mill, Bread Oven, Sourdough Starter | Not yet started |
