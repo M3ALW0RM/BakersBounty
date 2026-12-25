@@ -5,9 +5,14 @@
     {
       "item": "bakersbounty:coarse_flour_sac"
     },
-    {
-      "item": "minecraft:water_bucket"
-    }
+    [
+      {
+        "item": "bakersbounty:water_bowl"
+      },
+      {
+        "item": "minecraft:water_bucket"
+      }
+    ]
   ],
   "result": {
     "count": 3,

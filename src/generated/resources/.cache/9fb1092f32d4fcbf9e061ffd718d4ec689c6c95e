@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-25T05:51:52.749636199	Recipes
+// 1.21.1	2026-12-25T06:03:24.297739573	Recipes
 2267b570c468e7bd22bd80aaf8a86a80c2a98b45 data/bakersbounty/advancement/recipes/decorations/quern.json
 67d92f4da6dfbaf4aab2463f8a6707efa10ae264 data/bakersbounty/advancement/recipes/food/coarse_flat_bread.json
 0863874f2623c4984123e7d836dae48798778c3f data/bakersbounty/advancement/recipes/food/coarse_flat_dough.json
@@ -14,12 +14,12 @@ f43951735fac17778fd9a3b43aa678f49f24e060 data/bakersbounty/advancement/recipes/m
 dddc1100564413ee24f69946cfd590f5aa449e4f data/bakersbounty/advancement/recipes/tools/ground_stone.json
 7c7cd0755c193936061c164ff193ccda619d7839 data/bakersbounty/advancement/recipes/tools/sickle.json
 746bb6fa04b7e5743cb205232b3399a09b917af6 data/bakersbounty/recipe/coarse_flat_bread.json
-f88b8450c43d92f46409e7e40b0d00e6326f4726 data/bakersbounty/recipe/coarse_flat_dough.json
+ab15260301acd091384b945c0be5a4744bfb33f7 data/bakersbounty/recipe/coarse_flat_dough.json
 085f509b32f918303adc4a87e795e96ee301b3c8 data/bakersbounty/recipe/coarse_flour_sac.json
 af29a00599d4853b8b08cbd798fa5275dfe2a331 data/bakersbounty/recipe/dried_einkorn_sheaf_to_seeds.json
 21e74a9b331b7549402160202bc9ffd8b3fefeaa data/bakersbounty/recipe/dried_wheat_sheaf_to_seeds.json
 f71c052805419aa8d54aef35d7677ce53545e618 data/bakersbounty/recipe/gritty_flat_bread.json
-2cc14c98fa537528b0eae6504596a04c4ba0b29c data/bakersbounty/recipe/gritty_flat_dough.json
+1679f0d22b053cd3b0b807a6a37df10bf55ae2a6 data/bakersbounty/recipe/gritty_flat_dough.json
 2a3a7d382a44377e1bc8b5629e6dcc229e2624b1 data/bakersbounty/recipe/gritty_flour_sac.json
 00de7e97ac621a62bf624aa5ef6744dde5320a13 data/bakersbounty/recipe/ground_stone.json
 7621ad034fce62c42de03e7445656dd5d63ad864 data/bakersbounty/recipe/quern.json

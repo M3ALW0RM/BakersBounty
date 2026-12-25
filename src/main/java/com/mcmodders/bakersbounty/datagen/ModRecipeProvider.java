@@ -99,11 +99,11 @@ public class ModRecipeProvider extends RecipeProvider {
 
     }
 
-    /** Flour sac + water = 3 dough, and each dough bakes into one flatbread on a campfire. */
+    /** Flour sac + a bowl or bucket of water = 3 dough, and each dough bakes into one flatbread on a campfire. */
     private static void flatbread(RecipeOutput output, ItemLike flourSac, ItemLike dough, ItemLike bread) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, dough, 3)
                 .requires(flourSac)
-                .requires(Items.WATER_BUCKET)
+                .requires(Ingredient.of(ModItems.WATER_BOWL, Items.WATER_BUCKET))
                 .unlockedBy("has_flour_sac", has(flourSac))
                 .save(output);
 
