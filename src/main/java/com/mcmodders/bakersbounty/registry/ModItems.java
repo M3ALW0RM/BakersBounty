@@ -38,7 +38,7 @@ ModItems {
 
     public static final DeferredItem<Item> COARSE_FLATBREAD = ITEMS.registerSimpleItem(
             "coarse_flat_bread",
-            new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(4.8F).build()));
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.4F).build()));
 
     public static final DeferredItem<Item> GRITTY_FLAT_DOUGH = ITEMS.registerSimpleItem(
             "gritty_flat_dough",
@@ -46,7 +46,7 @@ ModItems {
 
     public static final DeferredItem<Item> GRITTY_FLATBREAD = ITEMS.registerSimpleItem(
             "gritty_flat_bread",
-            new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(4F).build()));
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.4F).build()));
 
     public static final DeferredItem<Item> GRITTY_FLOUR_SAC = ITEMS.registerSimpleItem(
             "gritty_flour_sac",

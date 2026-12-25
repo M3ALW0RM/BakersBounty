@@ -14,7 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class StookBlockEntity extends BlockEntity {
 
-    private static final int DRYING_TICKS_REQUIRED = 200;
+    // Roughly one full day of sunshine
+    private static final int DRYING_TICKS_REQUIRED = 12_000;
     private int dryingProgress = 0;
 
     public StookBlockEntity(BlockPos pos, BlockState blockState) {
@@ -22,6 +23,8 @@ public class StookBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, StookBlockEntity blockEntity) {
+        if (!isInSunlight(level, pos)) return;
+
         blockEntity.dryingProgress++;
         blockEntity.setChanged();
         if (blockEntity.dryingProgress >= DRYING_TICKS_REQUIRED) {
@@ -30,6 +33,12 @@ public class StookBlockEntity extends BlockEntity {
                     : ModBlocks.DRIED_EINKORN_STOOK.get().defaultBlockState();
             level.setBlock(pos, driedState, 3);
         }
+    }
+
+    private static boolean isInSunlight(Level level, BlockPos pos) {
+        // Checked from the block above: the stook's full-cube shape dims the sky light at its own position
+        BlockPos above = pos.above();
+        return level.isDay() && level.canSeeSky(above) && !level.isRainingAt(above);
     }
 
     @Override

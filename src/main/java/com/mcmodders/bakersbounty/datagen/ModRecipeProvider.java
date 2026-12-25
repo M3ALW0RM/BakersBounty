@@ -9,6 +9,7 @@ import net.minecraft.data.recipes.*;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.Tags;
 
 import java.util.concurrent.CompletableFuture;
@@ -29,11 +30,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
 
-        // Simple wheat flour recipe: 1 cobblestone + 1 wheat seed = 1 wheat flour
+        // Hand grinding: ground stone (kept) + 1 wheat or einkorn seed = 1 gritty flour
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.GRITTY_WHEAT_FLOUR.get())
                 .requires(ModItems.GROUND_STONE)
-                .requires(Items.WHEAT_SEEDS)
+                .requires(Ingredient.of(Items.WHEAT_SEEDS, ModItems.EINKORN_SEEDS))
                 .unlockedBy("has_wheat_seeds", has(Items.WHEAT_SEEDS))
+                .unlockedBy("has_einkorn_seeds", has(ModItems.EINKORN_SEEDS))
                 .unlockedBy("has_ground_stone", has(ModItems.GROUND_STONE))
                 .save(output, BakersBounty.MODID + ":wheat_flour_grinding");
 
@@ -54,8 +56,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
         QuernRecipeBuilder.grinding(RecipeCategory.FOOD, ModItems.COARSE_WHEAT_FLOUR.get())
-                .requires(Items.WHEAT_SEEDS)
+                .requires(Ingredient.of(Items.WHEAT_SEEDS, ModItems.EINKORN_SEEDS))
                 .unlockedBy("has_wheat_seeds", has(Items.WHEAT_SEEDS))
+                .unlockedBy("has_einkorn_seeds", has(ModItems.EINKORN_SEEDS))
                 .unlockedBy("has_quern", has(ModBlocks.QUERN.get()))
                 .save(output, "wheat_seeds_to_flour");
 
@@ -90,12 +93,13 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
                 .save(output);
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHEAT_SEEDS, 2)
+        // Sheaves out-yield breaking the crop by hand, which is the reward for cutting and drying
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHEAT_SEEDS, 6)
                 .requires(ModItems.DRIED_WHEAT_SHEAF)
                 .unlockedBy("has_dried_wheat_sheaf", has(ModItems.DRIED_WHEAT_SHEAF))
                 .save(output, BakersBounty.MODID + ":dried_wheat_sheaf_to_seeds");
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.EINKORN_SEEDS.get(), 2)
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.EINKORN_SEEDS.get(), 4)
                 .requires(ModItems.DRIED_EINKORN_SHEAF)
                 .unlockedBy("has_dried_einkorn_sheaf", has(ModItems.DRIED_EINKORN_SHEAF))
                 .save(output, BakersBounty.MODID + ":dried_einkorn_sheaf_to_seeds");

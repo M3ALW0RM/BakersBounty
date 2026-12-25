@@ -1,8 +1,13 @@
 {
   "type": "bakersbounty:quern_grinding",
-  "ingredient": {
-    "item": "minecraft:wheat_seeds"
-  },
+  "ingredient": [
+    {
+      "item": "minecraft:wheat_seeds"
+    },
+    {
+      "item": "bakersbounty:einkorn_seeds"
+    }
+  ],
   "result": {
     "count": 1,
     "id": "bakersbounty:coarse_wheat_flour"
