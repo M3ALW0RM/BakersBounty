@@ -27,7 +27,9 @@ public class QuernBlockEntity extends BlockEntity {
     private ItemStack inputItem = ItemStack.EMPTY;
     private ItemStack outputItem = ItemStack.EMPTY;
     private int grindingProgress = 0;
-    private int maxGrindingProgress = 3; // Number of right-clicks needed
+    private int maxGrindingProgress = 3;
+    private boolean hasMillstone = true; // placeholder until millstone install system is implemented
+    private long lastGrindGameTime = -1;
 
     public QuernBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.QUERN.get(), pos, blockState);
@@ -64,6 +66,7 @@ public class QuernBlockEntity extends BlockEntity {
 
     public void grind() {
         if (!inputItem.isEmpty() && outputItem.isEmpty()) {
+            if (level != null) lastGrindGameTime = level.getGameTime();
             grindingProgress++;
 
             if (grindingProgress >= maxGrindingProgress) {
@@ -153,6 +156,18 @@ public class QuernBlockEntity extends BlockEntity {
         return maxGrindingProgress == 0 ? 0 : (float) grindingProgress / maxGrindingProgress;
     }
 
+    public boolean hasMillstone() {
+        return hasMillstone;
+    }
+
+    public boolean isGrinding() {
+        return !inputItem.isEmpty() && grindingProgress > 0;
+    }
+
+    public long getLastGrindGameTime() {
+        return lastGrindGameTime;
+    }
+
     public void drops() {
         SimpleContainer inventory = new SimpleContainer(2);
         inventory.setItem(0, inputItem);
@@ -169,6 +184,8 @@ public class QuernBlockEntity extends BlockEntity {
         tag.put("InputItem", inputItem.saveOptional(registries));
         tag.put("OutputItem", outputItem.saveOptional(registries));
         tag.putInt("GrindingProgress", grindingProgress);
+        tag.putBoolean("HasMillstone", hasMillstone);
+        tag.putLong("LastGrindGameTime", lastGrindGameTime);
     }
 
     @Override
@@ -177,6 +194,8 @@ public class QuernBlockEntity extends BlockEntity {
         inputItem = ItemStack.parseOptional(registries, tag.getCompound("InputItem"));
         outputItem = ItemStack.parseOptional(registries, tag.getCompound("OutputItem"));
         grindingProgress = tag.getInt("GrindingProgress");
+        if (tag.contains("HasMillstone")) hasMillstone = tag.getBoolean("HasMillstone");
+        if (tag.contains("LastGrindGameTime")) lastGrindGameTime = tag.getLong("LastGrindGameTime");
     }
 
     @Override
