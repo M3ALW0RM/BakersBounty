@@ -1,16 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "bakersbounty:coarse_flour_sac"
-    },
-    {
-      "item": "minecraft:water_bucket"
-    }
-  ],
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "bakersbounty:coarse_flat_dough"
+  },
   "result": {
-    "count": 3,
+    "count": 1,
     "id": "bakersbounty:coarse_flat_bread"
   }
 }

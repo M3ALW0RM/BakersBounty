@@ -101,7 +101,7 @@ Blocks that need state go in `blocks/`, block entities in `blockentities/`. The 
 | Ground Stone item (crafting remainder) | Implemented |
 | Quern block + block entity + renderer | Implemented |
 | Flour items (gritty, coarse) + flour sacs | Implemented |
-| Flatbread items + dough items | Implemented |
+| Flatbread: flour sac + water bucket = 3 dough, dough bakes on a campfire | Implemented |
 | QuernRecipe custom recipe type | Implemented |
 | SwapLootModifier (grass → einkorn seeds) | Implemented |
 | Creative tab with all items | Implemented |
