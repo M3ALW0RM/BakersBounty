@@ -5,9 +5,14 @@
     {
       "item": "bakersbounty:ground_stone"
     },
-    {
-      "item": "minecraft:wheat_seeds"
-    }
+    [
+      {
+        "item": "minecraft:wheat_seeds"
+      },
+      {
+        "item": "bakersbounty:einkorn_seeds"
+      }
+    ]
   ],
   "result": {
     "count": 1,

@@ -1,12 +1,4 @@
 {
-  "bakersbounty.configuration.title": "Baker's Bounty Configs",
-  "bakersbounty.configuration.section.bakersbounty.common.toml": "Baker's Bounty Configs",
-  "bakersbounty.configuration.section.bakersbounty.common.toml.title": "Baker's Bounty Configs",
-  "bakersbounty.configuration.items": "Item List",
-  "bakersbounty.configuration.logDirtBlock": "Log Dirt Block",
-  "bakersbounty.configuration.magicNumberIntroduction": "Magic Number Text",
-  "bakersbounty.configuration.magicNumber": "Magic Number",
-
   "item.bakersbounty.coarse_wheat_flour": "Coarse Wheat Flour",
   "item.bakersbounty.gritty_wheat_flour": "Gritty Wheat Flour",
   "item.bakersbounty.einkorn_seeds": "Einkorn Seeds",
@@ -16,7 +8,6 @@
   "item.bakersbounty.coarse_flat_dough": "Coarse Flatbread Dough",
   "item.bakersbounty.gritty_flat_bread": "Gritty Flatbread",
   "item.bakersbounty.coarse_flat_bread": "Coarse Flatbread",
-  "item.bakersbounty.flour_sac": "Sac of Flour",
   "item.bakersbounty.gritty_flour_sac": "Sac of Gritty Flour",
   "item.bakersbounty.coarse_flour_sac": "Sac of Coarse Flour",
   "item.bakersbounty.ground_stone": "Ground Stone",
@@ -36,9 +27,6 @@
   "block.bakersbounty.dried_wheat_stook": "Dried Wheat Stook",
   "item.bakersbounty.dried_einkorn_stook": "Dried Einkorn Stook",
   "block.bakersbounty.dried_einkorn_stook": "Dried Einkorn Stook",
-
-  "item.bakersbounty.threshing_pile": "Threshing Pile",
-  "block.bakersbounty.threshing_pile": "Threshing Pile",
 
   "itemGroup.bakersbounty": "Baker's Bounty"
 }
