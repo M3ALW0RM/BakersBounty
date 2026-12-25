@@ -3,7 +3,13 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "bakersbounty:coarse_flour_sac"
+      "item": "bakersbounty:coarse_wheat_flour"
+    },
+    {
+      "item": "bakersbounty:coarse_wheat_flour"
+    },
+    {
+      "item": "bakersbounty:coarse_wheat_flour"
     },
     [
       {
@@ -15,7 +21,7 @@
     ]
   ],
   "result": {
-    "count": 3,
+    "count": 1,
     "id": "bakersbounty:coarse_flat_dough"
   }
 }

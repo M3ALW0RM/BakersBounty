@@ -68,14 +68,24 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_wheat_flour", has(ModItems.COARSE_WHEAT_FLOUR))
                 .save(output);
 
-        flatbread(output, ModItems.COARSE_FLOUR_SAC, ModItems.COARSE_FLAT_DOUGH, ModItems.COARSE_FLATBREAD);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.COARSE_WHEAT_FLOUR.get(), 9)
+                .requires(ModItems.COARSE_FLOUR_SAC)
+                .unlockedBy("has_flour_sac", has(ModItems.COARSE_FLOUR_SAC))
+                .save(output, BakersBounty.MODID + ":coarse_wheat_flour_from_sac");
+
+        flatbread(output, ModItems.COARSE_WHEAT_FLOUR, ModItems.COARSE_FLAT_DOUGH, ModItems.COARSE_FLATBREAD);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.GRITTY_FLOUR_SAC.get(), 1)
                 .requires(ModItems.GRITTY_WHEAT_FLOUR, 9)
                 .unlockedBy("has_wheat_flour", has(ModItems.GRITTY_WHEAT_FLOUR))
                 .save(output);
 
-        flatbread(output, ModItems.GRITTY_FLOUR_SAC, ModItems.GRITTY_FLAT_DOUGH, ModItems.GRITTY_FLATBREAD);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.GRITTY_WHEAT_FLOUR.get(), 9)
+                .requires(ModItems.GRITTY_FLOUR_SAC)
+                .unlockedBy("has_flour_sac", has(ModItems.GRITTY_FLOUR_SAC))
+                .save(output, BakersBounty.MODID + ":gritty_wheat_flour_from_sac");
+
+        flatbread(output, ModItems.GRITTY_WHEAT_FLOUR, ModItems.GRITTY_FLAT_DOUGH, ModItems.GRITTY_FLATBREAD);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.SICKLE.get())
                 .pattern(" I")
@@ -99,12 +109,12 @@ public class ModRecipeProvider extends RecipeProvider {
 
     }
 
-    /** Flour sac + a bowl or bucket of water = 3 dough, and each dough bakes into one flatbread on a campfire. */
-    private static void flatbread(RecipeOutput output, ItemLike flourSac, ItemLike dough, ItemLike bread) {
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, dough, 3)
-                .requires(flourSac)
+    /** 3 flour + a bowl or bucket of water = 1 dough, and each dough bakes into one flatbread on a campfire. */
+    private static void flatbread(RecipeOutput output, ItemLike flour, ItemLike dough, ItemLike bread) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, dough)
+                .requires(flour, 3)
                 .requires(Ingredient.of(ModItems.WATER_BOWL, Items.WATER_BUCKET))
-                .unlockedBy("has_flour_sac", has(flourSac))
+                .unlockedBy("has_flour", has(flour))
                 .save(output);
 
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(dough), RecipeCategory.FOOD, bread, 0.35F, 600)

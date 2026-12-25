@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_flour_sac": {
+    "has_flour": {
       "conditions": {
         "items": [
           {
-            "items": "bakersbounty:gritty_flour_sac"
+            "items": "bakersbounty:gritty_wheat_flour"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_flour_sac"
+      "has_flour"
     ]
   ],
   "rewards": {
