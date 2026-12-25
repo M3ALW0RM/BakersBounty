@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bakersbounty:coarse_wheat_flour"
+    },
+    {
+      "item": "bakersbounty:coarse_wheat_flour"
+    },
+    {
+      "item": "bakersbounty:coarse_wheat_flour"
+    },
+    [
+      {
+        "item": "bakersbounty:water_bowl"
+      },
+      {
+        "item": "minecraft:water_bucket"
+      }
+    ]
+  ],
+  "result": {
+    "count": 1,
+    "id": "bakersbounty:coarse_flat_dough"
+  }
+}

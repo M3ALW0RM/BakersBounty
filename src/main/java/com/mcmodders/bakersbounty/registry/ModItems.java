@@ -5,6 +5,7 @@ import com.mcmodders.bakersbounty.items.EinkornSeedItem;
 import com.mcmodders.bakersbounty.items.GroundStoneItem;
 import com.mcmodders.bakersbounty.items.SheafItem;
 import com.mcmodders.bakersbounty.items.SickleItem;
+import com.mcmodders.bakersbounty.items.WaterBowlItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
@@ -28,6 +29,9 @@ public class ModItems {
     public static final DeferredItem<Item> QUERN = ITEMS.register("quern",
             () -> new BlockItem(ModBlocks.QUERN.get(), new Item.Properties()));
 
+
+    public static final DeferredItem<Item> WATER_BOWL = ITEMS.register("water_bowl",
+            () -> new WaterBowlItem(new Item.Properties().stacksTo(16).craftRemainder(Items.BOWL)));
 
     public static final DeferredItem<Item> COARSE_FLAT_DOUGH = ITEMS.registerSimpleItem(
             "coarse_flat_dough",
@@ -93,6 +97,7 @@ public class ModItems {
                 output.accept(ModItems.COARSE_WHEAT_FLOUR.get());
                 output.accept(ModItems.GRITTY_FLOUR_SAC.get());
                 output.accept(ModItems.COARSE_FLOUR_SAC.get());
+                output.accept(ModItems.WATER_BOWL.get());
                 output.accept(ModItems.GRITTY_FLAT_DOUGH.get());
                 output.accept(ModItems.COARSE_FLAT_DOUGH.get());
                 output.accept(ModItems.GRITTY_FLATBREAD.get());

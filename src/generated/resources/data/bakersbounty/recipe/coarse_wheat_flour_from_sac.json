@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bakersbounty:coarse_flour_sac"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "bakersbounty:coarse_wheat_flour"
+  }
+}
