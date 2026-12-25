@@ -85,6 +85,10 @@ Blocks that need state go in `blocks/`, block entities in `blockentities/`. The 
 - Server-only logic stays in `blocks/`, `blockentities/`, `recipes/`, `loot/`.
 - Client-only code lives under `client/` and is guarded by `@EventBusSubscriber(value = Dist.CLIENT)`.
 
+## AI-Generated Art
+
+Record every art asset (texture, model, icon, sound) that AI makes or changes in `AI_ASSETS.md`, in the same commit as the asset.
+
 ## Critical NeoForge Gotchas
 
 - Loot table output folder is `loot_table` (singular), not `loot_tables`.
