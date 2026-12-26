@@ -73,7 +73,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_flour_sac", has(ModItems.COARSE_FLOUR_SAC))
                 .save(output, BakersBounty.MODID + ":coarse_wheat_flour_from_sac");
 
-        flatbread(output, ModItems.COARSE_WHEAT_FLOUR, ModItems.COARSE_FLAT_DOUGH, ModItems.COARSE_FLATBREAD);
+        flatbread(output, ModItems.COARSE_WHEAT_FLOUR, ModItems.COARSE_DOUGH_BALL, ModItems.SMALL_COARSE_FLATBREAD,
+                ModItems.COARSE_FLAT_DOUGH, ModItems.COARSE_FLATBREAD);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.GRITTY_FLOUR_SAC.get(), 1)
                 .requires(ModItems.GRITTY_WHEAT_FLOUR, 9)
@@ -85,7 +86,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_flour_sac", has(ModItems.GRITTY_FLOUR_SAC))
                 .save(output, BakersBounty.MODID + ":gritty_wheat_flour_from_sac");
 
-        flatbread(output, ModItems.GRITTY_WHEAT_FLOUR, ModItems.GRITTY_FLAT_DOUGH, ModItems.GRITTY_FLATBREAD);
+        flatbread(output, ModItems.GRITTY_WHEAT_FLOUR, ModItems.GRITTY_DOUGH_BALL, ModItems.SMALL_GRITTY_FLATBREAD,
+                ModItems.GRITTY_FLAT_DOUGH, ModItems.GRITTY_FLATBREAD);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.SICKLE.get())
                 .pattern(" I")
@@ -109,15 +111,36 @@ public class ModRecipeProvider extends RecipeProvider {
 
     }
 
-    /** 3 flour + a bowl or bucket of water = 1 dough, and each dough bakes into one flatbread on a campfire. */
-    private static void flatbread(RecipeOutput output, ItemLike flour, ItemLike dough, ItemLike bread) {
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, dough)
+    /**
+     * 3 flour + water = 1 dough ball, and 4 balls in a square = 1 big dough (which splits back into 4 balls).
+     * Balls bake into small flatbreads on a campfire, and big doughs into big ones in twice the time.
+     */
+    private static void flatbread(RecipeOutput output, ItemLike flour, ItemLike ball, ItemLike smallBread,
+                                  ItemLike bigDough, ItemLike bigBread) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ball)
                 .requires(flour, 3)
                 .requires(Ingredient.of(ModItems.WATER_BOWL, Items.WATER_BUCKET))
                 .unlockedBy("has_flour", has(flour))
                 .save(output);
 
-        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(dough), RecipeCategory.FOOD, bread, 0.35F, 600)
+        ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, bigDough)
+                .pattern("##")
+                .pattern("##")
+                .define('#', ball)
+                .unlockedBy("has_dough_ball", has(ball))
+                .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ball, 4)
+                .requires(bigDough)
+                .unlockedBy("has_big_dough", has(bigDough))
+                .save(output, BakersBounty.MODID + ":" + getItemName(ball) + "_from_big_dough");
+
+        campfireBaking(output, ball, smallBread, 0.35F, 600);
+        campfireBaking(output, bigDough, bigBread, 1.4F, 1200);
+    }
+
+    private static void campfireBaking(RecipeOutput output, ItemLike dough, ItemLike bread, float experience, int ticks) {
+        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(dough), RecipeCategory.FOOD, bread, experience, ticks)
                 .unlockedBy("has_dough", has(dough))
                 .save(output);
     }

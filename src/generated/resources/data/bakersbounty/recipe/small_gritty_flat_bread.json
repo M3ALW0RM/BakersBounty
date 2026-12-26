@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "bakersbounty:gritty_dough_ball"
+  },
+  "result": {
+    "count": 1,
+    "id": "bakersbounty:small_gritty_flat_bread"
+  }
+}

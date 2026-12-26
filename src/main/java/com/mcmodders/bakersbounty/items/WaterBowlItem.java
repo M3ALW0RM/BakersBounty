@@ -7,7 +7,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,13 +23,55 @@ import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import javax.annotation.Nullable;
 
-/** A bowl of water for this mod's recipes. Filled by using a vanilla bowl on a water source, which is not used up. */
+/**
+ * A bowl of water for this mod's recipes. Filled by using a vanilla bowl on a water source, which is not used up.
+ * It holds enough water for {@link #USES} recipes, tracked as item damage, and then turns back into an empty bowl.
+ */
 @EventBusSubscriber(modid = BakersBounty.MODID)
 public class WaterBowlItem extends Item {
 
+    public static final int USES = 4;
+    private static final int BAR_COLOR = 0x487EE2;
+
     public WaterBowlItem(Properties properties) {
-        super(properties);
+        super(properties.durability(USES).setNoRepair());
+    }
+
+    @Override
+    public boolean hasCraftingRemainingItem(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public ItemStack getCraftingRemainingItem(ItemStack stack) {
+        int used = stack.getDamageValue() + 1;
+        if (used >= USES) {
+            return new ItemStack(Items.BOWL);
+        }
+        ItemStack result = stack.copyWithCount(1);
+        result.setDamageValue(used);
+        return result;
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        return BAR_COLOR;
+    }
+
+    /** Tops up a partly used bowl. */
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack bowl = player.getItemInHand(hand);
+        BlockPos water = bowl.isDamaged() ? findWater(level, player) : null;
+        if (water == null) {
+            return InteractionResultHolder.pass(bowl);
+        }
+
+        playFill(level, player, water);
+        bowl.setDamageValue(0);
+        return InteractionResultHolder.sidedSuccess(bowl, level.isClientSide);
     }
 
     // The empty bowl is a vanilla item, so filling it has to hook the use event
@@ -40,25 +84,37 @@ public class WaterBowlItem extends Item {
 
         Level level = event.getLevel();
         Player player = event.getEntity();
-        BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
-        if (hit.getType() != HitResult.Type.BLOCK) {
+        BlockPos water = findWater(level, player);
+        if (water == null) {
             return;
         }
 
-        BlockPos pos = hit.getBlockPos();
-        if (!level.mayInteract(player, pos) || !level.getFluidState(pos).is(FluidTags.WATER)) {
-            return;
-        }
-
+        playFill(level, player, water);
         if (!level.isClientSide) {
-            level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
-            level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
             player.awardStat(Stats.ITEM_USED.get(Items.BOWL));
             player.setItemInHand(event.getHand(),
                     ItemUtils.createFilledResult(bowl, player, new ItemStack(ModItems.WATER_BOWL.get())));
         }
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
         event.setCanceled(true);
+    }
+
+    /** The water source the player is looking at, or null. */
+    @Nullable
+    private static BlockPos findWater(Level level, Player player) {
+        BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
+        if (hit.getType() != HitResult.Type.BLOCK) {
+            return null;
+        }
+        BlockPos pos = hit.getBlockPos();
+        return level.mayInteract(player, pos) && level.getFluidState(pos).is(FluidTags.WATER) ? pos : null;
+    }
+
+    private static void playFill(Level level, Player player, BlockPos water) {
+        if (!level.isClientSide) {
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            level.gameEvent(player, GameEvent.FLUID_PICKUP, water);
+        }
     }
 }

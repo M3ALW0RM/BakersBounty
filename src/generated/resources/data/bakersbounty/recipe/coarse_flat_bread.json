@@ -1,8 +1,8 @@
 {
   "type": "minecraft:campfire_cooking",
   "category": "food",
-  "cookingtime": 600,
-  "experience": 0.35,
+  "cookingtime": 1200,
+  "experience": 1.4,
   "ingredient": {
     "item": "bakersbounty:coarse_flat_dough"
   },

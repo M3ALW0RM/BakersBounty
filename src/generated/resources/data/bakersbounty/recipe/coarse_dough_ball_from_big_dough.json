@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bakersbounty:coarse_flat_dough"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "bakersbounty:coarse_dough_ball"
+  }
+}

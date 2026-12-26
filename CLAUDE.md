@@ -105,8 +105,8 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Ground Stone item (crafting remainder) | Implemented |
 | Quern block + block entity + renderer | Implemented |
 | Flour items (gritty, coarse) + flour sacs (storage only, 9 flour each way) | Implemented |
-| Flatbread: 3 flour + bowl or bucket of water = 1 dough, dough bakes on a campfire | Implemented |
-| Bowl of Water (use a vanilla bowl on a water source; this mod's recipes only) | Implemented |
+| Flatbread: 3 flour + bowl or bucket of water = 1 dough ball (small flatbread); 4 balls in a 2x2 = 1 big dough (big flatbread); both bake on a campfire | Implemented |
+| Bowl of Water (use a vanilla bowl on a water source; this mod's recipes only, 4 uses, refillable) | Implemented |
 | QuernRecipe custom recipe type | Implemented |
 | SwapLootModifier (grass → einkorn seeds) | Implemented |
 | Creative tab with all items | Implemented |

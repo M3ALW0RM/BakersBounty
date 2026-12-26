@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_big_dough": {
+      "conditions": {
+        "items": [
+          {
+            "items": "bakersbounty:coarse_flat_dough"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "bakersbounty:coarse_dough_ball_from_big_dough"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_big_dough"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "bakersbounty:coarse_dough_ball_from_big_dough"
+    ]
+  }
+}

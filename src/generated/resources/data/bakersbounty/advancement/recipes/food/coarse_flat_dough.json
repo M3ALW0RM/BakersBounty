@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_flour": {
+    "has_dough_ball": {
       "conditions": {
         "items": [
           {
-            "items": "bakersbounty:coarse_wheat_flour"
+            "items": "bakersbounty:coarse_dough_ball"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_flour"
+      "has_dough_ball"
     ]
   ],
   "rewards": {

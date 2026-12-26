@@ -31,23 +31,37 @@ public class ModItems {
 
 
     public static final DeferredItem<Item> WATER_BOWL = ITEMS.register("water_bowl",
-            () -> new WaterBowlItem(new Item.Properties().stacksTo(16).craftRemainder(Items.BOWL)));
+            () -> new WaterBowlItem(new Item.Properties()));
 
-    public static final DeferredItem<Item> COARSE_FLAT_DOUGH = ITEMS.registerSimpleItem(
-            "coarse_flat_dough",
-            new Item.Properties());
+    // 3 flour make a dough ball, which bakes into a small flatbread. Four balls make a big dough and a big flatbread,
+    // which feeds about as much as four small ones. Big ones stack to 16, so a slot holds the same bread either way.
+    public static final DeferredItem<Item> GRITTY_DOUGH_BALL = ITEMS.registerSimpleItem("gritty_dough_ball");
 
-    public static final DeferredItem<Item> COARSE_FLATBREAD = ITEMS.registerSimpleItem(
-            "coarse_flat_bread",
-            new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.4F).build()));
+    public static final DeferredItem<Item> SMALL_GRITTY_FLATBREAD = ITEMS.registerSimpleItem(
+            "small_gritty_flat_bread",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.4F).build()));
 
     public static final DeferredItem<Item> GRITTY_FLAT_DOUGH = ITEMS.registerSimpleItem(
             "gritty_flat_dough",
-            new Item.Properties());
+            new Item.Properties().stacksTo(16));
 
     public static final DeferredItem<Item> GRITTY_FLATBREAD = ITEMS.registerSimpleItem(
             "gritty_flat_bread",
-            new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.4F).build()));
+            new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(20).saturationModifier(0.4F).build()));
+
+    public static final DeferredItem<Item> COARSE_DOUGH_BALL = ITEMS.registerSimpleItem("coarse_dough_ball");
+
+    public static final DeferredItem<Item> SMALL_COARSE_FLATBREAD = ITEMS.registerSimpleItem(
+            "small_coarse_flat_bread",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.4F).build()));
+
+    public static final DeferredItem<Item> COARSE_FLAT_DOUGH = ITEMS.registerSimpleItem(
+            "coarse_flat_dough",
+            new Item.Properties().stacksTo(16));
+
+    public static final DeferredItem<Item> COARSE_FLATBREAD = ITEMS.registerSimpleItem(
+            "coarse_flat_bread",
+            new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(20).saturationModifier(0.48F).build()));
 
     public static final DeferredItem<Item> GRITTY_FLOUR_SAC = ITEMS.registerSimpleItem(
             "gritty_flour_sac",
@@ -98,8 +112,12 @@ public class ModItems {
                 output.accept(ModItems.GRITTY_FLOUR_SAC.get());
                 output.accept(ModItems.COARSE_FLOUR_SAC.get());
                 output.accept(ModItems.WATER_BOWL.get());
+                output.accept(ModItems.GRITTY_DOUGH_BALL.get());
+                output.accept(ModItems.COARSE_DOUGH_BALL.get());
                 output.accept(ModItems.GRITTY_FLAT_DOUGH.get());
                 output.accept(ModItems.COARSE_FLAT_DOUGH.get());
+                output.accept(ModItems.SMALL_GRITTY_FLATBREAD.get());
+                output.accept(ModItems.SMALL_COARSE_FLATBREAD.get());
                 output.accept(ModItems.GRITTY_FLATBREAD.get());
                 output.accept(ModItems.COARSE_FLATBREAD.get());
                 output.accept(ModItems.SICKLE.get());
