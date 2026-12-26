@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_dough_ball": {
+    "has_dough": {
       "conditions": {
         "items": [
           {
-            "items": "bakersbounty:gritty_dough_ball"
+            "items": "bakersbounty:coarse_twist_dough"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bakersbounty:gritty_flat_dough"
+        "recipe": "bakersbounty:coarse_twist"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_dough_ball"
+      "has_dough"
     ]
   ],
   "rewards": {
     "recipes": [
-      "bakersbounty:gritty_flat_dough"
+      "bakersbounty:coarse_twist"
     ]
   }
 }

@@ -4,7 +4,7 @@
   "cookingtime": 600,
   "experience": 0.35,
   "ingredient": {
-    "item": "bakersbounty:coarse_dough_ball"
+    "item": "bakersbounty:small_coarse_flat_dough"
   },
   "result": {
     "count": 1,

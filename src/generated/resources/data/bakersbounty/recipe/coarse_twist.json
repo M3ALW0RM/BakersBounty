@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "bakersbounty:coarse_twist_dough"
+  },
+  "result": {
+    "count": 1,
+    "id": "bakersbounty:coarse_twist"
+  }
+}

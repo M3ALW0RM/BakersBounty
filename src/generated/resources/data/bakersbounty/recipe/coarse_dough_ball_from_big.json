@@ -3,11 +3,11 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "bakersbounty:gritty_flat_dough"
+      "item": "bakersbounty:big_coarse_dough_ball"
     }
   ],
   "result": {
     "count": 4,
-    "id": "bakersbounty:gritty_dough_ball"
+    "id": "bakersbounty:coarse_dough_ball"
   }
 }

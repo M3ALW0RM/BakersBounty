@@ -80,6 +80,10 @@ Blocks that need state go in `blocks/`, block entities in `blockentities/`. The 
 
 `SwapLootModifier` replaces one item with another in any loot table. It is codec-based (`MapCodec`) and registered in `ModLootModifiers`. Active modifiers are listed in `data/neoforge/loot_modifiers/global_loot_modifiers.json`.
 
+### Dough Shaping
+
+`DoughShaping.plan(...)` holds all the rules. `ShapingWheelScreen` uses it for the preview, and the server uses it again when `ShapeDoughPayload` arrives, so never trust or repeat the rules on the client. To add a shape, add it to `DoughShape`, `DoughItem.get`, `DoughShaping.plan` and `ShapingWheelScreen.SHAPES`.
+
 ### Client / Server Split
 
 - Server-only logic stays in `blocks/`, `blockentities/`, `recipes/`, `loot/`.
@@ -105,7 +109,8 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Ground Stone item (crafting remainder) | Implemented |
 | Quern block + block entity + renderer | Implemented |
 | Flour items (gritty, coarse) + flour sacs (storage only, 9 flour each way) | Implemented |
-| Flatbread: 3 flour + bowl or bucket of water = 1 dough ball (small flatbread); 4 balls in a 2x2 = 1 big dough (big flatbread); both bake on a campfire | Implemented |
+| Dough: 3 flour + bowl or bucket of water = 1 dough ball; 4 balls in a 2x2 = 1 big dough ball | Implemented |
+| Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Bowl of Water (use a vanilla bowl on a water source; this mod's recipes only, 4 uses, refillable) | Implemented |
 | QuernRecipe custom recipe type | Implemented |
 | SwapLootModifier (grass → einkorn seeds) | Implemented |
