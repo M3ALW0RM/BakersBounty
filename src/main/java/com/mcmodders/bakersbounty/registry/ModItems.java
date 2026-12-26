@@ -1,12 +1,10 @@
 package com.mcmodders.bakersbounty.registry;
 
 import com.mcmodders.bakersbounty.BakersBounty;
-import com.mcmodders.bakersbounty.items.DriedSheafItem;
 import com.mcmodders.bakersbounty.items.EinkornSeedItem;
 import com.mcmodders.bakersbounty.items.GroundStoneItem;
 import com.mcmodders.bakersbounty.items.SheafItem;
 import com.mcmodders.bakersbounty.items.SickleItem;
-import com.mcmodders.bakersbounty.blockentities.ThreshingPileBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
@@ -16,8 +14,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
-public class
-ModItems {
+public class ModItems {
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(BakersBounty.MODID);
 
@@ -38,7 +35,7 @@ ModItems {
 
     public static final DeferredItem<Item> COARSE_FLATBREAD = ITEMS.registerSimpleItem(
             "coarse_flat_bread",
-            new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(4.8F).build()));
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.4F).build()));
 
     public static final DeferredItem<Item> GRITTY_FLAT_DOUGH = ITEMS.registerSimpleItem(
             "gritty_flat_dough",
@@ -46,7 +43,7 @@ ModItems {
 
     public static final DeferredItem<Item> GRITTY_FLATBREAD = ITEMS.registerSimpleItem(
             "gritty_flat_bread",
-            new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(4F).build()));
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.4F).build()));
 
     public static final DeferredItem<Item> GRITTY_FLOUR_SAC = ITEMS.registerSimpleItem(
             "gritty_flour_sac",
@@ -64,10 +61,8 @@ ModItems {
             () -> new SheafItem(ModBlocks.WHEAT_STOOK, new Item.Properties()));
     public static final DeferredItem<Item> EINKORN_SHEAF = ITEMS.register("einkorn_sheaf",
             () -> new SheafItem(ModBlocks.EINKORN_STOOK, new Item.Properties()));
-    public static final DeferredItem<Item> DRIED_WHEAT_SHEAF = ITEMS.register("dried_wheat_sheaf",
-            () -> new DriedSheafItem(ThreshingPileBlockEntity.GRAIN_WHEAT, new Item.Properties()));
-    public static final DeferredItem<Item> DRIED_EINKORN_SHEAF = ITEMS.register("dried_einkorn_sheaf",
-            () -> new DriedSheafItem(ThreshingPileBlockEntity.GRAIN_EINKORN, new Item.Properties()));
+    public static final DeferredItem<Item> DRIED_WHEAT_SHEAF = ITEMS.registerSimpleItem("dried_wheat_sheaf");
+    public static final DeferredItem<Item> DRIED_EINKORN_SHEAF = ITEMS.registerSimpleItem("dried_einkorn_sheaf");
 
     public static final DeferredItem<Item> SICKLE = ITEMS.register("sickle",
             () -> new SickleItem(new Item.Properties().durability(64)));
@@ -82,9 +77,6 @@ ModItems {
             () -> new BlockItem(ModBlocks.DRIED_WHEAT_STOOK.get(), new Item.Properties()));
     public static final DeferredItem<Item> DRIED_EINKORN_STOOK = ITEMS.register("dried_einkorn_stook",
             () -> new BlockItem(ModBlocks.DRIED_EINKORN_STOOK.get(), new Item.Properties()));
-
-    public static final DeferredItem<Item> THRESHING_PILE = ITEMS.register("threshing_pile",
-            () -> new BlockItem(ModBlocks.THRESHING_PILE.get(), new Item.Properties()));
 
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, BakersBounty.MODID);
@@ -114,14 +106,10 @@ ModItems {
                 output.accept(ModItems.EINKORN_STOOK.get());
                 output.accept(ModItems.DRIED_WHEAT_STOOK.get());
                 output.accept(ModItems.DRIED_EINKORN_STOOK.get());
-                output.accept(ModItems.THRESHING_PILE.get());
             }).build());
 
     public static void register(IEventBus eventBus) {
-        System.out.println("Registering Baker's Bounty items...");
         ITEMS.register(eventBus);
-        System.out.println("Registering Baker's Bounty creative tab...");
         CREATIVE_MODE_TABS.register(eventBus);
-        System.out.println("Registration complete!");
     }
 }

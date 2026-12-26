@@ -1,6 +1,5 @@
 package com.mcmodders.bakersbounty.loot;
 
-import com.mcmodders.bakersbounty.BakersBounty;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -42,14 +41,6 @@ public class SwapLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-
-        if (context.getQueriedLootTableId().toString().contains("grass")) {
-            BakersBounty.LOGGER.debug("Einkorn LootModifier triggered on grass!");
-        }
-        //else {
-        //    return generatedLoot;
-        //}
-        //generatedLoot.add(new ItemStack(replacingItem));
         // Iterate through the loot and swap matching items
         for (int i = 0; i < generatedLoot.size(); i++) {
             ItemStack stack = generatedLoot.get(i);
@@ -65,14 +56,4 @@ public class SwapLootModifier extends LootModifier {
         return generatedLoot;
     }
 
-
-
-    // Getters for debugging/logging purposes
-    public Item getReplacedItem() {
-        return replacedItem;
-    }
-
-    public Item getReplacingItem() {
-        return replacingItem;
-    }
 }

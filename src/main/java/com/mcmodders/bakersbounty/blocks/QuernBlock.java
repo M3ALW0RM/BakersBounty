@@ -93,37 +93,15 @@ public class QuernBlock extends BaseEntityBlock {
                 ItemStack heldItem = player.getMainHandItem();
 
                 if (!heldItem.isEmpty() && quernBlockEntity.canAcceptItem(heldItem)) {
-                    // Try to insert item
-                    if (quernBlockEntity.hasOutputItem()) {
-                        ItemStack outputItem = quernBlockEntity.extractOutput();
-                        if (!outputItem.isEmpty()) {
-                            player.getInventory().add(outputItem);
-                        }
-                        if (quernBlockEntity.insertItem(heldItem)) {
-                            if (!player.getAbilities().instabuild) {
-                                heldItem.shrink(1);
-                            }
-                        }
-                        return InteractionResult.SUCCESS;
-                    }
-                    else if (quernBlockEntity.insertItem(heldItem)) {
+                    if (quernBlockEntity.insertItem(heldItem)) {
                         if (!player.getAbilities().instabuild) {
                             heldItem.shrink(1);
                         }
                         return InteractionResult.SUCCESS;
                     }
-                } else if (true){//heldItem.isEmpty()) {
-                    // Try to grind or extract
-                    if (quernBlockEntity.hasInputItem()) {
-                        quernBlockEntity.grind();
-                        return InteractionResult.SUCCESS;
-                    } else if (quernBlockEntity.hasOutputItem()) {
-                        ItemStack outputItem = quernBlockEntity.extractOutput();
-                        if (!outputItem.isEmpty()) {
-                            player.getInventory().add(outputItem);
-                            return InteractionResult.SUCCESS;
-                        }
-                    }
+                } else if (quernBlockEntity.hasInputItem()) {
+                    quernBlockEntity.grind();
+                    return InteractionResult.SUCCESS;
                 }
             }
         }

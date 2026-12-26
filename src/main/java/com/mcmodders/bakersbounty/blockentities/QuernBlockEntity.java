@@ -25,7 +25,6 @@ import java.util.Optional;
 
 public class QuernBlockEntity extends BlockEntity {
     private ItemStack inputItem = ItemStack.EMPTY;
-    private ItemStack outputItem = ItemStack.EMPTY;
     private int grindingProgress = 0;
     private int maxGrindingProgress = 3;
     private boolean hasMillstone = true; // placeholder until millstone install system is implemented
@@ -65,7 +64,7 @@ public class QuernBlockEntity extends BlockEntity {
     }
 
     public void grind() {
-        if (!inputItem.isEmpty() && outputItem.isEmpty()) {
+        if (!inputItem.isEmpty()) {
             if (level != null) lastGrindGameTime = level.getGameTime();
             grindingProgress++;
 
@@ -83,7 +82,7 @@ public class QuernBlockEntity extends BlockEntity {
                         if (!level.isClientSide) {
                             // Calculate spawn position (slightly above the quern)
                             Direction facing = getBlockState().getValue(QuernBlock.FACING);
-                            Vec3 vector = Vec3.atBottomCenterOf(worldPosition);;
+                            Vec3 vector = Vec3.atBottomCenterOf(worldPosition);
                             double distance = 0.5;
                             vector = vector.add(facing.getNormal().getX()*distance, facing.getNormal().getY()*distance, facing.getNormal().getZ()*distance);
                             double x = vector.x();
@@ -115,33 +114,12 @@ public class QuernBlockEntity extends BlockEntity {
         }
     }
 
-    public ItemStack extractOutput() {
-        if (!outputItem.isEmpty()) {
-            ItemStack result = outputItem.copy();
-            outputItem = ItemStack.EMPTY;
-            setChanged();
-            if (level != null) {
-                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-            }
-            return result;
-        }
-        return ItemStack.EMPTY;
-    }
-
     public boolean hasInputItem() {
         return !inputItem.isEmpty();
     }
 
-    public boolean hasOutputItem() {
-        return !outputItem.isEmpty();
-    }
-
     public ItemStack getInputItem() {
         return inputItem;
-    }
-
-    public ItemStack getOutputItem() {
-        return outputItem;
     }
 
     public int getGrindingProgress() {
@@ -169,9 +147,8 @@ public class QuernBlockEntity extends BlockEntity {
     }
 
     public void drops() {
-        SimpleContainer inventory = new SimpleContainer(2);
+        SimpleContainer inventory = new SimpleContainer(1);
         inventory.setItem(0, inputItem);
-        inventory.setItem(1, outputItem);
 
         if (level != null) {
             Containers.dropContents(level, worldPosition, inventory);
@@ -182,7 +159,6 @@ public class QuernBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("InputItem", inputItem.saveOptional(registries));
-        tag.put("OutputItem", outputItem.saveOptional(registries));
         tag.putInt("GrindingProgress", grindingProgress);
         tag.putBoolean("HasMillstone", hasMillstone);
         tag.putLong("LastGrindGameTime", lastGrindGameTime);
@@ -192,7 +168,6 @@ public class QuernBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         inputItem = ItemStack.parseOptional(registries, tag.getCompound("InputItem"));
-        outputItem = ItemStack.parseOptional(registries, tag.getCompound("OutputItem"));
         grindingProgress = tag.getInt("GrindingProgress");
         if (tag.contains("HasMillstone")) hasMillstone = tag.getBoolean("HasMillstone");
         if (tag.contains("LastGrindGameTime")) lastGrindGameTime = tag.getLong("LastGrindGameTime");
@@ -208,10 +183,5 @@ public class QuernBlockEntity extends BlockEntity {
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    // Static tick method for future use if needed
-    public static void tick(Level level, BlockPos pos, BlockState state, QuernBlockEntity blockEntity) {
-        // Add any tick-based logic here if needed
     }
 }
