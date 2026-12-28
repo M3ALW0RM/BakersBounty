@@ -4,7 +4,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 
-/** What a piece of dough has been shaped into. A ball is unshaped and can't be baked yet. */
+/** What a piece of dough has been shaped into. A ball is unshaped: it can be carried, but not baked yet. */
 public enum DoughShape {
     BALL,
     FLATBREAD,
@@ -12,11 +12,6 @@ public enum DoughShape {
 
     public Component getName() {
         return Component.translatable("dough_shape.bakersbounty." + key());
-    }
-
-    /** One line on what the finished bread is good for. */
-    public Component getDescription() {
-        return Component.translatable("dough_shape.bakersbounty." + key() + ".desc");
     }
 
     private String key() {

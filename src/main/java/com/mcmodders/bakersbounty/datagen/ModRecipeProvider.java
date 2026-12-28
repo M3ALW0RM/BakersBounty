@@ -76,7 +76,6 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_flour_sac", has(ModItems.COARSE_FLOUR_SAC))
                 .save(output, BakersBounty.MODID + ":coarse_wheat_flour_from_sac");
 
-        dough(output, ModItems.COARSE_WHEAT_FLOUR, ModItems.COARSE_DOUGH_BALL, ModItems.BIG_COARSE_DOUGH_BALL);
         campfireBaking(output, ModItems.SMALL_COARSE_FLAT_DOUGH, ModItems.SMALL_COARSE_FLATBREAD, 0.35F, 600);
         campfireBaking(output, ModItems.COARSE_FLAT_DOUGH, ModItems.COARSE_FLATBREAD, 1.4F, 1200);
         campfireBaking(output, ModItems.COARSE_TWIST_DOUGH, ModItems.COARSE_TWIST, 0.35F, 600);
@@ -91,7 +90,6 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_flour_sac", has(ModItems.GRITTY_FLOUR_SAC))
                 .save(output, BakersBounty.MODID + ":gritty_wheat_flour_from_sac");
 
-        dough(output, ModItems.GRITTY_WHEAT_FLOUR, ModItems.GRITTY_DOUGH_BALL, ModItems.BIG_GRITTY_DOUGH_BALL);
         campfireBaking(output, ModItems.SMALL_GRITTY_FLAT_DOUGH, ModItems.SMALL_GRITTY_FLATBREAD, 0.35F, 600);
         campfireBaking(output, ModItems.GRITTY_FLAT_DOUGH, ModItems.GRITTY_FLATBREAD, 1.4F, 1200);
         campfireBaking(output, ModItems.GRITTY_TWIST_DOUGH, ModItems.GRITTY_TWIST, 0.35F, 600);
@@ -118,30 +116,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
     }
 
-    /**
-     * 3 flour + water = 1 dough ball, and 4 balls in a square = 1 big ball (which splits back into 4).
-     * Balls are shaped by hand, not by crafting (see DoughShaping), and only shaped dough bakes.
-     */
-    private static void dough(RecipeOutput output, ItemLike flour, ItemLike ball, ItemLike bigBall) {
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ball)
-                .requires(flour, 3)
-                .requires(Ingredient.of(ModItems.WATER_BOWL, Items.WATER_BUCKET))
-                .unlockedBy("has_flour", has(flour))
-                .save(output);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, bigBall)
-                .pattern("##")
-                .pattern("##")
-                .define('#', ball)
-                .unlockedBy("has_dough_ball", has(ball))
-                .save(output);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ball, 4)
-                .requires(bigBall)
-                .unlockedBy("has_big_dough_ball", has(bigBall))
-                .save(output, BakersBounty.MODID + ":" + getItemName(ball) + "_from_big");
-    }
-
+    /** Dough itself has no recipe: it is made by hand on a block, and only shaped dough bakes. */
     private static void campfireBaking(RecipeOutput output, ItemLike dough, ItemLike bread, float experience, int ticks) {
         SimpleCookingRecipeBuilder.generic(Ingredient.of(dough), RecipeCategory.FOOD, new ItemStack(bread), experience, ticks,
                         ModRecipes.DOUGH_BAKING_SERIALIZER.get(), DoughBakingRecipe::new)

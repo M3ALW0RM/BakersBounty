@@ -26,8 +26,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import javax.annotation.Nullable;
 
 /**
- * A bowl of water for this mod's recipes. Filled by using a vanilla bowl on a water source, which is not used up.
- * It holds enough water for {@link #USES} recipes, tracked as item damage, and then turns back into an empty bowl.
+ * A bowl of water for making dough. Filled by using a vanilla bowl on a water source, which is not used up.
+ * It holds enough water for {@link #USES} doughs, tracked as item damage, and then turns back into an empty bowl.
  */
 @EventBusSubscriber(modid = BakersBounty.MODID)
 public class WaterBowlItem extends Item {
@@ -39,18 +39,13 @@ public class WaterBowlItem extends Item {
         super(properties.durability(USES).setNoRepair());
     }
 
-    @Override
-    public boolean hasCraftingRemainingItem(ItemStack stack) {
-        return true;
-    }
-
-    @Override
-    public ItemStack getCraftingRemainingItem(ItemStack stack) {
-        int used = stack.getDamageValue() + 1;
+    /** The bowl after pouring out water for one dough. */
+    public static ItemStack pour(ItemStack bowl) {
+        int used = bowl.getDamageValue() + 1;
         if (used >= USES) {
             return new ItemStack(Items.BOWL);
         }
-        ItemStack result = stack.copyWithCount(1);
+        ItemStack result = bowl.copyWithCount(1);
         result.setDamageValue(used);
         return result;
     }

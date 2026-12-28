@@ -45,7 +45,7 @@ public class ShapingWheelOpener {
                 InteractionHand hand = player.getUsedItemHand();
                 // Stop using the dough, or the player stays slowed down while the wheel is open
                 minecraft.gameMode.releaseUsingItem(player);
-                minecraft.setScreen(new ShapingWheelScreen(new ShapingTarget.InHand(player, hand)));
+                open(minecraft, new ShapingTarget.InHand(player, hand));
             }
             return;
         }
@@ -56,10 +56,14 @@ public class ShapingWheelOpener {
             heldOn = pos;
         }
         if (pos != null && ++ticksHeldOnBlock > DoughItem.HOLD_TICKS) {
-            // The kneading hint would show through the wheel
-            minecraft.gui.setOverlayMessage(Component.empty(), false);
-            minecraft.setScreen(new ShapingWheelScreen(new ShapingTarget.OnBlock(player, pos)));
+            open(minecraft, new ShapingTarget.OnBlock(player, pos));
         }
+    }
+
+    private static void open(Minecraft minecraft, ShapingTarget target) {
+        // A message above the hotbar would show through the wheel
+        minecraft.gui.setOverlayMessage(Component.empty(), false);
+        minecraft.setScreen(new ShapingWheelScreen(target));
     }
 
     /** Holding use repeats it. On dough that can be shaped only the first press should knead. */

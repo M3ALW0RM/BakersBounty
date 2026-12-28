@@ -95,6 +95,10 @@ Dough shaped before it is smooth carries the `rustic` data component. Dough reci
 - Server-only logic stays in `blocks/`, `blockentities/`, `recipes/`, `loot/`.
 - Client-only code lives under `client/` and is guarded by `@EventBusSubscriber(value = Dist.CLIENT)`.
 
+## In-Game Text
+
+Text in the game states information and never talks to the player: "Too dry to knead | Water 1/2", not "You need to add more water".
+
 ## AI-Generated Art
 
 Record every art asset (texture, model, icon, sound) that AI makes or changes in `AI_ASSETS.md`, in the same commit as the asset.
@@ -115,10 +119,9 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Ground Stone item (crafting remainder) | Implemented |
 | Quern block + block entity + renderer | Implemented |
 | Flour items (gritty, coarse) + flour sacs (storage only, 9 flour each way) | Implemented |
-| Dough: 3 flour + bowl or bucket of water = 1 dough ball; 4 balls in a 2x2 = 1 big dough ball | Implemented |
-| Dough by hand on any solid block (`DoughBlock`): heap flour (3 per click, up to 4 balls), pour water, knead with an empty hand (6 presses; stopping early makes rustic bread), hold use to shape, pick up | Implemented |
+| Dough by hand on any solid block (`DoughBlock`): heap flour (3 per click, up to 4 balls), pour water, knead with an empty hand (6 presses; stopping early makes rustic bread: more filling, slower to eat), hold use to shape or take it as balls, pick up. The only way to make dough: it has no crafting recipe | Implemented |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
-| Bowl of Water (use a vanilla bowl on a water source; this mod's recipes only, 4 uses, refillable) | Implemented |
+| Bowl of Water (use a vanilla bowl on a water source; for dough only, 4 uses, refillable) | Implemented |
 | QuernRecipe custom recipe type | Implemented |
 | SwapLootModifier (grass → einkorn seeds) | Implemented |
 | Creative tab with all items | Implemented |

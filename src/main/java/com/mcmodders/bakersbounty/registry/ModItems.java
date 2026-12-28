@@ -40,13 +40,11 @@ public class ModItems {
     public static final DeferredItem<Item> WATER_BOWL = ITEMS.register("water_bowl",
             () -> new WaterBowlItem(new Item.Properties()));
 
-    // 3 flour make a dough ball, and four balls make a big one. Dough is shaped by hand before it bakes:
+    // Dough is made on a block (see DoughBlockEntity), 3 flour to a ball, and shaped by hand before it bakes:
     // flatbread in either size, or a twist on a stick. A big flatbread feeds about as much as four small ones.
     // Big ones stack to 16, so a slot holds the same bread either way.
     public static final DeferredItem<Item> GRITTY_DOUGH_BALL = ITEMS.register("gritty_dough_ball",
             () -> new DoughItem(Flour.GRITTY, DoughShape.BALL, false, new Item.Properties()));
-    public static final DeferredItem<Item> BIG_GRITTY_DOUGH_BALL = ITEMS.register("big_gritty_dough_ball",
-            () -> new DoughItem(Flour.GRITTY, DoughShape.BALL, true, new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> SMALL_GRITTY_FLAT_DOUGH = ITEMS.register("small_gritty_flat_dough",
             () -> new DoughItem(Flour.GRITTY, DoughShape.FLATBREAD, false, new Item.Properties()));
     public static final DeferredItem<Item> GRITTY_FLAT_DOUGH = ITEMS.register("gritty_flat_dough",
@@ -67,8 +65,6 @@ public class ModItems {
 
     public static final DeferredItem<Item> COARSE_DOUGH_BALL = ITEMS.register("coarse_dough_ball",
             () -> new DoughItem(Flour.COARSE, DoughShape.BALL, false, new Item.Properties()));
-    public static final DeferredItem<Item> BIG_COARSE_DOUGH_BALL = ITEMS.register("big_coarse_dough_ball",
-            () -> new DoughItem(Flour.COARSE, DoughShape.BALL, true, new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> SMALL_COARSE_FLAT_DOUGH = ITEMS.register("small_coarse_flat_dough",
             () -> new DoughItem(Flour.COARSE, DoughShape.FLATBREAD, false, new Item.Properties()));
     public static final DeferredItem<Item> COARSE_FLAT_DOUGH = ITEMS.register("coarse_flat_dough",
@@ -137,8 +133,6 @@ public class ModItems {
                 output.accept(ModItems.WATER_BOWL.get());
                 output.accept(ModItems.GRITTY_DOUGH_BALL.get());
                 output.accept(ModItems.COARSE_DOUGH_BALL.get());
-                output.accept(ModItems.BIG_GRITTY_DOUGH_BALL.get());
-                output.accept(ModItems.BIG_COARSE_DOUGH_BALL.get());
                 output.accept(ModItems.SMALL_GRITTY_FLAT_DOUGH.get());
                 output.accept(ModItems.SMALL_COARSE_FLAT_DOUGH.get());
                 output.accept(ModItems.GRITTY_FLAT_DOUGH.get());

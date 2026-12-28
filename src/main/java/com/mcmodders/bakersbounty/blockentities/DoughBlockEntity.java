@@ -150,11 +150,11 @@ public class DoughBlockEntity extends BlockEntity {
 
         if (stack.getItem() instanceof FlourItem item) {
             if (kneads > 0) {
-                hint(player, "knead");
+                hint(player, "empty_hand");
             } else if (item.getFlour() != flour) {
                 hint(player, "other_flour");
             } else if (balls >= MAX_BALLS) {
-                hint(player, water < balls ? "full" : "knead");
+                status(player);
             } else if (hasEnoughFlour(player, stack) && !client) {
                 balls++;
                 addFlour(player, stack, flour);
@@ -165,7 +165,7 @@ public class DoughBlockEntity extends BlockEntity {
         boolean bucket = stack.is(Items.WATER_BUCKET);
         if (bucket || stack.getItem() instanceof WaterBowlItem) {
             if (water >= balls) {
-                hint(player, "knead");
+                hint(player, "empty_hand");
             } else if (!client) {
                 pour(player, hand, stack, bucket);
             }
@@ -174,7 +174,11 @@ public class DoughBlockEntity extends BlockEntity {
 
         // Without this, a held block would be placed against the dough
         if (hand == InteractionHand.MAIN_HAND) {
-            hint(player, water < balls ? "water" : "knead");
+            if (water < balls) {
+                status(player);
+            } else {
+                hint(player, "empty_hand");
+            }
             return ItemInteractionResult.CONSUME;
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -196,11 +200,7 @@ public class DoughBlockEntity extends BlockEntity {
         act(Action.FLOUR);
         play(SoundEvents.SAND_PLACE, 0.6F, 1.3F);
         particles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(flour.getItem())), 8, 0.3);
-        if (balls == 1) {
-            hint(player, "piled", balls);
-        } else {
-            hint(player, "piled_more", balls);
-        }
+        status(player);
     }
 
     private void pour(Player player, InteractionHand hand, ItemStack stack, boolean bucket) {
@@ -216,14 +216,14 @@ public class DoughBlockEntity extends BlockEntity {
                 if (player.hasInfiniteMaterials()) {
                     continue;
                 }
-                bowl = bowl.getCraftingRemainingItem();
+                bowl = WaterBowlItem.pour(bowl);
             }
             player.setItemInHand(hand, bowl);
         }
         act(Action.WATER);
         play(bucket ? SoundEvents.BUCKET_EMPTY : SoundEvents.BOTTLE_EMPTY, 0.8F, 1.0F);
         particles(ParticleTypes.SPLASH, 12, 0.2);
-        hint(player, water < balls ? "water" : "knead");
+        status(player);
     }
 
     /** Using it with nothing useful in hand: kneads the dough, or picks it up once it is shaped. */
@@ -236,7 +236,7 @@ public class DoughBlockEntity extends BlockEntity {
             return InteractionResult.sidedSuccess(client);
         }
         if (water < balls) {
-            hint(player, "water");
+            hint(player, "dry", water, balls);
             return InteractionResult.CONSUME;
         }
         if (lastAction == Action.KNEAD && getTicksSinceAction(0) < KNEAD_COOLDOWN) {
@@ -256,21 +256,21 @@ public class DoughBlockEntity extends BlockEntity {
         if (!isSmooth()) {
             particles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(flour.getItem())), 4, 0.25);
         }
-        Component use = Component.keybind("key.use");
-        if (isSmooth()) {
-            hint(player, "smooth", use);
-        } else if (canShape()) {
-            hint(player, "rustic", use);
-        }
+        hint(player, isSmooth() ? "smooth" : canShape() ? "rustic" : "kneading",
+                kneads, KNEADS_TO_SMOOTH, Component.keybind("key.use"));
     }
 
-    /** Shapes the dough where it lies. Server side; does nothing if it isn't possible any more. */
+    /** Shapes the dough where it lies, or picks it up as balls. Server side; does nothing if it isn't possible any more. */
     public void shapeInto(Player player, DoughShape shape, boolean big) {
         DoughShaping.Plan plan = DoughShaping.plan(player, this, shape, big);
         if (!plan.isPossible()) {
             return;
         }
         DoughShaping.takeSticks(player, plan.sticksUsed());
+        if (shape == DoughShape.BALL) {
+            pickUp(player);
+            return;
+        }
         this.shape = shape;
         this.big = big;
         act(Action.SHAPE);
@@ -329,7 +329,12 @@ public class DoughBlockEntity extends BlockEntity {
         }
     }
 
-    /** Shows the next step, or why nothing happened, above the hotbar. */
+    /** Shows how much flour and water there is. */
+    private void status(Player player) {
+        hint(player, water < balls ? "status" : "status_ready", balls, MAX_BALLS, water, balls);
+    }
+
+    /** Shows the state of the dough, or why nothing happened, above the hotbar. */
     private static void hint(Player player, String key, Object... args) {
         if (!player.level().isClientSide) {
             player.displayClientMessage(Component.translatable("message.bakersbounty.dough." + key, args), true);

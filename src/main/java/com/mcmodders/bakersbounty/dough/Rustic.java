@@ -8,13 +8,16 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Rustic bread comes from dough that was kneaded only a little. It isn't worse, just different: it keeps the
- * player full for longer, but takes longer to chew.
+ * Rustic bread comes from dough that was kneaded only a little. It isn't worse, just different: it is more
+ * filling, but takes twice as long to eat.
  */
 public final class Rustic {
 
+    private static final int EXTRA_HUNGER = 2;
+    // Matters most for big bread, which already fills the whole hunger bar
     private static final float SATURATION = 1.25F;
-    private static final float EATING_TIME = 1.5F;
+    private static final float EATING_TIME = 2;
+    private static final int FULL = 20;
 
     private Rustic() {
     }
@@ -28,8 +31,8 @@ public final class Rustic {
         stack.set(ModDataComponents.RUSTIC.get(), Unit.INSTANCE);
         FoodProperties food = stack.getItem().components().get(DataComponents.FOOD);
         if (food != null) {
-            stack.set(DataComponents.FOOD, new FoodProperties(food.nutrition(), food.saturation() * SATURATION,
-                    food.canAlwaysEat(), food.eatSeconds() * EATING_TIME, food.usingConvertsTo(), food.effects()));
+            stack.set(DataComponents.FOOD, new FoodProperties(Math.min(food.nutrition() + EXTRA_HUNGER, FULL),
+                    food.saturation() * SATURATION, food.canAlwaysEat(), food.eatSeconds() * EATING_TIME, food.usingConvertsTo(), food.effects()));
         }
         return stack;
     }

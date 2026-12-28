@@ -11,7 +11,7 @@ import net.minecraft.world.item.Items;
 /** The rules for shaping dough by hand. The wheel uses them to preview, and the server to do the work. */
 public final class DoughShaping {
 
-    public static final int TWISTS_PER_BIG_DOUGH = 4;
+    public static final int BALLS_PER_BIG_FLATBREAD = 4;
 
     /**
      * What shaping the held stack would do.
@@ -34,36 +34,45 @@ public final class DoughShaping {
     private DoughShaping() {
     }
 
-    /** Plans shaping the whole stack, or as much of it as there are sticks for. */
-    public static Plan plan(Player player, ItemStack stack, DoughShape shape) {
-        if (!(stack.getItem() instanceof DoughItem dough) || shape == DoughShape.BALL) {
+    /** Plans shaping the whole stack, or as much of it as there are sticks for or as makes whole big flatbreads. */
+    public static Plan plan(Player player, ItemStack stack, DoughShape shape, boolean big) {
+        if (!(stack.getItem() instanceof DoughItem dough) || shape == DoughShape.BALL || big && shape != DoughShape.FLATBREAD) {
             return Plan.NONE;
         }
 
-        boolean twist = shape == DoughShape.TWIST;
-        ItemStack result = new ItemStack(DoughItem.get(dough.getFlour(), shape, dough.isBig() && !twist));
+        ItemStack result = new ItemStack(DoughItem.get(dough.getFlour(), shape, big));
         if (Rustic.is(stack)) {
             Rustic.make(result);
         }
-        if (dough.getShape() == shape) {
+        if (dough.getShape() == shape && dough.isBig() == big) {
             return new Plan(0, result, 0, 0, 0, 0);
         }
 
+        // Counted in balls, since both the held dough and the result can be big
+        int perDough = dough.getBalls();
+        int perResult = big ? BALLS_PER_BIG_FLATBREAD : 1;
         boolean freeSticks = player.hasInfiniteMaterials();
-        int count = stack.getCount();
-        if (twist) {
-            int perDough = dough.isBig() ? TWISTS_PER_BIG_DOUGH : 1;
-            int used = freeSticks ? count : Math.min(count, player.getInventory().countItem(Items.STICK) / perDough);
-            return new Plan(used, result, used * perDough, perDough, freeSticks ? 0 : used * perDough, 0);
+        int used = stack.getCount();
+        int sticksPerDough = 0;
+        if (shape == DoughShape.TWIST) {
+            sticksPerDough = perDough;
+            if (!freeSticks) {
+                used = Math.min(used, player.getInventory().countItem(Items.STICK) / perDough);
+            }
         }
-        int returned = dough.getShape() == DoughShape.TWIST && !freeSticks ? count : 0;
-        return new Plan(count, result, count, 0, 0, returned);
+        used -= used * perDough % perResult / perDough;
+
+        int returned = dough.getShape() == DoughShape.TWIST && !freeSticks ? used : 0;
+        return new Plan(used, result, used * perDough / perResult, sticksPerDough,
+                freeSticks ? 0 : used * sticksPerDough, returned);
     }
 
-    /** Plans shaping the dough on a block. All of it gets shaped, so there must be sticks for all of it. */
+    /**
+     * Plans shaping the dough on a block. All of it gets shaped, so there must be sticks for all of it.
+     * Balls are the way to carry it off and shape it later.
+     */
     public static Plan plan(Player player, DoughBlockEntity dough, DoughShape shape, boolean big) {
-        if (!dough.canShape() || shape == DoughShape.BALL
-                || big && (shape != DoughShape.FLATBREAD || dough.getBalls() < DoughBlockEntity.MAX_BALLS)) {
+        if (!dough.canShape() || big && (shape != DoughShape.FLATBREAD || dough.getBalls() < BALLS_PER_BIG_FLATBREAD)) {
             return Plan.NONE;
         }
 
@@ -82,9 +91,9 @@ public final class DoughShaping {
     }
 
     /** Shapes the dough in this hand. Server side; does nothing if it isn't possible any more. */
-    public static void shape(Player player, InteractionHand hand, DoughShape shape) {
+    public static void shape(Player player, InteractionHand hand, DoughShape shape, boolean big) {
         ItemStack stack = player.getItemInHand(hand);
-        Plan plan = plan(player, stack, shape);
+        Plan plan = plan(player, stack, shape, big);
         if (!plan.isPossible()) {
             return;
         }

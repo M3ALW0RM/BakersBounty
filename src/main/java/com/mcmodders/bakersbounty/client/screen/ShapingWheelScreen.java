@@ -2,6 +2,8 @@ package com.mcmodders.bakersbounty.client.screen;
 
 import com.mcmodders.bakersbounty.client.screen.ShapingTarget.Choice;
 import com.mcmodders.bakersbounty.dough.DoughShaping;
+import com.mcmodders.bakersbounty.dough.Rustic;
+import com.mcmodders.bakersbounty.items.BreadItem;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -12,9 +14,12 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import org.joml.Matrix4f;
 
 import javax.annotation.Nullable;
@@ -150,7 +155,8 @@ public class ShapingWheelScreen extends Screen {
 
         int textY = centerY - OUTER_RADIUS - 26;
         if (hovered == null) {
-            graphics.drawCenteredString(font, title, centerX, textY + 12, TEXT);
+            graphics.drawCenteredString(font, Component.translatable(Rustic.is(dough)
+                    ? "screen.bakersbounty.shaping.rustic" : "screen.bakersbounty.shaping.smooth"), centerX, textY + 12, TEXT);
         } else {
             drawDetails(graphics, centerX, textY, hovered, target.plan(hovered));
         }
@@ -167,7 +173,7 @@ public class ShapingWheelScreen extends Screen {
     }
 
     private void drawDetails(GuiGraphics graphics, int x, int y, Choice choice, DoughShaping.Plan plan) {
-        graphics.drawCenteredString(font, choice.getDescription(), x, y, TEXT);
+        graphics.drawCenteredString(font, describeBread(plan.result()), x, y, TEXT);
         int sticks = plan.sticksPerDough();
         if (target.isCurrent(choice)) {
             graphics.drawCenteredString(font, Component.translatable("screen.bakersbounty.shaping.same"), x, y + 12, TEXT_MUTED);
@@ -179,6 +185,15 @@ public class ShapingWheelScreen extends Screen {
             Component cost = Component.translatable("screen.bakersbounty.shaping.uses", plan.sticksUsed(), Items.STICK.getDescription());
             graphics.drawCenteredString(font, cost, x, y + 12, TEXT_MUTED);
         }
+    }
+
+    /** What the bread baked from this dough does for the player. Asks the recipe, so it is always right. */
+    private Component describeBread(ItemStack dough) {
+        SingleRecipeInput input = new SingleRecipeInput(dough);
+        return minecraft.level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, input, minecraft.level)
+                .map(recipe -> recipe.value().assemble(input, minecraft.level.registryAccess()).get(DataComponents.FOOD))
+                .map(BreadItem::describe)
+                .orElse(Component.translatable("screen.bakersbounty.shaping.unshaped"));
     }
 
     /** Fills a ring slice. Angles are clockwise from the top, in radians. */

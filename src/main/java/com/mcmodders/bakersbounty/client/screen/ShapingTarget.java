@@ -25,13 +25,10 @@ public interface ShapingTarget {
         static final Choice TWIST = new Choice(DoughShape.TWIST, false);
         static final Choice FLATBREAD = new Choice(DoughShape.FLATBREAD, false);
         static final Choice BIG_FLATBREAD = new Choice(DoughShape.FLATBREAD, true);
+        static final Choice BALL = new Choice(DoughShape.BALL, false);
 
         Component getName() {
             return big ? Component.translatable("dough_shape.bakersbounty.big_flatbread") : shape.getName();
-        }
-
-        Component getDescription() {
-            return big ? Component.translatable("dough_shape.bakersbounty.big_flatbread.desc") : shape.getDescription();
         }
     }
 
@@ -48,7 +45,7 @@ public interface ShapingTarget {
 
     void pick(Choice choice);
 
-    /** Dough in the player's hand. A big ball there stays big, so size isn't a choice. */
+    /** Dough in the player's hand. */
     record InHand(Player player, InteractionHand hand) implements ShapingTarget {
 
         @Override
@@ -59,22 +56,25 @@ public interface ShapingTarget {
 
         @Override
         public List<Choice> getChoices() {
-            return List.of(Choice.TWIST, Choice.FLATBREAD);
+            int balls = getDough().getItem() instanceof DoughItem dough ? dough.getBalls() * getDough().getCount() : 0;
+            return balls >= DoughShaping.BALLS_PER_BIG_FLATBREAD
+                    ? List.of(Choice.TWIST, Choice.BIG_FLATBREAD, Choice.FLATBREAD)
+                    : List.of(Choice.TWIST, Choice.FLATBREAD);
         }
 
         @Override
         public DoughShaping.Plan plan(Choice choice) {
-            return DoughShaping.plan(player, getDough(), choice.shape());
+            return DoughShaping.plan(player, getDough(), choice.shape(), choice.big());
         }
 
         @Override
         public boolean isCurrent(Choice choice) {
-            return getDough().getItem() instanceof DoughItem dough && dough.getShape() == choice.shape();
+            return getDough().getItem() instanceof DoughItem dough && dough.getShape() == choice.shape() && dough.isBig() == choice.big();
         }
 
         @Override
         public void pick(Choice choice) {
-            PacketDistributor.sendToServer(new ShapeDoughPayload(hand, choice.shape()));
+            PacketDistributor.sendToServer(new ShapeDoughPayload(hand, choice.shape(), choice.big()));
         }
     }
 
@@ -96,9 +96,9 @@ public interface ShapingTarget {
         @Override
         public List<Choice> getChoices() {
             DoughBlockEntity dough = find();
-            return dough != null && dough.getBalls() == DoughBlockEntity.MAX_BALLS
-                    ? List.of(Choice.TWIST, Choice.BIG_FLATBREAD, Choice.FLATBREAD)
-                    : List.of(Choice.TWIST, Choice.FLATBREAD);
+            return dough != null && dough.getBalls() >= DoughShaping.BALLS_PER_BIG_FLATBREAD
+                    ? List.of(Choice.TWIST, Choice.BIG_FLATBREAD, Choice.BALL, Choice.FLATBREAD)
+                    : List.of(Choice.TWIST, Choice.BALL, Choice.FLATBREAD);
         }
 
         @Override
