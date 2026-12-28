@@ -13,6 +13,7 @@ public class ModNetworking {
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar(VERSION)
-                .playToServer(ShapeDoughPayload.TYPE, ShapeDoughPayload.STREAM_CODEC, ShapeDoughPayload::handle);
+                .playToServer(ShapeDoughPayload.TYPE, ShapeDoughPayload.STREAM_CODEC, ShapeDoughPayload::handle)
+                .playToServer(ShapeDoughBlockPayload.TYPE, ShapeDoughBlockPayload.STREAM_CODEC, ShapeDoughBlockPayload::handle);
     }
 }

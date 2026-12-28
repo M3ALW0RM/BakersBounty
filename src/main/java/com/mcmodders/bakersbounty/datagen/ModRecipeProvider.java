@@ -1,13 +1,16 @@
 package com.mcmodders.bakersbounty.datagen;
 
 import com.mcmodders.bakersbounty.BakersBounty;
+import com.mcmodders.bakersbounty.recipes.DoughBakingRecipe;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModItems;
+import com.mcmodders.bakersbounty.registry.ModRecipes;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
@@ -117,7 +120,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
     /**
      * 3 flour + water = 1 dough ball, and 4 balls in a square = 1 big ball (which splits back into 4).
-     * Balls are shaped in the hand, not by crafting (see DoughShaping), and only shaped dough bakes.
+     * Balls are shaped by hand, not by crafting (see DoughShaping), and only shaped dough bakes.
      */
     private static void dough(RecipeOutput output, ItemLike flour, ItemLike ball, ItemLike bigBall) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ball)
@@ -140,7 +143,8 @@ public class ModRecipeProvider extends RecipeProvider {
     }
 
     private static void campfireBaking(RecipeOutput output, ItemLike dough, ItemLike bread, float experience, int ticks) {
-        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(dough), RecipeCategory.FOOD, bread, experience, ticks)
+        SimpleCookingRecipeBuilder.generic(Ingredient.of(dough), RecipeCategory.FOOD, new ItemStack(bread), experience, ticks,
+                        ModRecipes.DOUGH_BAKING_SERIALIZER.get(), DoughBakingRecipe::new)
                 .unlockedBy("has_dough", has(dough))
                 .save(output);
     }

@@ -27,8 +27,6 @@ public class DoughItem extends Item {
     /** How long use must be held before the wheel opens. A shorter tap does nothing. */
     public static final int HOLD_TICKS = 5;
 
-    public enum Flour { GRITTY, COARSE }
-
     private final Flour flour;
     private final DoughShape shape;
     private final boolean big;
@@ -65,6 +63,11 @@ public class DoughItem extends Item {
                     : (gritty ? ModItems.SMALL_GRITTY_FLAT_DOUGH : ModItems.SMALL_COARSE_FLAT_DOUGH).get();
             case TWIST -> (gritty ? ModItems.GRITTY_TWIST_DOUGH : ModItems.COARSE_TWIST_DOUGH).get();
         };
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return Rustic.name(stack, super.getName(stack));
     }
 
     @Override

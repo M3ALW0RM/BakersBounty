@@ -82,7 +82,13 @@ Blocks that need state go in `blocks/`, block entities in `blockentities/`. The 
 
 ### Dough Shaping
 
-`DoughShaping.plan(...)` holds all the rules. `ShapingWheelScreen` uses it for the preview, and the server uses it again when `ShapeDoughPayload` arrives, so never trust or repeat the rules on the client. To add a shape, add it to `DoughShape`, `DoughItem.get`, `DoughShaping.plan` and `ShapingWheelScreen.SHAPES`.
+`DoughShaping.plan(...)` holds all the shaping rules, for dough in the hand and on a block. `ShapingWheelScreen` uses it for the preview (through a `ShapingTarget`), and the server uses it again when the payload arrives, so never trust or repeat the rules on the client. To add a shape, add it to `DoughShape`, `DoughItem.get`, `DoughShaping.plan`, the choices in `ShapingTarget` and `DoughBlockEntityRenderer`.
+
+### Dough Made on a Block
+
+`DoughBlock` has no item: `FlourItem` places it, and it drops its own contents. `DoughBlockEntity` holds the steps (flour, water, kneads, shape) and counts in balls. It sends clients the last action and its age, which `DoughBlockEntityRenderer` animates.
+
+Dough shaped before it is smooth carries the `rustic` data component. Dough recipes must use `DoughBakingRecipe`, or the bread loses it.
 
 ### Client / Server Split
 
@@ -110,6 +116,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Quern block + block entity + renderer | Implemented |
 | Flour items (gritty, coarse) + flour sacs (storage only, 9 flour each way) | Implemented |
 | Dough: 3 flour + bowl or bucket of water = 1 dough ball; 4 balls in a 2x2 = 1 big dough ball | Implemented |
+| Dough by hand on any solid block (`DoughBlock`): heap flour (3 per click, up to 4 balls), pour water, knead with an empty hand (6 presses; stopping early makes rustic bread), hold use to shape, pick up | Implemented |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Bowl of Water (use a vanilla bowl on a water source; this mod's recipes only, 4 uses, refillable) | Implemented |
 | QuernRecipe custom recipe type | Implemented |

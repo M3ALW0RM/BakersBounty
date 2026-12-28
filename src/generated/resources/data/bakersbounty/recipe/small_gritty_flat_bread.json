@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:campfire_cooking",
+  "type": "bakersbounty:dough_baking",
   "category": "food",
   "cookingtime": 600,
   "experience": 0.35,
