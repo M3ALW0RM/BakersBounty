@@ -1,5 +1,6 @@
 package com.mcmodders.bakersbounty.items;
 
+import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.dough.Rustic;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -15,16 +16,24 @@ import java.text.DecimalFormatSymbols;
 import java.util.List;
 import java.util.Locale;
 
-/** Baked bread, which can be rustic. */
+/** Baked bread, which can be rustic and have ingredients in it. */
 public class BreadItem extends Item {
 
-    public BreadItem(Properties properties) {
+    private final int balls;
+
+    public BreadItem(int balls, Properties properties) {
         super(properties);
+        this.balls = balls;
+    }
+
+    /** How many balls of dough went into one of these. */
+    public int getBalls() {
+        return balls;
     }
 
     @Override
     public Component getName(ItemStack stack) {
-        return Rustic.name(stack, super.getName(stack));
+        return DoughTraits.name(stack, super.getName(stack));
     }
 
     @Override

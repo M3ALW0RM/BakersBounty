@@ -4,11 +4,13 @@ import com.mcmodders.bakersbounty.dough.DoughItem;
 import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughShaping;
 import com.mcmodders.bakersbounty.dough.Flour;
-import com.mcmodders.bakersbounty.dough.Rustic;
+import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.items.FlourItem;
 import com.mcmodders.bakersbounty.items.WaterBowlItem;
 import com.mcmodders.bakersbounty.registry.ModBlockEntities;
-import com.mcmodders.bakersbounty.registry.ModItems;
+import com.mcmodders.foodways.Dish;
+import com.mcmodders.foodways.DishText;
+import com.mcmodders.foodways.FoodIngredient;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -16,6 +18,8 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -24,11 +28,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
@@ -38,8 +44,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Dough being made by hand: heap flour, pour water into it, knead, shape, pick it up.
+ * Dough being made by hand: heap flour, pour water into it, drop in ingredients, knead, shape, pick it up.
  * Everything is counted in balls, the amount that {@link Flour#PER_BALL} flour and a quarter bowl of water make.
  */
 public class DoughBlockEntity extends BlockEntity {
@@ -49,17 +59,21 @@ public class DoughBlockEntity extends BlockEntity {
     /** From here on it holds together, so it can be shaped. Shaping it before it is smooth makes rustic bread. */
     public static final int KNEADS_TO_HOLD = 2;
     public static final int KNEADS_TO_SMOOTH = 6;
+    /** Different ingredients, besides the flour. */
+    public static final int MAX_ADDITIONS = 2;
     /** The same as holding use repeats, so no press is lost when tapping quickly. */
     private static final int KNEAD_COOLDOWN = 4;
     private static final int LONG_AGO = 1000;
 
     /** The last thing done to the dough, which the renderer animates. */
-    public enum Action { NONE, FLOUR, WATER, KNEAD, SHAPE }
+    public enum Action { NONE, FLOUR, WATER, ADD, KNEAD, SHAPE }
 
     private Flour flour = Flour.GRITTY;
     private int balls = 1;
     private int water;
     private int kneads;
+    /** What was added to the flour, as the items it took. */
+    private final List<ItemStack> additions = new ArrayList<>();
     private DoughShape shape = DoughShape.BALL;
     private boolean big;
 
@@ -92,6 +106,28 @@ public class DoughBlockEntity extends BlockEntity {
 
     public int getKneads() {
         return kneads;
+    }
+
+    /** The ingredients in it besides the flour, in the order they went in. */
+    public List<Item> getAdditions() {
+        return additions.stream().map(ItemStack::getItem).toList();
+    }
+
+    /** The flour and everything added to it, or null if nothing was added. */
+    @Nullable
+    public Dish getDish() {
+        return additions.isEmpty() ? null : getFlourWithAdditions();
+    }
+
+    /** What the dish would be with this in it too. */
+    public Dish getDishWith(Item item) {
+        return getFlourWithAdditions().with(item);
+    }
+
+    private Dish getFlourWithAdditions() {
+        List<Item> items = new ArrayList<>(getAdditions());
+        items.addFirst(flour.getItem());
+        return Dish.of(items);
     }
 
     public DoughShape getShape() {
@@ -138,8 +174,8 @@ public class DoughBlockEntity extends BlockEntity {
 
     /** All of this dough in the given shape. */
     public ItemStack getDough(DoughShape shape, boolean big) {
-        ItemStack dough = new ItemStack(DoughItem.get(flour, shape, big), big ? 1 : balls);
-        return isSmooth() ? dough : Rustic.make(dough);
+        return new DoughTraits(!isSmooth(), getDish())
+                .applyTo(new ItemStack(DoughItem.get(flour, shape, big), big ? 1 : balls));
     }
 
     public ItemInteractionResult useItem(Player player, InteractionHand hand, ItemStack stack) {
@@ -153,6 +189,8 @@ public class DoughBlockEntity extends BlockEntity {
                 hint(player, "empty_hand");
             } else if (item.getFlour() != flour) {
                 hint(player, "other_flour");
+            } else if (!additions.isEmpty()) {
+                hint(player, "flour_first");
             } else if (balls >= MAX_BALLS) {
                 status(player);
             } else if (hasEnoughFlour(player, stack) && !client) {
@@ -172,9 +210,26 @@ public class DoughBlockEntity extends BlockEntity {
             return ItemInteractionResult.sidedSuccess(client);
         }
 
+        if (isAddition(stack)) {
+            if (hasAddition(stack.getItem())) {
+                // Holding use gets here right after adding it
+                status(player);
+            } else if (!client) {
+                Component problem = getProblemAdding(player, stack);
+                if (problem == null) {
+                    add(player, hand, stack);
+                } else {
+                    player.displayClientMessage(problem, true);
+                }
+            }
+            return ItemInteractionResult.sidedSuccess(client);
+        }
+
         // Without this, a held block would be placed against the dough
         if (hand == InteractionHand.MAIN_HAND) {
-            if (water < balls) {
+            if (stack.is(ItemTags.MEAT) || stack.is(ItemTags.FISHES)) {
+                hint(player, "no_meat");
+            } else if (water < balls) {
                 status(player);
             } else {
                 hint(player, "empty_hand");
@@ -223,6 +278,52 @@ public class DoughBlockEntity extends BlockEntity {
         act(Action.WATER);
         play(bucket ? SoundEvents.BUCKET_EMPTY : SoundEvents.BOTTLE_EMPTY, 0.8F, 1.0F);
         particles(ParticleTypes.SPLASH, 12, 0.2);
+        status(player);
+    }
+
+    /** Whether this is an ingredient that belongs in bread. Meat and fish don't, whichever mod they come from. */
+    public static boolean isAddition(ItemStack stack) {
+        return FoodIngredient.get(stack.getItem()) != null && !stack.is(ItemTags.MEAT) && !stack.is(ItemTags.FISHES);
+    }
+
+    public boolean hasAddition(Item item) {
+        return getAdditions().contains(item);
+    }
+
+    /** Why this ingredient can't go in now, or null if it can. The client asks too, to show it ahead of time. */
+    @Nullable
+    public Component getProblemAdding(Player player, ItemStack stack) {
+        if (kneads > 0) {
+            return message("too_late");
+        }
+        if (water < balls) {
+            return message("dry_for_ingredients", water, balls);
+        }
+        if (additions.size() >= MAX_ADDITIONS) {
+            return message("ingredients_full", MAX_ADDITIONS, MAX_ADDITIONS);
+        }
+        int needed = FoodIngredient.get(stack.getItem()).countFor(balls);
+        return stack.getCount() < needed && !player.hasInfiniteMaterials()
+                ? message("more_ingredient", needed, stack.getHoverName()) : null;
+    }
+
+    /** Drops an ingredient into the well, enough for all of the dough. */
+    private void add(Player player, InteractionHand hand, ItemStack stack) {
+        ItemStack added = new ItemStack(stack.getItem(), FoodIngredient.get(stack.getItem()).countFor(balls));
+        ItemStack container = stack.getCraftingRemainingItem();
+        additions.add(added);
+        stack.consume(added.getCount(), player);
+        if (!container.isEmpty() && !player.hasInfiniteMaterials()) {
+            container.setCount(added.getCount());
+            if (stack.isEmpty()) {
+                player.setItemInHand(hand, container);
+            } else {
+                player.getInventory().placeItemBackInInventory(container);
+            }
+        }
+        act(Action.ADD);
+        play(SoundEvents.COMPOSTER_FILL, 0.8F, 1.2F);
+        particles(new ItemParticleOption(ParticleTypes.ITEM, added), 6, 0.2);
         status(player);
     }
 
@@ -291,11 +392,18 @@ public class DoughBlockEntity extends BlockEntity {
         }
     }
 
-    /** Drops whatever is here when the block is broken. Poured water is lost. */
+    /** Drops whatever is here when the block is broken. Whatever was poured is lost. */
     public void dropContents() {
         if (level != null && balls > 0) {
-            Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.1, worldPosition.getZ() + 0.5, getContents());
+            drop(getContents());
+            if (kneads == 0) {
+                additions.stream().filter(added -> !added.hasCraftingRemainingItem()).forEach(this::drop);
+            }
         }
+    }
+
+    private void drop(ItemStack stack) {
+        Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.1, worldPosition.getZ() + 0.5, stack.copy());
     }
 
     public VoxelShape getOutline() {
@@ -329,16 +437,24 @@ public class DoughBlockEntity extends BlockEntity {
         }
     }
 
-    /** Shows how much flour and water there is. */
+    /** Shows how much flour and water there is, or the ingredients once there are any. */
     private void status(Player player) {
-        hint(player, water < balls ? "status" : "status_ready", balls, MAX_BALLS, water, balls);
+        if (additions.isEmpty()) {
+            hint(player, water < balls ? "status" : "status_ready", balls, MAX_BALLS, water, balls);
+        } else {
+            hint(player, "status_ingredients", additions.size(), MAX_ADDITIONS, DishText.list(getAdditions()));
+        }
     }
 
     /** Shows the state of the dough, or why nothing happened, above the hotbar. */
     private static void hint(Player player, String key, Object... args) {
         if (!player.level().isClientSide) {
-            player.displayClientMessage(Component.translatable("message.bakersbounty.dough." + key, args), true);
+            player.displayClientMessage(message(key, args), true);
         }
+    }
+
+    private static Component message(String key, Object... args) {
+        return Component.translatable("message.bakersbounty.dough." + key, args);
     }
 
     @Override
@@ -350,6 +466,9 @@ public class DoughBlockEntity extends BlockEntity {
         tag.putInt("Kneads", kneads);
         tag.putString("Shape", shape.name());
         tag.putBoolean("Big", big);
+        ListTag added = new ListTag();
+        additions.forEach(stack -> added.add(stack.save(registries)));
+        tag.put("Additions", added);
     }
 
     @Override
@@ -361,6 +480,10 @@ public class DoughBlockEntity extends BlockEntity {
         kneads = Math.clamp(tag.getInt("Kneads"), 0, KNEADS_TO_SMOOTH);
         shape = readEnum(tag, "Shape", DoughShape.values(), DoughShape.BALL);
         big = tag.getBoolean("Big");
+        additions.clear();
+        for (Tag added : tag.getList("Additions", Tag.TAG_COMPOUND)) {
+            ItemStack.parse(registries, added).ifPresent(additions::add);
+        }
 
         // Only in the tag sent to clients
         if (tag.contains("ActionAge") && level != null) {

@@ -1,0 +1,95 @@
+{
+  "values": {
+    "minecraft:apple": {
+      "flavor": "sweet",
+      "part": "side",
+      "second_flavor": "sour",
+      "servings": 2,
+      "strength": 2
+    },
+    "minecraft:beetroot": {
+      "flavor": "sweet",
+      "part": "side",
+      "second_flavor": "bitter",
+      "strength": 2
+    },
+    "minecraft:brown_mushroom": {
+      "flavor": "bitter",
+      "part": "main",
+      "second_flavor": "salty",
+      "strength": 2
+    },
+    "minecraft:carrot": {
+      "flavor": "sweet",
+      "part": "side",
+      "servings": 2
+    },
+    "minecraft:cocoa_beans": {
+      "flavor": "bitter",
+      "part": "accent",
+      "servings": 2,
+      "strength": 2
+    },
+    "minecraft:crimson_fungus": {
+      "flavor": "spicy",
+      "part": "accent",
+      "servings": 2,
+      "strength": 2
+    },
+    "minecraft:dandelion": {
+      "flavor": "bitter",
+      "part": "side"
+    },
+    "minecraft:dried_kelp": {
+      "flavor": "bitter",
+      "part": "side"
+    },
+    "minecraft:egg": {
+      "part": "main",
+      "servings": 2
+    },
+    "minecraft:glow_berries": {
+      "flavor": "sour",
+      "part": "side",
+      "servings": 2
+    },
+    "minecraft:honey_bottle": {
+      "flavor": "sweet",
+      "part": "accent",
+      "servings": 4,
+      "strength": 2
+    },
+    "minecraft:kelp": {
+      "flavor": "salty",
+      "part": "side"
+    },
+    "minecraft:melon_seeds": {
+      "part": "side"
+    },
+    "minecraft:melon_slice": {
+      "flavor": "sweet",
+      "part": "side",
+      "servings": 2
+    },
+    "minecraft:pumpkin": {
+      "flavor": "sweet",
+      "part": "side",
+      "servings": 4
+    },
+    "minecraft:pumpkin_seeds": {
+      "part": "side"
+    },
+    "minecraft:sugar": {
+      "flavor": "sweet",
+      "part": "accent",
+      "servings": 2
+    },
+    "minecraft:sweet_berries": {
+      "flavor": "sour",
+      "part": "side",
+      "second_flavor": "bitter",
+      "servings": 2,
+      "strength": 2
+    }
+  }
+}

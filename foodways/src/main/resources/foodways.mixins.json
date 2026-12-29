@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.mcmodders.foodways.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MobEffectInstanceAccessor",
+    "PlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

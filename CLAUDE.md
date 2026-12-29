@@ -33,6 +33,14 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 
 ## Architecture
 
+### Foodways
+
+`foodways/` is a second mod (`foodways`, package `com.mcmodders.foodways`): the shared base of the Kith & Kitchen food mods. It is a Gradle subproject, bundled into the Baker's Bounty jar with jarJar, and moves to its own repository when a second mod needs it, so it must never use anything from `bakersbounty`.
+
+- It owns flavors, the counting of them (`Dish.read()`), the five effects (`Comforts`), how they are described (`DishText`) and the ingredient data for vanilla items (`FoodwaysData`).
+- Food mods never add effects of their own. They describe ingredients in the data map `foodways:ingredient` (ours: `ModDataMapProvider`) and put the `foodways:dish` component on food. Eating anything with that component gives its effects.
+- `./gradlew runData` generates data for both mods. Launch the game from the root project.
+
 ### Entry Points
 
 - **`BakersBounty.java`** — Main `@Mod` class. Wires all registries to the mod event bus.
@@ -88,7 +96,9 @@ Blocks that need state go in `blocks/`, block entities in `blockentities/`. The 
 
 `DoughBlock` has no item: `FlourItem` places it, and it drops its own contents. `DoughBlockEntity` holds the steps (flour, water, kneads, shape) and counts in balls. It sends clients the last action and its age, which `DoughBlockEntityRenderer` animates.
 
-Dough shaped before it is smooth carries the `rustic` data component. Dough recipes must use `DoughBakingRecipe`, or the bread loses it.
+Dough carries its traits in data components: `rustic` if it was shaped before it was smooth, and `foodways:dish` if anything was added to the flour. Whatever turns dough into another item must copy them with `DoughTraits.of(from).applyTo(to)`, and dough recipes must use `DoughBakingRecipe`, or the bread loses them.
+
+`DoughOverlay` previews an ingredient's effect. It asks the same `getProblemAdding` as the server does, so keep the rules there.
 
 ### Client / Server Split
 
@@ -124,6 +134,8 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Quern block + block entity + renderer | Implemented |
 | Flour items (gritty, coarse) + flour sacs (storage only, 9 flour each way) | Implemented |
 | Dough by hand on any solid block (`DoughBlock`): heap flour (3 per click, up to 4 balls), pour water, knead with an empty hand (6 presses; stopping early makes rustic bread: more filling, slower to eat), hold use to shape or take it as balls, pick up. The only way to make dough: it has no crafting recipe | Implemented |
+| Ingredients in dough: up to 2, dropped into the well before kneading, vanilla items only. No meat or fish. New plants wait for Benji | Implemented |
+| Foodways: ingredient data, flavors, five effects. Tables, feasts, regions, freshness | First part implemented, the rest not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Bowl of Water (use a vanilla bowl on a water source; for dough only, 4 uses, refillable) | Implemented |
 | QuernRecipe custom recipe type | Implemented |

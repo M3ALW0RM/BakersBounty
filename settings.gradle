@@ -7,3 +7,6 @@ pluginManagement {
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.9.0'
 }
+
+// The shared base mod of Kith & Kitchen. Baker's Bounty carries it inside its own jar
+include 'foodways'

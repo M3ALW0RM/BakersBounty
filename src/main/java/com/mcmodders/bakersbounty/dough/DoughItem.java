@@ -69,7 +69,7 @@ public class DoughItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Rustic.name(stack, super.getName(stack));
+        return DoughTraits.name(stack, super.getName(stack));
     }
 
     @Override

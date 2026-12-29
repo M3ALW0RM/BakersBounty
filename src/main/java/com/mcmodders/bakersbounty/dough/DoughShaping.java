@@ -40,10 +40,7 @@ public final class DoughShaping {
             return Plan.NONE;
         }
 
-        ItemStack result = new ItemStack(DoughItem.get(dough.getFlour(), shape, big));
-        if (Rustic.is(stack)) {
-            Rustic.make(result);
-        }
+        ItemStack result = DoughTraits.of(stack).applyTo(new ItemStack(DoughItem.get(dough.getFlour(), shape, big)));
         if (dough.getShape() == shape && dough.isBig() == big) {
             return new Plan(0, result, 0, 0, 0, 0);
         }

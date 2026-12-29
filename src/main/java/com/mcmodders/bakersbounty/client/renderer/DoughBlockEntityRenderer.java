@@ -4,6 +4,7 @@ import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity;
 import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity.Action;
 import com.mcmodders.bakersbounty.dough.DoughShape;
+import com.mcmodders.foodways.client.IngredientColors;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -19,6 +20,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.Item;
+
+import java.util.List;
 
 /**
  * Draws dough being made on a block. Everything is built from boxes around the middle of the block, and each step
@@ -37,10 +41,18 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
     private static final float WELL_RADIUS = 0.55F;
 
     private static final float POUR_TICKS = 7;
+    private static final float DROP_TICKS = 8;
+    private static final float DROP_HEIGHT = 0.35F;
+    private static final int PIECES_IN_WELL = 7;
     private static final float KNEAD_TICKS = 10;
     private static final float SHAPE_TICKS = 12;
 
     private static final int WHITE = 0xFFFFFFFF;
+
+    // Bits of ingredients in the dough, for each ingredient
+    private static final int FLECKS = 6;
+    private static final int FLECKS_ON_LUMP = 9;
+    private static final float FLECK_HEIGHT = 0.007F;
 
     public DoughBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -111,6 +123,24 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
             float depth = layer * (0.15F + 0.65F * water);
             boxes.box(-well, layer, -well, well, layer + depth, well);
             boxes.color = WHITE;
+            renderPieces(dough, boxes, well, layer + depth, ticks);
+        }
+    }
+
+    /** Ingredients floating in the well. The newest one drops in, piece by piece. */
+    private static void renderPieces(DoughBlockEntity dough, Boxes boxes, float well, float surface, float ticks) {
+        List<Item> additions = dough.getAdditions();
+        for (int i = 0; i < additions.size(); i++) {
+            for (int piece = 0; piece < PIECES_IN_WELL; piece++) {
+                int seed = i * 50 + piece;
+                // Both kinds take turns around the well
+                float angle = (piece * additions.size() + i) * 2.4F;
+                float distance = well * 0.8F * Mth.sqrt((piece * additions.size() + i + 0.5F) / (PIECES_IN_WELL * additions.size()));
+                float size = 0.022F + 0.012F * random(seed);
+                float fall = i < additions.size() - 1 ? 1 : progress(dough, Action.ADD, ticks - piece * 0.5F, DROP_TICKS);
+                float y = surface - size * 0.8F + DROP_HEIGHT * (1 - fall * fall);
+                boxes.fleck(additions.get(i), seed, Mth.cos(angle) * distance, y, Mth.sin(angle) * distance, size, size * 1.6F);
+            }
         }
     }
 
@@ -148,26 +178,47 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
             float press = smooth(progress / 0.35F);
             pose.translate(0, 0, hinge * press);
             pose.scale(1 + 0.1F * press, 1 - 0.5F * press, 1 + (stretch - 1) * press);
-            lump(boxes, radius, height, rough);
+            lump(dough, boxes, radius, height, rough);
         } else if (progress < 0.8F) {
             float fold = smooth((progress - 0.35F) / 0.45F);
             float half = radius * stretch;
             pose.translate(0, 0, hinge);
             boxes.box(-radius * 1.1F, 0, -half, radius * 1.1F, height * 0.5F, 0);
+            TextureAtlasSprite texture = boxes.sprite;
+            flecks(dough, boxes, 0, -half / 2, half * 0.45F, height * 0.5F, 0);
+            boxes.sprite = texture;
             pose.translate(0, height * 0.5F, 0);
             pose.mulPose(Axis.XP.rotationDegrees(-180 * fold));
             boxes.box(-radius * 1.09F, -height * 0.5F, 0, radius * 1.09F, 0, half * 0.98F);
+            // The underside, which comes out on top
+            flecks(dough, boxes, 0, half / 2, half * 0.45F, -height * 0.5F - FLECK_HEIGHT, 10);
         } else {
             float settle = smooth((progress - 0.8F) / 0.2F);
             pose.translate(0, 0, Mth.lerp(settle, hinge - radius * stretch / 2, 0));
             pose.scale(Mth.lerp(settle, 1.1F, 1), 1, Mth.lerp(settle, stretch / 2, 1));
-            lump(boxes, radius, height, rough);
+            lump(dough, boxes, radius, height, rough);
         }
         pose.popPose();
     }
 
+    /** Bits of each ingredient on a round, flat piece of dough. */
+    private static void flecks(DoughBlockEntity dough, Boxes boxes, float x, float z, float radius, float y, int seed) {
+        List<Item> additions = dough.getAdditions();
+        int count = additions.size() * FLECKS;
+        for (int i = 0; i < count; i++) {
+            float angle = (seed + i) * 2.4F;
+            float distance = radius * Mth.sqrt((i + 0.5F) / count);
+            boxes.fleck(additions.get(i % additions.size()), seed + i, x + Mth.cos(angle) * distance, y, z + Mth.sin(angle) * distance,
+                    fleckSize(seed + i), FLECK_HEIGHT);
+        }
+    }
+
+    private static float fleckSize(int seed) {
+        return 0.013F + 0.009F * random(seed);
+    }
+
     /** A rounded lump, with bits sticking out as long as it is rough. */
-    private static void lump(Boxes boxes, float radius, float height, float rough) {
+    private static void lump(DoughBlockEntity dough, Boxes boxes, float radius, float height, float rough) {
         boxes.round(radius * 0.92F, 0, height * 0.2F);
         boxes.round(radius, height * 0.2F, height * 0.65F);
         boxes.round(radius * 0.8F, height * 0.65F, height * 0.88F);
@@ -183,6 +234,18 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
                 boxes.box(x - size, y - size, z - size, x + size, y + size * 0.6F, z + size);
             }
         }
+
+        // On each of the steps, and different ones after every press
+        List<Item> additions = dough.getAdditions();
+        int count = additions.size() * FLECKS_ON_LUMP;
+        for (int i = 0; i < count; i++) {
+            int seed = dough.getKneads() * 30 + i;
+            float angle = seed * 2.4F;
+            float distance = 0.95F * Mth.sqrt((i + 0.5F) / count);
+            float y = distance < 0.46F ? 1 : distance < 0.74F ? 0.88F : 0.65F;
+            boxes.fleck(additions.get(i % additions.size()), seed, Mth.cos(angle) * distance * radius, y * height,
+                    Mth.sin(angle) * distance * radius, fleckSize(seed), FLECK_HEIGHT);
+        }
     }
 
     // Shaping
@@ -195,6 +258,12 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
 
         if (dough.isBig()) {
             flatten(boxes, 0, 0, DOUGH_RADIUS[balls], DOUGH_HEIGHT[balls], 0.4F, 0.08F, spread);
+            // The same pieces as on the small ones, over four times the room
+            for (int i = 0; i < 4; i++) {
+                float angle = Mth.PI * 0.25F + i * Mth.HALF_PI;
+                flecks(dough, boxes, Mth.cos(angle) * 0.18F * spread, Mth.sin(angle) * 0.18F * spread,
+                        Mth.lerp(spread, 0.08F, 0.17F), Mth.lerp(spread, DOUGH_HEIGHT[balls], 0.08F), i * 20);
+            }
             return;
         }
 
@@ -207,7 +276,7 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
                 boxes.pose.pushPose();
                 boxes.pose.translate(x, 0, 0);
                 boxes.sprite = texture;
-                twist(boxes, startRadius, startHeight, spread);
+                twist(dough, boxes, startRadius, startHeight, spread, i * 20);
                 // The stick slides in from the near end
                 boxes.sprite = sprite(ResourceLocation.withDefaultNamespace("block/spruce_planks"));
                 float slide = (1 - spread) * 0.2F;
@@ -216,8 +285,11 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
             } else {
                 float angle = Mth.PI * (balls == 4 ? 0.25F : 0) + i * Mth.TWO_PI / balls;
                 float distance = balls == 1 ? 0 : balls == 2 ? 0.2F : balls == 3 ? 0.235F : 0.29F;
-                flatten(boxes, Mth.cos(angle) * distance * spread, Mth.sin(angle) * distance * spread,
-                        startRadius, startHeight, 0.18F, 0.055F, spread);
+                float x = Mth.cos(angle) * distance * spread;
+                float z = Mth.sin(angle) * distance * spread;
+                boxes.sprite = texture;
+                flatten(boxes, x, z, startRadius, startHeight, 0.18F, 0.055F, spread);
+                flecks(dough, boxes, x, z, Mth.lerp(spread, startRadius, 0.18F) * 0.75F, Mth.lerp(spread, startHeight, 0.055F), i * 20);
             }
         }
     }
@@ -234,7 +306,9 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
     }
 
     /** A rope of dough wound round the stick, drawn as slanted turns that slide apart. */
-    private static void twist(Boxes boxes, float fromRadius, float fromHeight, float spread) {
+    private static void twist(DoughBlockEntity dough, Boxes boxes, float fromRadius, float fromHeight, float spread, int seed) {
+        List<Item> additions = dough.getAdditions();
+        TextureAtlasSprite texture = boxes.sprite;
         int turns = 5;
         float width = Mth.lerp(spread, fromRadius, 0.07F);
         float height = Mth.lerp(spread, fromHeight, 0.125F);
@@ -244,8 +318,14 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
             boxes.pose.translate(0, 0, z);
             boxes.pose.mulPose(Axis.YP.rotationDegrees(28 * spread));
             float length = Mth.lerp(spread, fromRadius, 0.05F);
+            boxes.sprite = texture;
             boxes.box(-width, height * 0.12F, -length, width, height * 0.88F, length);
             boxes.box(-width * 0.7F, 0, -length * 0.98F, width * 0.7F, height, length * 0.98F);
+            for (int fleck = 0; fleck < additions.size() * 2; fleck++) {
+                int number = seed + i * 4 + fleck;
+                boxes.fleck(additions.get(fleck % additions.size()), number, width * 0.6F * (fleck / 1.5F - 1 + 0.6F * random(number)),
+                        height, length * (random(number + 9) - 0.5F), fleckSize(number) * 0.8F, FLECK_HEIGHT);
+            }
             boxes.pose.popPose();
         }
     }
@@ -271,6 +351,15 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
             this.pose = pose;
             this.buffer = buffer;
             this.light = light;
+        }
+
+        /** A bit of an ingredient, standing on y. Changes the sprite. */
+        void fleck(Item ingredient, int seed, float x, float y, float z, float size, float height) {
+            // Plain white, so that only the color shows
+            sprite = DoughBlockEntityRenderer.sprite(ResourceLocation.withDefaultNamespace("block/snow"));
+            color = IngredientColors.get(ingredient, seed);
+            box(x - size, y, z - size, x + size, y + height, z + size);
+            color = WHITE;
         }
 
         /** A slab with stepped corners, as round as it gets with boxes. */

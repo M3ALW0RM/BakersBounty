@@ -1,0 +1,42 @@
+{
+  "flavor.foodways.sweet": "Sweet",
+  "flavor.foodways.salty": "Salty",
+  "flavor.foodways.sour": "Sour",
+  "flavor.foodways.spicy": "Spicy",
+  "flavor.foodways.bitter": "Bitter",
+  "flavor.foodways.none": "Plain",
+
+  "part.foodways.base": "Base",
+  "part.foodways.main": "Main",
+  "part.foodways.side": "Side",
+  "part.foodways.accent": "Accent",
+  "part.foodways.drink": "Drink",
+
+  "effect.foodways.vitality": "Vitality",
+  "effect.foodways.vitality.description": "faster moving and mining",
+  "effect.foodways.heartiness": "Heartiness",
+  "effect.foodways.heartiness.description": "hunger drains at half speed",
+  "effect.foodways.ferment": "Ferment",
+  "effect.foodways.ferment.description": "less knockback and fall damage",
+  "effect.foodways.warmth": "Warmth",
+  "effect.foodways.warmth.description": "no freezing, harmful effects pass sooner",
+  "effect.foodways.richness": "Richness",
+  "effect.foodways.richness.description": "slow healing, even when hungry",
+
+  "tooltip.foodways.ingredient": "%s | %s",
+  "tooltip.foodways.dish.plain": "Plain: no effect",
+  "tooltip.foodways.dish.comfort": "%s: %s",
+  "tooltip.foodways.dish.parts": "%s = %s minutes",
+
+  "list.foodways.next": "%s, %s",
+  "list.foodways.last": "%s and %s",
+
+  "ingredient.minecraft.honey_bottle": "Honey",
+  "ingredient.minecraft.cocoa_beans": "Cocoa",
+  "ingredient.minecraft.sweet_berries": "Sweet Berry",
+  "ingredient.minecraft.glow_berries": "Glow Berry",
+  "ingredient.minecraft.melon_slice": "Melon",
+  "ingredient.minecraft.pumpkin_seeds": "Pumpkin Seed",
+  "ingredient.minecraft.melon_seeds": "Melon Seed",
+  "ingredient.minecraft.brown_mushroom": "Mushroom"
+}
