@@ -1,0 +1,2 @@
+{% if include.update.video %}<video src="{{ include.update.video | relative_url }}" poster="{{ include.update.image | relative_url }}" width="1280" height="720" aria-label="{{ include.update.image_alt | escape }}" muted loop playsinline controls preload="none"></video>
+{% elsif include.update.image %}<img src="{{ include.update.image | relative_url }}" alt="{{ include.update.image_alt | escape }}">{% endif %}

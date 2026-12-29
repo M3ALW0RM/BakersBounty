@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{% seo %}
+{% feed_meta %}
+<link rel="icon" type="image/png" href="{{ '/assets/icons/gritty_flat_bread.png' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+</head>
+<body>
+{{ content }}
+<footer class="band">
+<p>Baker's Bounty is for Minecraft 1.21.1 on NeoForge. <a href="https://github.com/M3ALW0RM/BakersBounty">Source on GitHub</a> <a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></p>
+<p class="small">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+</footer>
+<script>
+// Clips play by themselves, unless the visitor asked for less motion
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  for (const clip of document.querySelectorAll('video')) clip.play().catch(() => {});
+}
+</script>
+</body>
+</html>

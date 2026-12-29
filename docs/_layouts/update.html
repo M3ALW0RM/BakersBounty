@@ -1,0 +1,14 @@
+---
+layout: default
+---
+<header class="bar band"><a class="home" href="{{ '/' | relative_url }}">Baker's Bounty</a><a href="{{ '/#updates' | relative_url }}">All updates</a></header>
+<main class="band">
+<article class="update">
+<time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+<h1>{{ page.title }}</h1>
+<p class="lead">{{ page.description }}</p>
+{% include media.html update=page %}
+<p class="why"><strong>Why:</strong> {{ page.why }}</p>
+<div class="text">{{ content }}</div>
+</article>
+</main>
