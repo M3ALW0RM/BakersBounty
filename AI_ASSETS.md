@@ -50,6 +50,7 @@ Every texture, model, icon, sound or other art asset in this repository that was
 | `src/main/resources/assets/bakersbounty/models/item/`: `gritty_loaf_dough.json`, `coarse_loaf_dough.json`, `gritty_loaf.json`, `coarse_loaf.json`, and edits to the four flatbread models | Item models for the icons above. The flatbread icons themselves are unchanged | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Written by a script written by Claude. | No |
 | `src/main/java/com/mcmodders/bakersbounty/client/OvenOverlay.java` | The look of the text panel under the crosshair at an oven | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Drawn in code. It has no texture file. | No |
 | `docs/assets/updates/stone-oven/`: `baking.mp4`, `baking.jpg`, `slices.png` | Pictures and a clip for the update page | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Recorded in the game with the mod installed, in a scene Claude built from Minecraft blocks and controlled with a script. The baking part of the clip is sped up. Nothing was painted or generated. | No |
+| `docs/assets/updates/wheat-from-einkorn/field.jpg` | Picture for the update page | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Taken in the game with the mod installed, in a scene Claude built from Minecraft blocks and our einkorn crop with a script. Nothing was painted or generated. | No |
 
 ## Everything else
 

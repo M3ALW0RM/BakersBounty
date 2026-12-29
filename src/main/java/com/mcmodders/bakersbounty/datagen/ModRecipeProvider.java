@@ -1,11 +1,13 @@
 package com.mcmodders.bakersbounty.datagen;
 
 import com.mcmodders.bakersbounty.BakersBounty;
+import com.mcmodders.bakersbounty.recipes.BonusShapelessRecipe;
 import com.mcmodders.bakersbounty.recipes.DoughBakingRecipe;
 import com.mcmodders.bakersbounty.recipes.OvenBakingRecipe;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModItems;
 import com.mcmodders.bakersbounty.registry.ModRecipes;
+import com.mcmodders.bakersbounty.world.level.block.EinkornBlock;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
@@ -132,7 +134,8 @@ public class ModRecipeProvider extends RecipeProvider {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.EINKORN_SEEDS.get(), 4)
                 .requires(ModItems.DRIED_EINKORN_SHEAF)
                 .unlockedBy("has_dried_einkorn_sheaf", has(ModItems.DRIED_EINKORN_SHEAF))
-                .save(output, BakersBounty.MODID + ":dried_einkorn_sheaf_to_seeds");
+                .save(BonusShapelessRecipe.addTo(output, new ItemStack(Items.WHEAT_SEEDS), EinkornBlock.WHEAT_SEED_CHANCE),
+                        BakersBounty.MODID + ":dried_einkorn_sheaf_to_seeds");
 
     }
 

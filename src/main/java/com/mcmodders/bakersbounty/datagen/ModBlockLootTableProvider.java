@@ -2,10 +2,12 @@ package com.mcmodders.bakersbounty.datagen;
 
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModItems;
+import com.mcmodders.bakersbounty.world.level.block.EinkornBlock;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.InvertedLootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
@@ -51,6 +54,15 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
                                                 LootItemBlockStatePropertyCondition.hasBlockStateProperties(ModBlocks.EINKORN_CROP.get())
                                                         .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CropBlock.AGE, 7))
                                         )) // NOT age 7 (so ages 0-6)
+                        ))
+                        // Pool 3: now and then a wheat seed when fully grown. The sickle's sheaf replaces all of this.
+                        .withPool(applyExplosionCondition(ModBlocks.EINKORN_CROP.get(),
+                                LootPool.lootPool()
+                                        .setRolls(ConstantValue.exactly(1.0F))
+                                        .add(LootItem.lootTableItem(Items.WHEAT_SEEDS))
+                                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(ModBlocks.EINKORN_CROP.get())
+                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CropBlock.AGE, 7)))
+                                        .when(LootItemRandomChanceCondition.randomChance(EinkornBlock.WHEAT_SEED_CHANCE))
                         ))
         );
 
