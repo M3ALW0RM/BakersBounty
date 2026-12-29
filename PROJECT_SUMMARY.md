@@ -14,7 +14,7 @@ The mod is the foundational piece of a larger planned ecosystem of interconnecte
 
 ## Core Design Philosophy
 
-- **Additive, not punitive** — Players are never worse off than vanilla. All bonuses stack on top of the baseline.
+- **Additive, not punitive** — Players are never worse off than vanilla. All bonuses stack on top of the baseline. The one exception is Benji's choice: Minecraft's own bread recipe is removed, because it defeats the purpose of the mod.
 - **"Realism is the enemy of fun"** — Mechanics are inspired by real baking but prioritized for gameplay satisfaction.
 - **"It's about the journey, not the destination"** — The process of making bread should be engaging, not just the end product.
 - **"Food is meant to be shared"** — Systems encourage multiplayer cooperation and trade.

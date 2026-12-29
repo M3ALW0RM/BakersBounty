@@ -17,8 +17,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -37,15 +39,17 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * Meals around Minecraft's own candles. Near an unlit candle food can be set out, and lighting the candle starts the
- * meal. It lasts until the food is gone or nobody has eaten for a while, and then the candle goes out.
+ * Meals around Minecraft's own candles and campfires, their hosts. Near an unlit candle or any campfire food can be
+ * set out. Lighting the candle starts the meal, and so does an empty hand on the campfire, which is usually lit
+ * already. It lasts until the food is gone or nobody has eaten for a while. Then the candle goes out, but the campfire
+ * burns on, since bread may be baking on it.
  */
 @EventBusSubscriber(modid = Foodways.MODID)
 public final class Meals {
 
-    /** How far from the candle food can be, in blocks each way. It has to be at the candle's height. */
+    /** How far from the host food can be, in blocks each way. It has to be at the host's height. */
     public static final int REACH = 2;
-    /** How long the candle burns after the last bite. */
+    /** How long the meal goes on after the last bite. */
     private static final int IDLE_TICKS = 30 * 20;
 
     /** The meals going on. A server that stops ends them, and the food stays where it is. */
@@ -62,30 +66,41 @@ public final class Meals {
 
     // --- Setting the table -----------------------------------------------------------------------------------------
 
-    public static boolean isUnlitCandle(BlockState state) {
-        return state.getBlock() instanceof CandleBlock && CandleBlock.canLight(state);
+    /** Whether a meal could be started here, if there were food around it. */
+    public static boolean isHost(BlockState state) {
+        return state.getBlock() instanceof CandleBlock && CandleBlock.canLight(state)
+                || isCampfire(state) && (state.getValue(CampfireBlock.LIT) || CampfireBlock.canLight(state));
     }
 
-    /** The closest candle in reach that isn't lit, or null. */
+    public static boolean isCampfire(BlockState state) {
+        return state.getBlock() instanceof CampfireBlock;
+    }
+
+    /** The closest candle or campfire in reach that could host a meal, or null. */
     @Nullable
-    public static BlockPos findUnlitCandle(Level level, BlockPos pos) {
+    public static BlockPos findHost(Level level, BlockPos pos) {
         BlockPos nearest = null;
         for (BlockPos near : around(pos)) {
-            if (isUnlitCandle(level.getBlockState(near)) && (nearest == null || near.distSqr(pos) < nearest.distSqr(pos))) {
+            if (isHost(level.getBlockState(near)) && (nearest == null || near.distSqr(pos) < nearest.distSqr(pos))) {
                 nearest = near.immutable();
             }
         }
         return nearest;
     }
 
-    public static List<SettingBlockEntity> findSettings(Level level, BlockPos candle) {
+    public static List<SettingBlockEntity> findSettings(Level level, BlockPos host) {
         List<SettingBlockEntity> settings = new ArrayList<>();
-        for (BlockPos near : around(candle)) {
+        for (BlockPos near : around(host)) {
             if (level.isLoaded(near) && level.getBlockEntity(near) instanceof SettingBlockEntity setting && !setting.isEmpty()) {
                 settings.add(setting);
             }
         }
         return settings;
+    }
+
+    /** Whether food around this host is being eaten. A campfire doesn't show it, unlike a candle. */
+    public static boolean isInMeal(Level level, BlockPos host) {
+        return findSettings(level, host).stream().anyMatch(SettingBlockEntity::isInMeal);
     }
 
     private static Iterable<BlockPos> around(BlockPos pos) {
@@ -112,7 +127,7 @@ public final class Meals {
         BlockState state = level.getBlockState(pos);
         return state.canBeReplaced() && state.getFluidState().isEmpty()
                 && Foodways.SETTING.get().defaultBlockState().canSurvive(level, pos)
-                && findUnlitCandle(level, pos) != null ? pos : null;
+                && findHost(level, pos) != null ? pos : null;
     }
 
     /** Whether the top of the block was clicked, and not a surface inside it, such as the floor of an oven. */
@@ -135,14 +150,18 @@ public final class Meals {
                 }
                 if (level.getBlockEntity(place) instanceof SettingBlockEntity setting) {
                     setting.place(player, event.getItemStack(), event.getHitVec().getLocation());
+                    // Bread fresh off the campfire can join the meal
+                    if (ACTIVE.getOrDefault(level, Map.of()).keySet().stream().anyMatch(host -> isInReach(host, place))) {
+                        setting.setInMeal(true);
+                    }
                 }
             }
             accept(event);
         } else if (event.getHand() == InteractionHand.MAIN_HAND && event.getItemStack().isEmpty() && player.mayBuild()
-                && isUnlitCandle(level.getBlockState(event.getPos())) && !findSettings(level, event.getPos()).isEmpty()) {
-            if (!level.isClientSide) {
-                level.playSound(null, event.getPos(), SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.6F, 1.2F);
-                level.setBlock(event.getPos(), level.getBlockState(event.getPos()).setValue(CandleBlock.LIT, true), Block.UPDATE_ALL_IMMEDIATE);
+                && isHost(level.getBlockState(event.getPos())) && !findSettings(level, event.getPos()).isEmpty()
+                && !isInMeal(level, event.getPos())) {
+            if (level instanceof ServerLevel server) {
+                startByHand(server, event.getPos());
             }
             accept(event);
         }
@@ -153,9 +172,23 @@ public final class Meals {
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
     }
 
+    private static void startByHand(ServerLevel level, BlockPos host) {
+        BlockState state = level.getBlockState(host);
+        if (!isLit(level, host)) {
+            level.playSound(null, host, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.6F, 1.2F);
+            level.setBlock(host, state.setValue(BlockStateProperties.LIT, true), Block.UPDATE_ALL_IMMEDIATE);
+        }
+        if (isCampfire(state)) {
+            start(level, host);
+            // It may have been burning before, so the flare is what shows that the meal has begun
+            level.playSound(null, host, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 2, 1);
+            level.sendParticles(ParticleTypes.LAVA, host.getX() + 0.5, host.getY() + 0.5, host.getZ() + 0.5, 8, 0.1, 0, 0.1, 0);
+        }
+    }
+
     // --- The meal --------------------------------------------------------------------------------------------------
 
-    /** Starts the meal however the candle was lit: by hand, with a tool or with a burning arrow. */
+    /** Starts a candle meal however the candle was lit: by hand, with a tool or with a burning arrow. */
     @SubscribeEvent
     public static void onBlockChanged(BlockEvent.NeighborNotifyEvent event) {
         if (event.getState().getBlock() instanceof CandleBlock && event.getState().getValue(CandleBlock.LIT)
@@ -164,14 +197,14 @@ public final class Meals {
         }
     }
 
-    private static void start(ServerLevel level, BlockPos candle) {
+    private static void start(ServerLevel level, BlockPos host) {
         Map<BlockPos, Meal> meals = ACTIVE.computeIfAbsent(level, key -> new HashMap<>());
-        List<SettingBlockEntity> settings = findSettings(level, candle);
+        List<SettingBlockEntity> settings = findSettings(level, host);
         // A second candle on the same table is only light
-        if (settings.isEmpty() || meals.containsKey(candle) || settings.stream().anyMatch(SettingBlockEntity::isInMeal)) {
+        if (settings.isEmpty() || meals.containsKey(host) || isInMeal(level, host)) {
             return;
         }
-        meals.put(candle, new Meal());
+        meals.put(host, new Meal());
         settings.forEach(setting -> setting.setInMeal(true));
     }
 
@@ -191,9 +224,9 @@ public final class Meals {
                 });
     }
 
-    private static boolean isInReach(BlockPos candle, BlockPos pos) {
-        return candle.getY() == pos.getY()
-                && Math.max(Math.abs(candle.getX() - pos.getX()), Math.abs(candle.getZ() - pos.getZ())) <= REACH;
+    private static boolean isInReach(BlockPos host, BlockPos pos) {
+        return host.getY() == pos.getY()
+                && Math.max(Math.abs(host.getX() - pos.getX()), Math.abs(host.getZ() - pos.getZ())) <= REACH;
     }
 
     @SubscribeEvent
@@ -204,27 +237,27 @@ public final class Meals {
         }
         Level level = event.getLevel();
         List<BlockPos> over = new ArrayList<>();
-        meals.forEach((candle, meal) -> {
-            if (++meal.idle > IDLE_TICKS || !level.isLoaded(candle) || !isLit(level, candle) || findSettings(level, candle).isEmpty()) {
-                over.add(candle);
+        meals.forEach((host, meal) -> {
+            if (++meal.idle > IDLE_TICKS || !level.isLoaded(host) || !isLit(level, host) || findSettings(level, host).isEmpty()) {
+                over.add(host);
             }
         });
-        for (BlockPos candle : over) {
-            end(level, candle, meals.remove(candle));
+        for (BlockPos host : over) {
+            end(level, host, meals.remove(host));
         }
     }
 
-    private static boolean isLit(Level level, BlockPos candle) {
-        BlockState state = level.getBlockState(candle);
-        return state.getBlock() instanceof CandleBlock && state.getValue(CandleBlock.LIT);
+    private static boolean isLit(Level level, BlockPos host) {
+        BlockState state = level.getBlockState(host);
+        return (state.getBlock() instanceof CandleBlock || isCampfire(state)) && state.getValue(BlockStateProperties.LIT);
     }
 
-    private static void end(Level level, BlockPos candle, Meal meal) {
-        findSettings(level, candle).forEach(setting -> setting.setInMeal(false));
-        if (level.isLoaded(candle) && isLit(level, candle)) {
-            level.setBlock(candle, level.getBlockState(candle).setValue(CandleBlock.LIT, false), Block.UPDATE_ALL_IMMEDIATE);
-            level.playSound(null, candle, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1, 1);
-            ((ServerLevel) level).sendParticles(ParticleTypes.SMOKE, candle.getX() + 0.5, candle.getY() + 0.6, candle.getZ() + 0.5, 5, 0.02, 0.05, 0.02, 0.01);
+    private static void end(Level level, BlockPos host, Meal meal) {
+        findSettings(level, host).forEach(setting -> setting.setInMeal(false));
+        if (level.isLoaded(host) && isLit(level, host) && !isCampfire(level.getBlockState(host))) {
+            level.setBlock(host, level.getBlockState(host).setValue(CandleBlock.LIT, false), Block.UPDATE_ALL_IMMEDIATE);
+            level.playSound(null, host, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1, 1);
+            ((ServerLevel) level).sendParticles(ParticleTypes.SMOKE, host.getX() + 0.5, host.getY() + 0.6, host.getZ() + 0.5, 5, 0.02, 0.05, 0.02, 0.01);
         }
 
         MealReading reading = MealReading.of(meal.eaten, meal.eaters.size());

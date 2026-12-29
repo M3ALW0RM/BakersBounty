@@ -45,7 +45,7 @@ public class ModRecipeProvider extends RecipeProvider {
         grinding(output, Grain.WHEAT, Items.WHEAT_SEEDS);
         grinding(output, Grain.EINKORN, ModItems.EINKORN_SEEDS);
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHEAT_SEEDS, 3)
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHEAT_SEEDS)
                 .requires(Tags.Items.CROPS_WHEAT)
                 .unlockedBy("has_wheat", has(Tags.Items.CROPS_WHEAT))
                 .save(output, BakersBounty.MODID + ":wheat_threshing");
@@ -63,10 +63,10 @@ public class ModRecipeProvider extends RecipeProvider {
 
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.STONE_OVEN.get())
                 .pattern("SSS")
-                .pattern("SIS")
+                .pattern("SCS")
                 .pattern("BBB")
                 .define('S', Items.STONE_BRICKS)
-                .define('I', Items.IRON_INGOT)
+                .define('C', Items.CAMPFIRE)
                 .define('B', Items.BRICK)
                 .unlockedBy("has_brick", has(Items.BRICK))
                 .unlockedBy("has_dough", has(ModItems.GRITTY_LOAF_DOUGH))
@@ -95,6 +95,13 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('S', Items.STICK)
                 .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
                 .save(output);
+
+        // Bread is baked, so Minecraft's own recipe is switched off, along with what unlocks it
+        ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, Items.BREAD)
+                .pattern("###")
+                .define('#', Items.WHEAT)
+                .unlockedBy("has_wheat", has(Items.WHEAT))
+                .save(output.withConditions(net.neoforged.neoforge.common.conditions.FalseCondition.INSTANCE), ResourceLocation.withDefaultNamespace("bread"));
 
         // Sheaves out-yield breaking the crop by hand, which is the reward for cutting and drying
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHEAT_SEEDS, 6)

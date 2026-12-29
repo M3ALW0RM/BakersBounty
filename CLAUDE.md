@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Baker's Bounty** is a NeoForge mod for Minecraft 1.21.1 that adds a tiered grain-processing and baking system. It is additive-only — vanilla is never worse off.
+**Baker's Bounty** is a NeoForge mod for Minecraft 1.21.1 that adds a tiered grain-processing and baking system. It is additive-only — vanilla is never worse off, with one exception that Benji chose: Minecraft's own bread recipe is gone, because it defeats the purpose of the mod. Bread from chests and villagers stays.
 
 - **Mod ID:** `bakersbounty`
 - **Package:** `com.mcmodders.bakersbounty`
@@ -125,7 +125,7 @@ A loaf needs starter (`DoughShaping.needsStarter`), so loaf dough has the `risen
 
 ### Candle Meals
 
-The `meal/` package of Foodways. The candle is Minecraft's own. `Meals` handles the clicks, starts a meal when a candle is lit with food in reach, and ends it. `SettingBlock` is the food on one block, in four spots; it has no item and drops what nobody has bitten. `MealReading` holds the rules for kind and length, for the preview and the meal both. Running meals are not saved: after a restart the food is still there and the candle is lit again by hand. Hot foods are the item tag `foodways:hot_foods`, and breads are `c:foods/bread`.
+The `meal/` package of Foodways. A meal has a host, which is Minecraft's own candle or campfire. `Meals` handles the clicks, starts a meal when a candle is lit with food in reach or a campfire is used with an empty hand, and ends it. The candle goes out at the end; the campfire burns on, because it also bakes, and never starts a meal by being lit. `SettingBlock` is the food on one block, in four spots; it has no item and drops what nobody has bitten. `MealReading` holds the rules for kind and length, for the preview and the meal both. Running meals are not saved: after a restart the food is still there and the meal is started again by hand. Hot foods are the item tag `foodways:hot_foods`, and breads are `c:foods/bread`.
 
 ### Client / Server Split
 
@@ -164,7 +164,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Dough by hand on any solid block (`DoughBlock`): heap flour (3 per click, up to 4 balls), pour water, knead with an empty hand (3 to 6 presses, by grain; stopping early makes rustic bread: more filling, slower to eat), hold use to shape or take it as balls, pick up. The only way to make dough: it has no crafting recipe | Implemented |
 | Ingredients in dough: up to 2, dropped into the well before kneading, vanilla items only. Starter doesn't count as one. No meat or fish. New plants wait for Benji | Implemented |
 | Foodways: ingredient data and flavors as taste | Implemented |
-| Candle meals: set food around an unlit candle, light it, eat in bites, effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
+| Meals: set food around an unlit candle and light it, or around a campfire and use it with an empty hand, eat in bites, effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |
@@ -175,6 +175,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | QuernRecipe custom recipe type | Implemented |
 | SwapLootModifier (grass → einkorn seeds) | Implemented |
 | Creative tab with all items | Implemented |
+| Minecraft's bread recipe switched off (`ModRecipeProvider`) | Implemented |
 | Wheat threshing recipe | Implemented (shapeless) |
 | Sickle, sheaves, stooks and sun drying | Implemented |
 | Swappable millstones | Not yet started (quern always has one) |
