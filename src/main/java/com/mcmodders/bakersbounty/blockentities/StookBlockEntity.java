@@ -2,6 +2,7 @@ package com.mcmodders.bakersbounty.blockentities;
 
 import com.mcmodders.bakersbounty.registry.ModBlockEntities;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
+import com.mcmodders.foodways.playtest.PlaytestLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -32,6 +33,7 @@ public class StookBlockEntity extends BlockEntity {
                     ? ModBlocks.DRIED_WHEAT_STOOK.get().defaultBlockState()
                     : ModBlocks.DRIED_EINKORN_STOOK.get().defaultBlockState();
             level.setBlock(pos, driedState, 3);
+            PlaytestLog.record(level, null, pos, "stook_dried", driedState, "");
         }
     }
 

@@ -18,6 +18,8 @@
   "overlay.foodways.meal.bites": "Bites left %s/%s",
   "overlay.foodways.meal.slices": "Slices left %s/%s",
 
+  "message.foodways.playtest_log": "Playtest log on | %s",
+
   "list.foodways.next": "%s, %s",
   "list.foodways.last": "%s and %s",
 

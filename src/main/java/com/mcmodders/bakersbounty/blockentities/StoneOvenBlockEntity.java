@@ -10,6 +10,7 @@ import com.mcmodders.bakersbounty.items.BreadItem;
 import com.mcmodders.bakersbounty.recipes.OvenBakingRecipe;
 import com.mcmodders.bakersbounty.registry.ModBlockEntities;
 import com.mcmodders.bakersbounty.registry.ModRecipes;
+import com.mcmodders.foodways.playtest.PlaytestLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -269,6 +270,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
                 lit = !fuel.isEmpty();
                 changed = true;
                 if (!lit) {
+                    PlaytestLog.record(level, null, worldPosition, "oven_fire_out", "", "");
                     play(SoundEvents.FIRE_EXTINGUISH, 0.2F, 0.8F);
                 }
             }
@@ -303,6 +305,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
         boolean changes = Bake.isDough(loaf.baked) != Bake.isDough(next) || Bake.at(loaf.baked) != Bake.at(next);
         loaf.baked = next;
         if (changes && level instanceof ServerLevel server) {
+            PlaytestLog.record(level, null, worldPosition, "oven_baked", loaf.getItem(), Bake.at(next));
             play(SoundEvents.CAMPFIRE_CRACKLE, 1.4F, 1.6F);
             Vec3 at = getPosition(getSpotX(spot), 0.45, getSpotZ(spot));
             server.sendParticles(ParticleTypes.WHITE_SMOKE, at.x, at.y, at.z, 6, 0.06, 0.04, 0.06, 0.01);
@@ -435,6 +438,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
         if (fuel.size() < MAX_FUEL) {
             // Never 0, whatever another mod puts in the tag
             fuel.add(new Fuel(stack.copyWithCount(1), Math.max(1, stack.getBurnTime(null)) * BURN_TIME));
+            PlaytestLog.record(level, player, worldPosition, "oven_fuel", stack.copyWithCount(1), fuel.size() + "/" + MAX_FUEL);
             stack.consume(1, player);
             play(SoundEvents.WOOD_PLACE, 0.7F, 0.8F);
             if (!lit && isHotEnough()) {
@@ -447,6 +451,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
 
     private void light() {
         lit = true;
+        PlaytestLog.record(level, null, worldPosition, "oven_light", "", "fuel " + fuel.size() + "/" + MAX_FUEL);
         play(SoundEvents.FLINTANDSTEEL_USE, 0.8F, 0.9F);
         sync();
     }
@@ -474,6 +479,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
         });
         loaves[spot] = loaf;
         placedAt[spot] = now;
+        PlaytestLog.record(level, player, worldPosition, "oven_put_in", stack.copyWithCount(1), isByFire(spot) ? "by the fire" : "by the mouth");
         stack.consume(1, player);
         play(SoundEvents.WOOL_PLACE, 0.6F, 1.2F);
         if (!isHotEnough() && !lit) {
@@ -487,6 +493,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
         ItemStack item = loaf.getItem();
         Vec3 at = getPosition(getSpotX(spot), 0.4, getSpotZ(spot));
         loaves[spot] = null;
+        PlaytestLog.record(level, player, worldPosition, "oven_take_out", item, Bake.isDough(loaf.baked) ? "still dough" : Bake.at(loaf.baked));
         lastTaken = level.getGameTime();
         if (loaf.baked > 0) {
             remembered.addFirst(new Remembered(item.copy(), loaf.baked, lastTaken));

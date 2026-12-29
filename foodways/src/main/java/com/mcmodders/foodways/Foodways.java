@@ -3,6 +3,7 @@ package com.mcmodders.foodways;
 import com.mcmodders.foodways.meal.MealEffects;
 import com.mcmodders.foodways.meal.SettingBlock;
 import com.mcmodders.foodways.meal.SettingBlockEntity;
+import com.mcmodders.foodways.playtest.PlaytestLog;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -16,7 +17,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -78,7 +81,8 @@ public class Foodways {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SettingBlockEntity>> SETTING_ENTITY =
             BLOCK_ENTITIES.register("setting", () -> BlockEntityType.Builder.of(SettingBlockEntity::new, SETTING.get()).build(null));
 
-    public Foodways(IEventBus modEventBus) {
+    public Foodways(IEventBus modEventBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, PlaytestLog.CONFIG_SPEC);
         DATA_COMPONENTS.register(modEventBus);
         BLOCKS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);

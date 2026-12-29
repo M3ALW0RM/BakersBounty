@@ -7,6 +7,7 @@ import com.mcmodders.bakersbounty.items.WaterBowlItem;
 import com.mcmodders.bakersbounty.registry.ModBlockEntities;
 import com.mcmodders.bakersbounty.registry.ModDataComponents;
 import com.mcmodders.bakersbounty.registry.ModItems;
+import com.mcmodders.foodways.playtest.PlaytestLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -94,6 +95,7 @@ public class StarterBlockEntity extends BlockEntity {
         clock.start(level);
         lastUse = level.getGameTime();
         play(SoundEvents.WOOD_PLACE, 0.6F, 1.3F);
+        PlaytestLog.record(level, null, worldPosition, "bowl_set_down", getItem(), "");
         sync();
     }
 
@@ -106,6 +108,9 @@ public class StarterBlockEntity extends BlockEntity {
         Starter before = starter;
         starter = before.after(ticks);
         if (!level.isClientSide) {
+            if (before.getStage() != starter.getStage()) {
+                PlaytestLog.record(level, null, worldPosition, "starter_changed", starter.getStage(), "");
+            }
             if (before.getStage() != starter.getStage() || ticks > 1) {
                 if (before.catching() > 0 && starter.catching() == 0) {
                     play(SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 0.3F, 1.2F);
@@ -127,6 +132,7 @@ public class StarterBlockEntity extends BlockEntity {
                     clock.start(level);
                 }
                 starter = starter == null ? Starter.MIXED : starter.feed();
+                PlaytestLog.record(level, player, worldPosition, "starter_flour", stack.copyWithCount(1), starter.getStage());
                 if (level instanceof ServerLevel server) {
                     server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.copyWithCount(1)),
                             worldPosition.getX() + 0.5, worldPosition.getY() + 0.25, worldPosition.getZ() + 0.5, 6, 0.08, 0.05, 0.08, 0.02);
@@ -152,6 +158,7 @@ public class StarterBlockEntity extends BlockEntity {
             lastUse = now;
             if (!held) {
                 ItemStack bowl = getItem();
+                PlaytestLog.record(level, player, worldPosition, "bowl_pick_up", bowl, "");
                 level.removeBlockEntity(worldPosition);
                 level.removeBlock(worldPosition, false);
                 play(SoundEvents.ITEM_PICKUP, 0.3F, 1.2F);

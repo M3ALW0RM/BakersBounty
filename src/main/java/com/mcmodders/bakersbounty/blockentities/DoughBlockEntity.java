@@ -15,6 +15,7 @@ import com.mcmodders.bakersbounty.registry.ModDataComponents;
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.DishText;
 import com.mcmodders.foodways.FoodIngredient;
+import com.mcmodders.foodways.playtest.PlaytestLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -498,6 +499,7 @@ public class DoughBlockEntity extends BlockEntity {
         if (!level.isClientSide) {
             boolean changed = Rise.at(risen) != before;
             if (changed) {
+                PlaytestLog.record(level, null, worldPosition, "dough_rose", getContents(), warm ? "by a warm oven" : "");
                 play(SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.8F, 0.7F);
             }
             if (changed || ticks > 1) {
@@ -510,6 +512,7 @@ public class DoughBlockEntity extends BlockEntity {
 
     private void pickUp(Player player) {
         ItemStack dough = getContents();
+        PlaytestLog.record(level, player, worldPosition, "dough_pick_up", dough, "");
         if (starter && isShaped()) {
             StarterBlockEntity.pauseUse(player, dough);
         }
@@ -557,6 +560,8 @@ public class DoughBlockEntity extends BlockEntity {
     private void act(Action action) {
         lastAction = action;
         lastActionTime = level.getGameTime();
+        PlaytestLog.record(level, null, worldPosition, "dough_" + action, getContents(),
+                "water " + water + "/" + balls + " | kneads " + kneads + (additions.isEmpty() ? "" : " | with " + additions));
         sync();
     }
 

@@ -121,6 +121,10 @@ A loaf needs starter (`DoughShaping.needsStarter`), so loaf dough has the `risen
 
 The `meal/` package of Foodways. The candle is Minecraft's own. `Meals` handles the clicks, starts a meal when a candle is lit with food in reach, and ends it. `SettingBlock` is the food on one block, in four spots; it has no item and drops what nobody has bitten. `MealReading` holds the rules for kind and length, for the preview and the meal both. Running meals are not saved: after a restart the food is still there and the candle is lit again by hand. Hot foods are the item tag `foodways:hot_foods`, and breads are `c:foods/bread`.
 
+### Playtest Log
+
+`PlaytestLog` in Foodways writes what players do to `playtest/<world>.csv` in the game folder (`run/` when launched with Gradle), one row per action. It is on by itself when the game is launched from the code, off in the released jar, and switched with `playtestLog` in `config/foodways-common.toml`. `PlaytestEvents` records what events can show, for every mod's items, and all text above the hotbar. A step no event shows needs one `PlaytestLog.record(...)` line where it happens on the server, so add one with each new step.
+
 ### Client / Server Split
 
 - Server-only logic stays in `blocks/`, `blockentities/`, `recipes/`, `loot/`.

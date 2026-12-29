@@ -1,6 +1,7 @@
 package com.mcmodders.foodways.meal;
 
 import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.playtest.PlaytestLog;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -173,6 +174,7 @@ public final class Meals {
         }
         meals.put(candle, new Meal());
         settings.forEach(setting -> setting.setInMeal(true));
+        PlaytestLog.record(level, null, candle, "meal_start", "", settings.stream().mapToInt(setting -> setting.getFoods().size()).sum() + " foods");
     }
 
     /** @param finished the food, if this was its last bite */
@@ -228,6 +230,7 @@ public final class Meals {
         }
 
         MealReading reading = MealReading.of(meal.eaten, meal.eaters.size());
+        PlaytestLog.record(level, null, candle, "meal_end", reading.kind(), reading.minutes() + " minutes | " + reading.foods() + " different foods | " + reading.eaters() + " eaters");
         if (reading.minutes() > 0) {
             for (UUID id : meal.eaters) {
                 Player eater = level.getServer().getPlayerList().getPlayer(id);

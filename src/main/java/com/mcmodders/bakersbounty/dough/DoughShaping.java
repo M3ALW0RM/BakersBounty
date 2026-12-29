@@ -1,6 +1,7 @@
 package com.mcmodders.bakersbounty.dough;
 
 import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity;
+import com.mcmodders.foodways.playtest.PlaytestLog;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -101,6 +102,7 @@ public final class DoughShaping {
             return;
         }
 
+        PlaytestLog.record(player.level(), player, null, "shape_in_hand", plan.result().copyWithCount(plan.resultCount()), "");
         takeSticks(player, plan.sticksUsed());
         stack.shrink(plan.doughUsed());
 

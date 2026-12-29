@@ -2,6 +2,7 @@ package com.mcmodders.bakersbounty.items;
 
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.registry.ModItems;
+import com.mcmodders.foodways.playtest.PlaytestLog;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -127,6 +128,7 @@ public class WaterBowlItem extends Item {
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
             level.gameEvent(player, GameEvent.FLUID_PICKUP, water);
+            PlaytestLog.record(level, player, water, "bowl_fill", "", "");
         }
     }
 }

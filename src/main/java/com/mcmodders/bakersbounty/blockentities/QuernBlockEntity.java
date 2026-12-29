@@ -3,6 +3,7 @@ package com.mcmodders.bakersbounty.blockentities;
 import com.mcmodders.bakersbounty.blocks.QuernBlock;
 import com.mcmodders.bakersbounty.registry.ModBlockEntities;
 import com.mcmodders.bakersbounty.recipes.QuernRecipe;
+import com.mcmodders.foodways.playtest.PlaytestLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -53,6 +54,7 @@ public class QuernBlockEntity extends BlockEntity {
         if (canAcceptItem(item) && inputItem.isEmpty()) {
             inputItem = item.copy();
             inputItem.setCount(1);
+            PlaytestLog.record(level, null, worldPosition, "quern_put_in", inputItem, "");
             grindingProgress = 0;
             setChanged();
             if (level != null) {
@@ -78,6 +80,7 @@ public class QuernBlockEntity extends BlockEntity {
                     if (recipeHolder.isPresent()) {
                         QuernRecipe recipe = recipeHolder.get().value();
                         ItemStack result = recipe.getResultItem(level.registryAccess()).copy();
+                        PlaytestLog.record(level, null, worldPosition, "quern_ground", result, "");
                         // Auto-eject the flour to the world
                         if (!level.isClientSide) {
                             // Calculate spawn position (slightly above the quern)

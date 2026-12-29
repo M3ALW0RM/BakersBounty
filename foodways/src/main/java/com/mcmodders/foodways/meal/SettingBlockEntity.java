@@ -1,6 +1,7 @@
 package com.mcmodders.foodways.meal;
 
 import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.playtest.PlaytestLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -152,6 +153,7 @@ public class SettingBlockEntity extends BlockEntity {
     public void place(Player player, ItemStack stack, Vec3 location) {
         int spot = find(location, true);
         foods.set(spot, stack.copyWithCount(1));
+        PlaytestLog.record(level, player, worldPosition, "meal_set_out", foods.get(spot), "");
         bites[spot] = 0;
         placedAt[spot] = level.getGameTime();
         stack.consume(1, player);
@@ -160,6 +162,7 @@ public class SettingBlockEntity extends BlockEntity {
     }
 
     public void pickUp(Player player, int spot) {
+        PlaytestLog.record(level, player, worldPosition, "meal_take_back", foods.get(spot), "");
         player.getInventory().placeItemBackInInventory(foods.get(spot));
         foods.set(spot, ItemStack.EMPTY);
         play(SoundEvents.ITEM_PICKUP, 0.3F, 1.2F);
@@ -176,6 +179,7 @@ public class SettingBlockEntity extends BlockEntity {
         FoodProperties properties = food.getFoodProperties(player);
         int maxBites = getMaxBites(spot);
         int before = bites[spot]++;
+        PlaytestLog.record(level, player, worldPosition, "meal_bite", food, bites[spot] + "/" + maxBites);
         bittenAt[spot] = now;
         if (properties != null) {
             int nutrition = properties.nutrition() * bites[spot] / maxBites - properties.nutrition() * before / maxBites;
