@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "components": {
+        "bakersbounty:grind": "coarse"
+      },
+      "items": "bakersbounty:wheat_flour_sac"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "bakersbounty:wheat_flour"
+  }
+}

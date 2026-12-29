@@ -1,7 +1,7 @@
 package com.mcmodders.bakersbounty.client.renderer;
 
 import com.mcmodders.bakersbounty.BakersBounty;
-import com.mcmodders.bakersbounty.dough.Flour;
+import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.foodways.client.IngredientColors;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -37,9 +37,9 @@ class Boxes {
         return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
     }
 
-    /** Flour or dough of this kind, such as "dough_smooth". */
-    static TextureAtlasSprite sprite(Flour flour, String part) {
-        return sprite(ResourceLocation.fromNamespaceAndPath(BakersBounty.MODID, "block/" + flour.key() + "_" + part));
+    /** Flour or dough of this grind, such as "dough_smooth". */
+    static TextureAtlasSprite sprite(Grind grind, String part) {
+        return sprite(ResourceLocation.fromNamespaceAndPath(BakersBounty.MODID, "block/" + grind.key() + "_" + part));
     }
 
     /** A fixed number from 0 to 1 for each seed, so nothing jumps around between frames. */

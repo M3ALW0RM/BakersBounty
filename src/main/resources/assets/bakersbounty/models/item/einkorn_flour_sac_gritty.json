@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "bakersbounty:item/coarse_flour_sac"
+    "layer0": "bakersbounty:item/gritty_einkorn_flour_sac"
   }
 }

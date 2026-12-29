@@ -99,9 +99,15 @@ For a crafting recipe with a chance of something extra, use `BonusShapelessRecip
 
 `DoughBlock` has no item: `FlourItem` places it, and it drops its own contents. `DoughBlockEntity` holds the steps (flour, water, kneads, shape) and counts in balls. It sends clients the last action and its age, which `DoughBlockEntityRenderer` animates.
 
-Dough carries its traits in data components: `rustic` if it was shaped before it was smooth, `risen` if there is starter in it, and `foodways:dish` if anything was added to the flour. Whatever turns dough into another item must copy them with `DoughTraits.of(from).applyTo(to)`, and dough recipes must use `DoughBakingRecipe` or `OvenBakingRecipe`, or the bread loses them.
+Dough carries its traits in data components: `grains` if it isn't all wheat, `rustic` if it was shaped before it was smooth, `risen` if there is starter in it, and `foodways:dish` if anything was added to the flour. Whatever turns dough into another item must copy them with `DoughTraits.of(from).applyTo(to)`, and dough recipes must use `DoughBakingRecipe` or `OvenBakingRecipe`, or the bread loses them.
 
 `DoughOverlay` previews what an ingredient adds. It asks the same `getProblemAdding` as the server does, so keep the rules there.
+
+### Grains and Flour
+
+`Grain` is where a grain's differences live: presses until smooth, rising time, how high a loaf climbs (which is also its slices), what its flatbread adds, color. Each grain has one flour and one sac item, and `Grind` (gritty or coarse) is the component `bakersbounty:grind` on them. To add a grain, add it to `Grain` with its two items, recipes (`ModRecipeProvider.grinding`), text and icons.
+
+`Blend` is the mix of grains in dough or bread, and everything a grain decides is averaged over it. It is the component `bakersbounty:grains`; without it, something is all wheat. There is no blended flour item: blending happens in the pile (`DoughBlockEntity.getHeaped`), one grain per click (Benji's call). Dough and bread items still differ by grind only.
 
 ### Starter and Rising
 
@@ -153,8 +159,9 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Einkorn crop (`EinkornBlock`): 10% chance of a wheat seed from each ripe plant, by hand or when its dried sheaf is made into seeds | Implemented |
 | Ground Stone item (crafting remainder) | Implemented |
 | Quern block + block entity + renderer | Implemented |
-| Flour items (gritty, coarse) + flour sacs (storage only, 9 flour each way) | Implemented |
-| Dough by hand on any solid block (`DoughBlock`): heap flour (3 per click, up to 4 balls), pour water, knead with an empty hand (6 presses; stopping early makes rustic bread: more filling, slower to eat), hold use to shape or take it as balls, pick up. The only way to make dough: it has no crafting recipe | Implemented |
+| Einkorn and wheat flour, each gritty or coarse, + flour sacs (storage only, 9 flour each way) | Implemented |
+| Einkorn and wheat dough differ: kneading, rising, loaf height and slices, filling flatbread. Grains blend in the pile | First version, to be judged by playing |
+| Dough by hand on any solid block (`DoughBlock`): heap flour (3 per click, up to 4 balls), pour water, knead with an empty hand (3 to 6 presses, by grain; stopping early makes rustic bread: more filling, slower to eat), hold use to shape or take it as balls, pick up. The only way to make dough: it has no crafting recipe | Implemented |
 | Ingredients in dough: up to 2, dropped into the well before kneading, vanilla items only. Starter doesn't count as one. No meat or fish. New plants wait for Benji | Implemented |
 | Foodways: ingredient data and flavors as taste | Implemented |
 | Candle meals: set food around an unlit candle, light it, eat in bites, effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |

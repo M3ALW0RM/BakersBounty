@@ -1,6 +1,8 @@
 package com.mcmodders.bakersbounty.registry;
 
 import com.mcmodders.bakersbounty.BakersBounty;
+import com.mcmodders.bakersbounty.dough.Blend;
+import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.dough.Rise;
 import com.mcmodders.bakersbounty.dough.Starter;
 import com.mojang.serialization.Codec;
@@ -9,12 +11,25 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Unit;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModDataComponents {
     public static final DeferredRegister.DataComponents DATA_COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, BakersBounty.MODID);
+
+    /** On flour and sacs of it. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Grind>> GRIND =
+            DATA_COMPONENTS.registerComponentType("grind", builder -> builder
+                    .persistent(Grind.CODEC)
+                    .networkSynchronized(NeoForgeStreamCodecs.enumCodec(Grind.class)));
+
+    /** On dough and bread: which grains the flour is from. Without it, all of it is wheat. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Blend>> GRAINS =
+            DATA_COMPONENTS.registerComponentType("grains", builder -> builder
+                    .persistent(Blend.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(Blend.CODEC)));
 
     /** On dough that was shaped before it was kneaded smooth, and on the bread baked from it. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> RUSTIC =

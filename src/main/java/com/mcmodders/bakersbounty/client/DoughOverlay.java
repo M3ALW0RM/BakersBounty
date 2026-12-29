@@ -2,9 +2,15 @@ package com.mcmodders.bakersbounty.client;
 
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity;
+import com.mcmodders.bakersbounty.dough.Blend;
+import com.mcmodders.bakersbounty.dough.DoughItem;
+import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
+import com.mcmodders.bakersbounty.dough.Grain;
 import com.mcmodders.bakersbounty.dough.Rise;
 import com.mcmodders.bakersbounty.dough.Starter;
+import com.mcmodders.bakersbounty.items.BreadItem;
+import com.mcmodders.bakersbounty.items.FlourItem;
 import com.mcmodders.bakersbounty.items.StarterItem;
 import com.mcmodders.bakersbounty.registry.ModRecipes;
 import com.mcmodders.foodways.Dish;
@@ -16,6 +22,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +37,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -103,9 +111,40 @@ public class DoughOverlay {
                 .map(recipe -> recipe.value().assemble(input, level.registryAccess()));
     }
 
+    /** What the blend is, also with the held flour on top, and what it does as long as it can still change. */
+    private static void addFlour(List<Component> lines, DoughBlockEntity dough, ItemStack held) {
+        Blend blend = dough.getBlend();
+        boolean adding = false;
+        if (held.getItem() instanceof FlourItem flour && dough.getBalls() < DoughBlockEntity.MAX_BALLS) {
+            Component problem = dough.getProblemAddingFlour(Minecraft.getInstance().player, held);
+            if (problem == null) {
+                lines.add(Component.translatable("overlay.bakersbounty.dough.add", Grain.FLOUR_PER_BALL, held.getHoverName()));
+                blend = dough.getBlendWith(flour.getGrain());
+                adding = true;
+            } else {
+                lines.add(problem.copy().withStyle(ChatFormatting.RED));
+            }
+        }
+        lines.add(DoughTraits.describeFlour(dough.getGrind(), blend));
+        if (adding || dough.getWater() == 0) {
+            lines.add(Component.translatable("overlay.bakersbounty.dough.kneads", blend.getKneads()).withStyle(ChatFormatting.GRAY));
+            bake(dough, blend, DoughShape.FLATBREAD, null).ifPresent(bread ->
+                    lines.add(Component.translatable("overlay.bakersbounty.dough.flatbread", BreadItem.describe(bread.get(DataComponents.FOOD))).withStyle(ChatFormatting.GRAY)));
+            bake(dough, blend, DoughShape.LOAF, Rise.RISEN.getPercent()).ifPresent(bread ->
+                    lines.add(Component.translatable("overlay.bakersbounty.dough.loaf", bread.get(Foodways.SLICES)).withStyle(ChatFormatting.GRAY)));
+        }
+    }
+
+    /** The bread that flour like this makes, without anything in it. */
+    private static Optional<ItemStack> bake(DoughBlockEntity dough, Blend blend, DoughShape shape, @Nullable Integer risen) {
+        return bake(dough.getLevel(), new DoughTraits(blend, false, null, risen)
+                .applyTo(new ItemStack(DoughItem.get(dough.getGrind(), shape, false))));
+    }
+
     private static List<Component> getLines(DoughBlockEntity dough, ItemStack held) {
         List<Component> lines = new ArrayList<>();
         Dish dish = dough.getDish();
+        addFlour(lines, dough, held);
         if (DoughBlockEntity.isAddition(held) && !dough.hasAddition(held.getItem())) {
             Component problem = dough.getProblemAdding(Minecraft.getInstance().player, held);
             if (problem != null) {

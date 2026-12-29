@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 import java.util.Locale;
 
 /**
- * How far dough with starter in it has risen. How much is measured in the time it takes to rise fully, so 1 is risen.
+ * How far dough with starter in it has risen. How much is measured in the time its grain takes to rise fully, so 1 is risen.
  * None is worse: each makes a different bread, and all of them feed the same.
  */
 public enum Rise {
@@ -19,8 +19,6 @@ public enum Rise {
     /** Left so long that it spread out flat and turned sour. */
     TANGY(3, 6, 0, 0);
 
-    /** How long dough takes to rise, away from a warm oven. */
-    public static final int TICKS = 4 * 60 * 20;
     /** How many times faster it rises near a warm oven. */
     public static final int WARM_SPEED = 3;
 
@@ -45,9 +43,13 @@ public enum Rise {
         return from * 100;
     }
 
-    /** How many slices bread is cut into at a meal, or 0 if it is eaten in bites like any other food. */
-    public int getSlices(DoughShape shape, boolean big) {
-        return shape == DoughShape.LOAF ? loafSlices : big ? bigSlices : smallSlices;
+    /**
+     * How many slices bread is cut into at a meal, or 0 if it is eaten in bites like any other food.
+     *
+     * @param lift how well its grain climbs (see Grain), which only matters for a loaf
+     */
+    public int getSlices(DoughShape shape, boolean big, float lift) {
+        return shape == DoughShape.LOAF ? Math.round(loafSlices * lift) : big ? bigSlices : smallSlices;
     }
 
     public static Rise at(float risen) {

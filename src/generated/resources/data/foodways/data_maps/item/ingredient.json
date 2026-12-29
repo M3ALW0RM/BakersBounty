@@ -1,13 +1,13 @@
 {
   "values": {
-    "bakersbounty:coarse_wheat_flour": {
-      "part": "base"
-    },
-    "bakersbounty:gritty_wheat_flour": {
+    "bakersbounty:einkorn_flour": {
       "part": "base"
     },
     "bakersbounty:starter": {
       "flavor": "sour",
+      "part": "base"
+    },
+    "bakersbounty:wheat_flour": {
       "part": "base"
     }
   }

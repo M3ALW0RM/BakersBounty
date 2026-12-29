@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bakersbounty:item/coarse_einkorn_flour_sac"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "bakersbounty:gritty": 1
+      },
+      "model": "bakersbounty:item/einkorn_flour_sac_gritty"
+    }
+  ]
+}

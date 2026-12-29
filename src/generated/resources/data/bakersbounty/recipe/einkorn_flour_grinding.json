@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bakersbounty:ground_stone"
+    },
+    {
+      "item": "bakersbounty:einkorn_seeds"
+    }
+  ],
+  "result": {
+    "components": {
+      "bakersbounty:grind": "gritty"
+    },
+    "count": 1,
+    "id": "bakersbounty:einkorn_flour"
+  }
+}

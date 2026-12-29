@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "components": {
+        "bakersbounty:grind": "gritty"
+      },
+      "items": "bakersbounty:einkorn_flour_sac"
+    }
+  ],
+  "result": {
+    "components": {
+      "bakersbounty:grind": "gritty"
+    },
+    "count": 9,
+    "id": "bakersbounty:einkorn_flour"
+  }
+}

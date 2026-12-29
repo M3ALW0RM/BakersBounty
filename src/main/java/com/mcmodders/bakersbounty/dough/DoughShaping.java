@@ -38,7 +38,7 @@ public final class DoughShaping {
             return Plan.NONE;
         }
 
-        ItemStack result = DoughTraits.of(stack).pressed().applyTo(new ItemStack(DoughItem.get(dough.getFlour(), shape, big)));
+        ItemStack result = DoughTraits.of(stack).pressed().applyTo(new ItemStack(DoughItem.get(dough.getGrind(), shape, big)));
         if (dough.getShape() == shape && dough.isBig() == big || needsStarter(stack, shape)) {
             return new Plan(0, result, 0, 0, 0, 0);
         }

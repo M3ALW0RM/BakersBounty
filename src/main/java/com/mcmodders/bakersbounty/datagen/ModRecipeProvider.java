@@ -1,10 +1,13 @@
 package com.mcmodders.bakersbounty.datagen;
 
 import com.mcmodders.bakersbounty.BakersBounty;
+import com.mcmodders.bakersbounty.dough.Grain;
+import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.recipes.BonusShapelessRecipe;
 import com.mcmodders.bakersbounty.recipes.DoughBakingRecipe;
 import com.mcmodders.bakersbounty.recipes.OvenBakingRecipe;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
+import com.mcmodders.bakersbounty.registry.ModDataComponents;
 import com.mcmodders.bakersbounty.registry.ModItems;
 import com.mcmodders.bakersbounty.registry.ModRecipes;
 import com.mcmodders.bakersbounty.world.level.block.EinkornBlock;
@@ -19,6 +22,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -38,14 +42,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
 
-        // Hand grinding: ground stone (kept) + 1 wheat or einkorn seed = 1 gritty flour
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.GRITTY_WHEAT_FLOUR.get())
-                .requires(ModItems.GROUND_STONE)
-                .requires(Ingredient.of(Items.WHEAT_SEEDS, ModItems.EINKORN_SEEDS))
-                .unlockedBy("has_wheat_seeds", has(Items.WHEAT_SEEDS))
-                .unlockedBy("has_einkorn_seeds", has(ModItems.EINKORN_SEEDS))
-                .unlockedBy("has_ground_stone", has(ModItems.GROUND_STONE))
-                .save(output, BakersBounty.MODID + ":wheat_flour_grinding");
+        grinding(output, Grain.WHEAT, Items.WHEAT_SEEDS);
+        grinding(output, Grain.EINKORN, ModItems.EINKORN_SEEDS);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHEAT_SEEDS, 3)
                 .requires(Tags.Items.CROPS_WHEAT)
@@ -75,39 +73,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_coarse_dough", has(ModItems.COARSE_LOAF_DOUGH))
                 .save(output);
 
-        QuernRecipeBuilder.grinding(RecipeCategory.FOOD, ModItems.COARSE_WHEAT_FLOUR.get())
-                .requires(Ingredient.of(Items.WHEAT_SEEDS, ModItems.EINKORN_SEEDS))
-                .unlockedBy("has_wheat_seeds", has(Items.WHEAT_SEEDS))
-                .unlockedBy("has_einkorn_seeds", has(ModItems.EINKORN_SEEDS))
-                .unlockedBy("has_quern", has(ModBlocks.QUERN.get()))
-                .save(output, "wheat_seeds_to_flour");
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.COARSE_FLOUR_SAC.get(), 1)
-                .requires(ModItems.COARSE_WHEAT_FLOUR, 9)
-                .unlockedBy("has_wheat_flour", has(ModItems.COARSE_WHEAT_FLOUR))
-                .save(output);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.COARSE_WHEAT_FLOUR.get(), 9)
-                .requires(ModItems.COARSE_FLOUR_SAC)
-                .unlockedBy("has_flour_sac", has(ModItems.COARSE_FLOUR_SAC))
-                .save(output, BakersBounty.MODID + ":coarse_wheat_flour_from_sac");
-
         campfireBaking(output, ModItems.SMALL_COARSE_FLAT_DOUGH, ModItems.SMALL_COARSE_FLATBREAD, 0.35F, 600);
         campfireBaking(output, ModItems.COARSE_FLAT_DOUGH, ModItems.COARSE_FLATBREAD, 1.4F, 1200);
         campfireBaking(output, ModItems.COARSE_TWIST_DOUGH, ModItems.COARSE_TWIST, 0.35F, 600);
         ovenBaking(output, ModItems.SMALL_COARSE_FLAT_DOUGH, ModItems.SMALL_COARSE_FLATBREAD, 240);
         ovenBaking(output, ModItems.COARSE_FLAT_DOUGH, ModItems.COARSE_FLATBREAD, 400);
         ovenBaking(output, ModItems.COARSE_LOAF_DOUGH, ModItems.COARSE_LOAF, 500);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.GRITTY_FLOUR_SAC.get(), 1)
-                .requires(ModItems.GRITTY_WHEAT_FLOUR, 9)
-                .unlockedBy("has_wheat_flour", has(ModItems.GRITTY_WHEAT_FLOUR))
-                .save(output);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.GRITTY_WHEAT_FLOUR.get(), 9)
-                .requires(ModItems.GRITTY_FLOUR_SAC)
-                .unlockedBy("has_flour_sac", has(ModItems.GRITTY_FLOUR_SAC))
-                .save(output, BakersBounty.MODID + ":gritty_wheat_flour_from_sac");
 
         campfireBaking(output, ModItems.SMALL_GRITTY_FLAT_DOUGH, ModItems.SMALL_GRITTY_FLATBREAD, 0.35F, 600);
         campfireBaking(output, ModItems.GRITTY_FLAT_DOUGH, ModItems.GRITTY_FLATBREAD, 1.4F, 1200);
@@ -137,6 +108,36 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(BonusShapelessRecipe.addTo(output, new ItemStack(Items.WHEAT_SEEDS), EinkornBlock.WHEAT_SEED_CHANCE),
                         BakersBounty.MODID + ":dried_einkorn_sheaf_to_seeds");
 
+    }
+
+    /** One seed makes one flour: gritty by hand with a ground stone, which is kept, and coarse in a quern. Sacs hold nine. */
+    private static void grinding(RecipeOutput output, Grain grain, ItemLike seeds) {
+        String name = BakersBounty.MODID + ":" + grain.key() + "_flour";
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, grain.getFlour(Grind.GRITTY, 1))
+                .requires(ModItems.GROUND_STONE)
+                .requires(seeds)
+                .unlockedBy("has_seeds", has(seeds))
+                .unlockedBy("has_ground_stone", has(ModItems.GROUND_STONE))
+                .save(output, name + "_grinding");
+
+        QuernRecipeBuilder.grinding(RecipeCategory.FOOD, grain.getFlour())
+                .requires(seeds)
+                .unlockedBy("has_seeds", has(seeds))
+                .unlockedBy("has_quern", has(ModBlocks.QUERN.get()))
+                .save(output, grain.key() + "_seeds_to_flour");
+
+        for (Grind grind : Grind.values()) {
+            ItemStack flour = grain.getFlour(grind, 1);
+            ItemStack sac = grain.getSac(grind);
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, sac)
+                    .requires(DataComponentIngredient.of(false, ModDataComponents.GRIND, grind, flour.getItem()), 9)
+                    .unlockedBy("has_flour", has(flour.getItem()))
+                    .save(output, name + "_sac_" + grind.key());
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, flour.copyWithCount(9))
+                    .requires(DataComponentIngredient.of(false, ModDataComponents.GRIND, grind, sac.getItem()))
+                    .unlockedBy("has_flour_sac", has(sac.getItem()))
+                    .save(output, name + "_" + grind.key() + "_from_sac");
+        }
     }
 
     /** Dough itself has no recipe: it is made by hand on a block, and only shaped dough bakes. */

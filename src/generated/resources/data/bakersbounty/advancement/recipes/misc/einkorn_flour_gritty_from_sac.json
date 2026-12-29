@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "bakersbounty:coarse_flour_sac"
+            "items": "bakersbounty:einkorn_flour_sac"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bakersbounty:coarse_wheat_flour_from_sac"
+        "recipe": "bakersbounty:einkorn_flour_gritty_from_sac"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "bakersbounty:coarse_wheat_flour_from_sac"
+      "bakersbounty:einkorn_flour_gritty_from_sac"
     ]
   }
 }

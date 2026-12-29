@@ -90,11 +90,11 @@ public class StoneOvenRenderer implements BlockEntityRenderer<StoneOvenBlockEnti
         // It is done growing by the time it is golden
         float grown = Mth.clamp(baked, 0, 1);
         grown = grown * grown * (3 - 2 * grown);
-        int top = Breads.getCrustColor(baked);
-        boxes.sprite = Boxes.sprite(loaf.getDoughItem().getFlour(), traits.rustic() ? "dough_shaggy" : "dough_smooth");
-        boxes.color = Breads.getCrustColor(Math.max(0, baked - 0.1F));
+        int top = Breads.getCrustColor(baked, traits.blend());
+        boxes.sprite = Boxes.sprite(loaf.getDoughItem().getGrind(), traits.rustic() ? "dough_shaggy" : "dough_smooth");
+        boxes.color = Breads.getCrustColor(Math.max(0, baked - 0.1F), traits.blend());
         if (loaf.getDoughItem().getShape() == DoughShape.LOAF) {
-            Breads.loaf(additions, boxes, Breads.getLoafRadius(risen, grown), Breads.getLoafHeight(risen, grown),
+            Breads.loaf(additions, boxes, Breads.getLoafRadius(risen, grown, traits.blend().getLift()), Breads.getLoafHeight(risen, grown, traits.blend().getLift()),
                     traits.rustic(), top, spot * 20);
         } else {
             float radius = loaf.getDoughItem().isBig() ? 0.35F : 0.172F;

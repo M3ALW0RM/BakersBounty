@@ -1,9 +1,10 @@
 package com.mcmodders.bakersbounty.items;
 
 import com.mcmodders.bakersbounty.dough.Bake;
+import com.mcmodders.bakersbounty.dough.Blend;
 import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
-import com.mcmodders.bakersbounty.dough.Flour;
+import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.dough.Rise;
 import com.mcmodders.bakersbounty.dough.Rustic;
 import com.mcmodders.foodways.Foodways;
@@ -24,19 +25,19 @@ import java.util.Locale;
 /** Baked bread, which can be rustic and have ingredients in it. */
 public class BreadItem extends Item {
 
-    private final Flour flour;
+    private final Grind grind;
     private final DoughShape shape;
     private final boolean big;
 
-    public BreadItem(Flour flour, DoughShape shape, boolean big, Properties properties) {
+    public BreadItem(Grind grind, DoughShape shape, boolean big, Properties properties) {
         super(properties);
-        this.flour = flour;
+        this.grind = grind;
         this.shape = shape;
         this.big = big;
     }
 
-    public Flour getFlour() {
-        return flour;
+    public Grind getGrind() {
+        return grind;
     }
 
     public DoughShape getShape() {
@@ -54,7 +55,7 @@ public class BreadItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Bake.of(stack).describe(DoughTraits.name(stack, super.getName(stack)));
+        return Bake.of(stack).describe(DoughTraits.name(stack));
     }
 
     @Override
@@ -63,6 +64,7 @@ public class BreadItem extends Item {
         if (food != null) {
             tooltip.add(describe(food).copy().withStyle(ChatFormatting.GRAY));
         }
+        tooltip.add(DoughTraits.describeFlour(grind, Blend.of(stack)).copy().withStyle(ChatFormatting.GRAY));
         Rise rise = Rise.of(stack);
         if (rise != null && !(rise == Rise.RISEN && shape == DoughShape.LOAF)) {
             tooltip.add(Component.translatable("tooltip.bakersbounty.rise." + rise.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));

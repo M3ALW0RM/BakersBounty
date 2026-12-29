@@ -7,7 +7,9 @@ import com.mcmodders.bakersbounty.client.renderer.StarterRenderer;
 import com.mcmodders.bakersbounty.client.renderer.StoneOvenRenderer;
 import com.mcmodders.bakersbounty.registry.ModBlockEntities;
 import com.mcmodders.bakersbounty.dough.Bake;
+import com.mcmodders.bakersbounty.dough.Blend;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
+import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.dough.Rise;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModItems;
@@ -36,6 +38,9 @@ public class ClientEvents {
 
     private static final int BAKE_LAYER = 3;
     private static final ResourceLocation LOAF_FORM = ResourceLocation.fromNamespaceAndPath(BakersBounty.MODID, "loaf_form");
+    private static final ResourceLocation GRITTY = ResourceLocation.fromNamespaceAndPath(BakersBounty.MODID, "gritty");
+    /** Risen loaves with less lift than this have a flatter icon. */
+    private static final float LOW_LIFT = 0.8F;
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
@@ -44,13 +49,16 @@ public class ClientEvents {
             for (ItemLike loaf : List.of(ModItems.GRITTY_LOAF_DOUGH, ModItems.COARSE_LOAF_DOUGH, ModItems.GRITTY_LOAF, ModItems.COARSE_LOAF)) {
                 ItemProperties.register(loaf.asItem(), LOAF_FORM, (stack, level, entity, seed) -> getLoafForm(stack));
             }
+            for (ItemLike flour : List.of(ModItems.WHEAT_FLOUR, ModItems.EINKORN_FLOUR, ModItems.WHEAT_FLOUR_SAC, ModItems.EINKORN_FLOUR_SAC)) {
+                ItemProperties.register(flour.asItem(), GRITTY, (stack, level, entity, seed) -> Grind.of(stack) == Grind.GRITTY ? 1 : 0);
+            }
         });
     }
 
-    /** Picks the model of a loaf: 1 is small and dense, 2 is spread out flat. */
+    /** Picks the model of a loaf: 1 is small and dense, 2 is spread out flat, 3 is risen but low. */
     private static float getLoafForm(ItemStack stack) {
         Rise rise = Rise.of(stack);
-        return rise == Rise.DENSE ? 1 : rise == Rise.TANGY ? 2 : 0;
+        return rise == Rise.DENSE ? 1 : rise == Rise.TANGY ? 2 : Blend.of(stack).getLift() < LOW_LIFT ? 3 : 0;
     }
 
     @SubscribeEvent
@@ -63,7 +71,7 @@ public class ClientEvents {
         ItemBlockRenderTypes.setRenderLayer(ModBlocks.QUERN.get(), RenderType.cutout());
     }
 
-    /** The flecks on the icons are layers 1 and 2 of the item models. On bread, layer 3 shows how it was baked. */
+    /** The first layer is colored by the grains. The flecks on the icons are layers 1 and 2 of the item models. On bread, layer 3 shows how it was baked. */
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         event.register(ClientEvents::getLayerColor,
@@ -76,7 +84,7 @@ public class ClientEvents {
 
     private static int getLayerColor(ItemStack stack, int layer) {
         if (layer < 1) {
-            return 0xFFFFFFFF;
+            return Blend.of(stack).getColor();
         }
         if (layer == BAKE_LAYER) {
             return Bake.of(stack).getTint();

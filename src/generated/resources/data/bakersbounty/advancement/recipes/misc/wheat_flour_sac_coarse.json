@@ -1,32 +1,32 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_the_recipe": {
-      "conditions": {
-        "recipe": "bakersbounty:gritty_flour_sac"
-      },
-      "trigger": "minecraft:recipe_unlocked"
-    },
-    "has_wheat_flour": {
+    "has_flour": {
       "conditions": {
         "items": [
           {
-            "items": "bakersbounty:gritty_wheat_flour"
+            "items": "bakersbounty:wheat_flour"
           }
         ]
       },
       "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "bakersbounty:wheat_flour_sac_coarse"
+      },
+      "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
       "has_the_recipe",
-      "has_wheat_flour"
+      "has_flour"
     ]
   ],
   "rewards": {
     "recipes": [
-      "bakersbounty:gritty_flour_sac"
+      "bakersbounty:wheat_flour_sac_coarse"
     ]
   }
 }

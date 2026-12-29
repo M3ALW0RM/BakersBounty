@@ -1,16 +1,6 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_einkorn_seeds": {
-      "conditions": {
-        "items": [
-          {
-            "items": "bakersbounty:einkorn_seeds"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
     "has_ground_stone": {
       "conditions": {
         "items": [
@@ -21,13 +11,7 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "has_the_recipe": {
-      "conditions": {
-        "recipe": "bakersbounty:wheat_flour_grinding"
-      },
-      "trigger": "minecraft:recipe_unlocked"
-    },
-    "has_wheat_seeds": {
+    "has_seeds": {
       "conditions": {
         "items": [
           {
@@ -36,13 +20,18 @@
         ]
       },
       "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "bakersbounty:wheat_flour_grinding"
+      },
+      "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
       "has_the_recipe",
-      "has_wheat_seeds",
-      "has_einkorn_seeds",
+      "has_seeds",
       "has_ground_stone"
     ]
   ],

@@ -1,0 +1,10 @@
+{
+  "type": "bakersbounty:quern_grinding",
+  "ingredient": {
+    "item": "bakersbounty:einkorn_seeds"
+  },
+  "result": {
+    "count": 1,
+    "id": "bakersbounty:einkorn_flour"
+  }
+}

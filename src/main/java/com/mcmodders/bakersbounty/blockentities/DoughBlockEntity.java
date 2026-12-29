@@ -1,9 +1,11 @@
 package com.mcmodders.bakersbounty.blockentities;
 
+import com.mcmodders.bakersbounty.dough.Blend;
 import com.mcmodders.bakersbounty.dough.DoughItem;
 import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughShaping;
-import com.mcmodders.bakersbounty.dough.Flour;
+import com.mcmodders.bakersbounty.dough.Grain;
+import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.dough.Rise;
 import com.mcmodders.bakersbounty.dough.Starter;
@@ -23,6 +25,8 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -50,6 +54,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -61,9 +66,11 @@ public class DoughBlockEntity extends BlockEntity {
 
     /** A full bowl of water's worth, which is also what one big flatbread takes. */
     public static final int MAX_BALLS = 4;
-    /** From here on it holds together, so it can be shaped. Shaping it before it is smooth makes rustic bread. */
+    /**
+     * From here on it holds together, so it can be shaped. Shaping it before it is smooth makes rustic bread. How many
+     * presses make it smooth is up to the grains (see Blend).
+     */
     public static final int KNEADS_TO_HOLD = 2;
-    public static final int KNEADS_TO_SMOOTH = 6;
     /** Different ingredients, besides the flour. */
     public static final int MAX_ADDITIONS = 2;
     /** The same as holding use repeats, so no press is lost when tapping quickly. */
@@ -73,7 +80,10 @@ public class DoughBlockEntity extends BlockEntity {
     /** The last thing done to the dough, which the renderer animates. */
     public enum Action { NONE, FLOUR, WATER, STARTER, ADD, KNEAD, SHAPE, SET_DOWN }
 
-    private Flour flour = Flour.GRITTY;
+    private Grind grind = Grind.GRITTY;
+    private Blend blend = Blend.WHEAT;
+    /** The grain of each ball's flour, in the order it was heaped up. Empty if the dough was set down here. */
+    private final List<Grain> heaped = new ArrayList<>();
     private int balls = 1;
     private int water;
     private int kneads;
@@ -99,8 +109,24 @@ public class DoughBlockEntity extends BlockEntity {
         super(ModBlockEntities.DOUGH.get(), pos, state);
     }
 
-    public Flour getFlour() {
-        return flour;
+    public Grind getGrind() {
+        return grind;
+    }
+
+    /** The grains in it. */
+    public Blend getBlend() {
+        return blend;
+    }
+
+    public List<Grain> getHeaped() {
+        return heaped;
+    }
+
+    /** What the blend would be with a ball's worth of this grain on top. */
+    public Blend getBlendWith(Grain grain) {
+        List<Grain> grains = new ArrayList<>(heaped);
+        grains.add(grain);
+        return Blend.of(grains);
     }
 
     public int getBalls() {
@@ -138,7 +164,7 @@ public class DoughBlockEntity extends BlockEntity {
 
     private Dish getFlourWithAdditions() {
         List<Item> items = new ArrayList<>(getAdditions());
-        items.addFirst(flour.getItem());
+        items.addAll(0, blend.getFlours());
         return Dish.of(items);
     }
 
@@ -187,25 +213,27 @@ public class DoughBlockEntity extends BlockEntity {
     }
 
     public boolean isSmooth() {
-        return kneads >= KNEADS_TO_SMOOTH;
+        return kneads >= blend.getKneads();
     }
 
     public boolean canShape() {
         return !isShaped() && kneads >= KNEADS_TO_HOLD;
     }
 
-    /** What this would be as items now: flour until it is kneaded, then dough. */
+    /** What this would be as dough now. */
     public ItemStack getContents() {
-        if (kneads == 0) {
-            return new ItemStack(flour.getItem(), balls * Flour.PER_BALL);
-        }
         return getDough(shape, big);
+    }
+
+    /** One of the flour that there is most of. */
+    public ItemStack getFlour() {
+        return blend.getGrains().getFirst().getFlour(grind, 1);
     }
 
     /** All of this dough in the given shape. */
     public ItemStack getDough(DoughShape shape, boolean big) {
-        return new DoughTraits(!isSmooth(), getDish(), starter ? Rise.toPercent(risen) : null)
-                .applyTo(new ItemStack(DoughItem.get(flour, shape, big), balls / shape.getBalls(big)));
+        return new DoughTraits(blend, !isSmooth(), getDish(), starter ? Rise.toPercent(risen) : null)
+                .applyTo(new ItemStack(DoughItem.get(grind, shape, big), balls / shape.getBalls(big)));
     }
 
     public ItemInteractionResult useItem(Player player, InteractionHand hand, ItemStack stack) {
@@ -214,18 +242,16 @@ public class DoughBlockEntity extends BlockEntity {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
-        if (stack.getItem() instanceof FlourItem item) {
-            if (kneads > 0) {
-                hint(player, "empty_hand");
-            } else if (item.getFlour() != flour) {
-                hint(player, "other_flour");
-            } else if (starter || !additions.isEmpty()) {
-                hint(player, "flour_first");
+        if (stack.getItem() instanceof FlourItem) {
+            Component problem = getProblemAddingFlour(player, stack);
+            if (problem != null) {
+                if (!client) {
+                    player.displayClientMessage(problem, true);
+                }
             } else if (balls >= MAX_BALLS) {
                 status(player);
-            } else if (hasEnoughFlour(player, stack) && !client) {
-                balls++;
-                addFlour(player, stack, flour);
+            } else if (!client) {
+                addFlour(player, stack);
             }
             return ItemInteractionResult.sidedSuccess(client);
         }
@@ -285,20 +311,40 @@ public class DoughBlockEntity extends BlockEntity {
 
     /** Tells the player when they hold less flour than a ball takes. */
     public static boolean hasEnoughFlour(Player player, ItemStack stack) {
-        if (stack.getCount() >= Flour.PER_BALL || player.hasInfiniteMaterials()) {
+        if (stack.getCount() >= Grain.FLOUR_PER_BALL || player.hasInfiniteMaterials()) {
             return true;
         }
-        hint(player, "more_flour", Flour.PER_BALL);
+        hint(player, "more_flour", Grain.FLOUR_PER_BALL);
         return false;
     }
 
-    /** Takes one ball's flour from the stack. The ball itself is already counted. Server side. */
-    public void addFlour(Player player, ItemStack stack, Flour flour) {
-        this.flour = flour;
-        stack.consume(Flour.PER_BALL, player);
+    /** Why this flour can't go on the heap now, or null if it can or the heap is full. The client asks too. */
+    @Nullable
+    public Component getProblemAddingFlour(Player player, ItemStack stack) {
+        if (kneads > 0) {
+            return message("empty_hand");
+        }
+        if (Grind.of(stack) != grind) {
+            return message("other_grind");
+        }
+        if (starter || !additions.isEmpty()) {
+            return message("flour_first");
+        }
+        return balls >= MAX_BALLS || stack.getCount() >= Grain.FLOUR_PER_BALL || player.hasInfiniteMaterials()
+                ? null : message("more_flour", Grain.FLOUR_PER_BALL);
+    }
+
+    /** Heaps one ball's flour from the stack onto what is here. Server side. */
+    public void addFlour(Player player, ItemStack stack) {
+        Grain grain = ((FlourItem) stack.getItem()).getGrain();
+        grind = Grind.of(stack);
+        heaped.add(grain);
+        blend = Blend.of(heaped);
+        balls = heaped.size();
+        stack.consume(Grain.FLOUR_PER_BALL, player);
         act(Action.FLOUR);
         play(SoundEvents.SAND_PLACE, 0.6F, 1.3F);
-        particles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(flour.getItem())), 8, 0.3);
+        particles(new ItemParticleOption(ParticleTypes.ITEM, grain.getFlour(grind, 1)), 8, 0.3);
         status(player);
     }
 
@@ -327,7 +373,7 @@ public class DoughBlockEntity extends BlockEntity {
 
     /** Whether this is an ingredient that belongs in bread. Meat and fish don't, whichever mod they come from. */
     public static boolean isAddition(ItemStack stack) {
-        return FoodIngredient.get(stack.getItem()) != null && !(stack.getItem() instanceof StarterItem)
+        return FoodIngredient.get(stack.getItem()) != null && !(stack.getItem() instanceof StarterItem) && !(stack.getItem() instanceof FlourItem)
                 && !stack.is(ItemTags.MEAT) && !stack.is(ItemTags.FISHES);
     }
 
@@ -428,15 +474,20 @@ public class DoughBlockEntity extends BlockEntity {
     }
 
     private void knead(Player player) {
-        kneads = Math.min(kneads + 1, KNEADS_TO_SMOOTH);
+        kneads = Math.min(kneads + 1, blend.getKneads());
         kneadDirection = player.getDirection();
         act(Action.KNEAD);
-        play(SoundEvents.SLIME_SQUISH_SMALL, 0.5F, 0.6F + 0.07F * kneads);
+        // Lower and stickier for soft dough, and higher the smoother it is
+        float softness = blend.getSoftness();
+        play(SoundEvents.SLIME_SQUISH_SMALL, 0.5F, 0.6F - 0.1F * softness + 0.42F * kneads / blend.getKneads());
+        if (softness > 0) {
+            play(SoundEvents.HONEY_BLOCK_STEP, 0.6F * softness, 0.8F);
+        }
         if (!isSmooth()) {
-            particles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(flour.getItem())), 4, 0.25);
+            particles(new ItemParticleOption(ParticleTypes.ITEM, getFlour()), 4, 0.25);
         }
         hint(player, isSmooth() ? "smooth" : canShape() ? "rustic" : "kneading",
-                kneads, KNEADS_TO_SMOOTH, Component.keybind("key.use"));
+                kneads, blend.getKneads(), Component.keybind("key.use"));
     }
 
     /** Shapes the dough where it lies, or picks it up as balls. Server side; does nothing if it isn't possible any more. */
@@ -466,12 +517,13 @@ public class DoughBlockEntity extends BlockEntity {
         DoughItem dough = (DoughItem) stack.getItem();
         DoughTraits traits = DoughTraits.of(stack);
         int count = Math.min(stack.getCount(), MAX_BALLS / dough.getBalls());
-        flour = dough.getFlour();
+        grind = dough.getGrind();
+        blend = traits.blend();
         shape = dough.getShape();
         big = dough.isBig();
         balls = count * dough.getBalls();
         water = balls;
-        kneads = traits.rustic() ? KNEADS_TO_HOLD : KNEADS_TO_SMOOTH;
+        kneads = traits.rustic() ? KNEADS_TO_HOLD : blend.getKneads();
         starter = true;
         risen = traits.getRisen();
         DoughTraits.getAdditions(traits.dish()).forEach(item -> additions.add(new ItemStack(item)));
@@ -494,7 +546,7 @@ public class DoughBlockEntity extends BlockEntity {
         int ticks = clock.advance(level);
         Rise before = Rise.at(risen);
         // The oven may have gone cold while nobody was here
-        risen = Math.min(risen + (float) (ticks - 1 + (warm ? Rise.WARM_SPEED : 1)) / Rise.TICKS, Rise.TANGY.getFrom());
+        risen = Math.min(risen + (float) (ticks - 1 + (warm ? Rise.WARM_SPEED : 1)) / blend.getRiseTicks(), Rise.TANGY.getFrom());
         if (!level.isClientSide) {
             boolean changed = Rise.at(risen) != before;
             if (changed) {
@@ -527,8 +579,12 @@ public class DoughBlockEntity extends BlockEntity {
     /** Drops whatever is here when the block is broken. Whatever was poured is lost. */
     public void dropContents() {
         if (level != null && balls > 0) {
-            drop(getContents());
-            if (kneads == 0) {
+            if (kneads > 0) {
+                drop(getContents());
+            } else {
+                for (Grain grain : blend.getGrains()) {
+                    drop(grain.getFlour(grind, Collections.frequency(heaped, grain) * Grain.FLOUR_PER_BALL));
+                }
                 additions.stream().filter(added -> !added.hasCraftingRemainingItem()).forEach(this::drop);
             }
         }
@@ -599,7 +655,11 @@ public class DoughBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putString("Flour", flour.name());
+        tag.putString("Flour", grind.name());
+        tag.put("Blend", Blend.CODEC.encodeStart(NbtOps.INSTANCE, blend).getOrThrow());
+        ListTag heap = new ListTag();
+        heaped.forEach(grain -> heap.add(StringTag.valueOf(grain.name())));
+        tag.put("Heaped", heap);
         tag.putInt("Balls", balls);
         tag.putInt("Water", water);
         tag.putInt("Kneads", kneads);
@@ -616,11 +676,20 @@ public class DoughBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        flour = readEnum(tag, "Flour", Flour.values(), Flour.GRITTY);
+        grind = readEnum(tag.getString("Flour"), Grind.values(), Grind.GRITTY);
         balls = Math.clamp(tag.getInt("Balls"), 1, MAX_BALLS);
         water = Math.clamp(tag.getInt("Water"), 0, balls);
-        kneads = Math.clamp(tag.getInt("Kneads"), 0, KNEADS_TO_SMOOTH);
-        shape = readEnum(tag, "Shape", DoughShape.values(), DoughShape.BALL);
+        // Without these it is from before there was any flour but wheat
+        blend = Blend.CODEC.parse(NbtOps.INSTANCE, tag.getCompound("Blend")).result().orElse(Blend.WHEAT);
+        heaped.clear();
+        for (Tag grain : tag.getList("Heaped", Tag.TAG_STRING)) {
+            heaped.add(readEnum(grain.getAsString(), Grain.values(), Grain.WHEAT));
+        }
+        kneads = Math.clamp(tag.getInt("Kneads"), 0, blend.getKneads());
+        if (kneads == 0 && heaped.isEmpty()) {
+            heaped.addAll(Collections.nCopies(balls, Grain.WHEAT));
+        }
+        shape = readEnum(tag.getString("Shape"), DoughShape.values(), DoughShape.BALL);
         big = tag.getBoolean("Big");
         // Loaves from before there was starter get it now
         starter = tag.getBoolean("Starter") || shape == DoughShape.LOAF;
@@ -634,14 +703,13 @@ public class DoughBlockEntity extends BlockEntity {
         // Only in the tag sent to clients
         if (tag.contains("ActionAge") && level != null) {
             lastActionTime = level.getGameTime() - tag.getInt("ActionAge");
-            lastAction = readEnum(tag, "LastAction", Action.values(), Action.NONE);
+            lastAction = readEnum(tag.getString("LastAction"), Action.values(), Action.NONE);
             waterBeforePour = tag.getInt("WaterBeforePour");
             kneadDirection = Direction.from2DDataValue(tag.getInt("KneadDirection"));
         }
     }
 
-    private static <T extends Enum<T>> T readEnum(CompoundTag tag, String key, T[] values, T fallback) {
-        String name = tag.getString(key);
+    private static <T extends Enum<T>> T readEnum(String name, T[] values, T fallback) {
         for (T value : values) {
             if (value.name().equals(name)) {
                 return value;
