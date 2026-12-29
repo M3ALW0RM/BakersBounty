@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Baker's Bounty** is a NeoForge mod for Minecraft 1.21.1 that adds a tiered grain-processing and baking system. It is additive-only — vanilla is never worse off.
+**Baker's Bounty** is a NeoForge mod for Minecraft 1.21.1 that adds a tiered grain-processing and baking system. It is additive-only — vanilla is never worse off, with one exception that Benji chose: Minecraft's own bread recipe is gone, because it defeats the purpose of the mod. Bread from chests and villagers stays.
 
 - **Mod ID:** `bakersbounty`
 - **Package:** `com.mcmodders.bakersbounty`
@@ -168,6 +168,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | QuernRecipe custom recipe type | Implemented |
 | SwapLootModifier (grass → einkorn seeds) | Implemented |
 | Creative tab with all items | Implemented |
+| Minecraft's bread recipe switched off (`ModRecipeProvider`) | Implemented |
 | Wheat threshing recipe | Implemented (shapeless) |
 | Sickle, sheaves, stooks and sun drying | Implemented |
 | Swappable millstones | Not yet started (quern always has one) |

@@ -125,6 +125,13 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
                 .save(output);
 
+        // Bread is baked, so Minecraft's own recipe is switched off, along with what unlocks it
+        ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, Items.BREAD)
+                .pattern("###")
+                .define('#', Items.WHEAT)
+                .unlockedBy("has_wheat", has(Items.WHEAT))
+                .save(output.withConditions(net.neoforged.neoforge.common.conditions.FalseCondition.INSTANCE), ResourceLocation.withDefaultNamespace("bread"));
+
         // Sheaves out-yield breaking the crop by hand, which is the reward for cutting and drying
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHEAT_SEEDS, 6)
                 .requires(ModItems.DRIED_WHEAT_SHEAF)

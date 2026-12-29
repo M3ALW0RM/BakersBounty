@@ -23,7 +23,12 @@ The candle is still the one for a table indoors.
 
 The stone oven now takes a campfire where the iron ingot was: 5 stone bricks, 3 bricks and a campfire.
 
+## Bread is baked, not crafted
+
+Three wheat in a crafting grid no longer make bread. Crafting it in one click skipped everything this mod is about. Flatbread on a campfire is now the quickest bread, and you can still find Minecraft's bread in chests and get it from villagers.
+
 ## In an existing world
 
+- Bread you already have still works.
 - Ovens you have already built stay as they are.
 - Food used on the ground near a campfire is now set down instead of eaten. Sneak to eat it there, or look away from the ground. An empty hand picks it up again.
