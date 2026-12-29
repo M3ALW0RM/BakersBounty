@@ -38,8 +38,8 @@ public final class DoughShaping {
             return Plan.NONE;
         }
 
-        ItemStack result = DoughTraits.of(stack).applyTo(new ItemStack(DoughItem.get(dough.getFlour(), shape, big)));
-        if (dough.getShape() == shape && dough.isBig() == big) {
+        ItemStack result = DoughTraits.of(stack).pressed().applyTo(new ItemStack(DoughItem.get(dough.getFlour(), shape, big)));
+        if (dough.getShape() == shape && dough.isBig() == big || needsStarter(stack, shape)) {
             return new Plan(0, result, 0, 0, 0, 0);
         }
 
@@ -72,13 +72,18 @@ public final class DoughShaping {
         }
 
         ItemStack result = dough.getDough(shape, big);
-        if (dough.getBalls() % shape.getBalls(big) != 0) {
+        if (dough.getBalls() % shape.getBalls(big) != 0 || needsStarter(dough.getContents(), shape)) {
             return new Plan(0, result, 0, 0, 0, 0);
         }
         int sticks = shape == DoughShape.TWIST ? dough.getBalls() : 0;
         boolean freeSticks = player.hasInfiniteMaterials();
         boolean possible = freeSticks || player.getInventory().countItem(Items.STICK) >= sticks;
         return new Plan(possible ? 1 : 0, result, result.getCount(), sticks, freeSticks ? 0 : sticks, 0);
+    }
+
+    /** Whether this shape isn't possible because the dough doesn't rise. */
+    public static boolean needsStarter(ItemStack dough, DoughShape shape) {
+        return shape == DoughShape.LOAF && !Rise.hasStarter(dough);
     }
 
     public static void takeSticks(Player player, int count) {

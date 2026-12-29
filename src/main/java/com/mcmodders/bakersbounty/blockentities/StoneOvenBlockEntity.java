@@ -40,6 +40,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -81,6 +82,8 @@ public class StoneOvenBlockEntity extends BlockEntity {
     private static final float COOLING = 1 / 1200F;
     /** Below this nothing bakes, but nothing is lost either. Fuel still catches fire by itself. */
     private static final float MIN_HEAT = 0.3F;
+    /** How many blocks away dough still rises faster. */
+    private static final int WARM_DISTANCE = 2;
 
     /** A hand that just took something out doesn't put it back while use is still held, which repeats faster than this. */
     private static final int PUT_BACK_DELAY = 6;
@@ -174,6 +177,17 @@ public class StoneOvenBlockEntity extends BlockEntity {
         return heat >= MIN_HEAT;
     }
 
+    /** Whether there is an oven close enough to warm this place. */
+    public static boolean isWarmNear(Level level, BlockPos pos) {
+        for (BlockPos near : BlockPos.betweenClosed(pos.offset(-WARM_DISTANCE, -1, -WARM_DISTANCE), pos.offset(WARM_DISTANCE, 1, WARM_DISTANCE))) {
+            if (level.getBlockState(near).getBlock() instanceof StoneOvenBlock
+                    && level.getBlockEntity(near) instanceof StoneOvenBlockEntity oven && oven.isHotEnough()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public List<Fuel> getFuel() {
         return fuel;
     }
@@ -222,7 +236,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
                     double x = getSpotX(spot);
                     double z = getSpotZ(spot);
                     double radius = isWholeFloor(spot) ? 0.35 : 0.17;
-                    double height = loaves[spot].getDoughItem().getShape() == DoughShape.LOAF ? 0.22 : 0.08;
+                    double height = loaves[spot].getDoughItem().getShape() == DoughShape.LOAF ? 0.24 : 0.08;
                     outline = Shapes.or(outline, StoneOvenBlock.box(getFacing(), x - radius, StoneOvenBlock.FLOOR, z - radius,
                             x + radius, StoneOvenBlock.FLOOR + height, z + radius));
                 }

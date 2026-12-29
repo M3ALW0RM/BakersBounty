@@ -86,18 +86,19 @@ public class StoneOvenRenderer implements BlockEntityRenderer<StoneOvenBlockEnti
         float baked = loaf.getBaked();
         DoughTraits traits = DoughTraits.of(loaf.getDough());
         List<Item> additions = DoughTraits.getAdditions(traits.dish());
-        // All of the rising is done by the time it is golden
-        float risen = Mth.clamp(baked, 0, 1);
-        risen = risen * risen * (3 - 2 * risen);
+        float risen = traits.getRisen();
+        // It is done growing by the time it is golden
+        float grown = Mth.clamp(baked, 0, 1);
+        grown = grown * grown * (3 - 2 * grown);
         int top = Breads.getCrustColor(baked);
         boxes.sprite = Boxes.sprite(loaf.getDoughItem().getFlour(), traits.rustic() ? "dough_shaggy" : "dough_smooth");
         boxes.color = Breads.getCrustColor(Math.max(0, baked - 0.1F));
         if (loaf.getDoughItem().getShape() == DoughShape.LOAF) {
-            Breads.loaf(additions, boxes, Mth.lerp(risen, 0.15F, Breads.LOAF_RADIUS), Mth.lerp(risen, 0.14F, Breads.LOAF_HEIGHT),
+            Breads.loaf(additions, boxes, Breads.getLoafRadius(risen, grown), Breads.getLoafHeight(risen, grown),
                     traits.rustic(), top, spot * 20);
         } else {
             float radius = loaf.getDoughItem().isBig() ? 0.35F : 0.172F;
-            float height = Mth.lerp(risen, 0.05F, 0.085F);
+            float height = Mth.lerp(grown, 0.05F, 0.085F) * Breads.getPuff(risen);
             boxes.color = top;
             Breads.flatten(boxes, 0, 0, radius, height, radius, height, 1);
             int patches = loaf.getDoughItem().isBig() ? 4 : 1;

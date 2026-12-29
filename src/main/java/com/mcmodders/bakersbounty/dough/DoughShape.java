@@ -28,6 +28,11 @@ public enum DoughShape {
         return Component.translatable("tooltip.bakersbounty.dough.bake." + key());
     }
 
+    /** The same for dough that is on a block or about to be, where it rises if there is starter in it. */
+    public Component getBakingPlace(boolean starter) {
+        return starter ? Component.translatable("tooltip.bakersbounty.dough.rises", getBakingPlace()) : getBakingPlace();
+    }
+
     private String key() {
         return name().toLowerCase(Locale.ROOT);
     }

@@ -4,5 +4,19 @@
     "layer0": "bakersbounty:item/gritty_loaf_dough",
     "layer1": "bakersbounty:item/flecks_loaf_1",
     "layer2": "bakersbounty:item/flecks_loaf_2"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "bakersbounty:loaf_form": 1
+      },
+      "model": "bakersbounty:item/gritty_loaf_dough_dense"
+    },
+    {
+      "predicate": {
+        "bakersbounty:loaf_form": 2
+      },
+      "model": "bakersbounty:item/gritty_loaf_dough_tangy"
+    }
+  ]
 }

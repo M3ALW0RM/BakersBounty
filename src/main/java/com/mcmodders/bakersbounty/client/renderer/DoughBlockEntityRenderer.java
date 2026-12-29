@@ -41,6 +41,7 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
     private static final float WELL_RADIUS = 0.55F;
 
     private static final float POUR_TICKS = 7;
+    private static final float STARTER_TICKS = 14;
     private static final float DROP_TICKS = 8;
     private static final float DROP_HEIGHT = 0.35F;
     private static final int PIECES_IN_WELL = 7;
@@ -109,6 +110,10 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
             boxes.color = FastColor.ARGB32.lerp(0.4F,
                     0xFF000000 | BiomeColors.getAverageWaterColor(dough.getLevel(), dough.getBlockPos()), Boxes.WHITE);
             float depth = layer * (0.15F + 0.65F * water);
+            if (dough.hasStarter()) {
+                boxes.sprite = Boxes.sprite(dough.getFlour(), "dough_smooth");
+                boxes.color = FastColor.ARGB32.lerp(smooth(progress(dough, Action.STARTER, ticks, STARTER_TICKS)), boxes.color, Boxes.WHITE);
+            }
             boxes.box(-well, layer, -well, well, layer + depth, well);
             boxes.color = Boxes.WHITE;
             renderPieces(dough, boxes, well, layer + depth, ticks);
@@ -225,14 +230,16 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
         int balls = dough.getBalls();
         TextureAtlasSprite texture = Boxes.sprite(dough.getFlour(), dough.isSmooth() ? "dough_smooth" : "dough_shaggy");
         boxes.sprite = texture;
+        float risen = dough.getRisen();
+        float puff = Breads.getPuff(risen);
 
         if (dough.isBig()) {
-            Breads.flatten(boxes, 0, 0, DOUGH_RADIUS[balls], DOUGH_HEIGHT[balls], 0.4F, 0.08F, spread);
+            Breads.flatten(boxes, 0, 0, DOUGH_RADIUS[balls], DOUGH_HEIGHT[balls], 0.4F, 0.08F * puff, spread);
             // The same pieces as on the small ones, over four times the room
             for (int i = 0; i < 4; i++) {
                 float angle = Mth.PI * 0.25F + i * Mth.HALF_PI;
                 Breads.flecks(dough.getAdditions(), boxes, Mth.cos(angle) * 0.18F * spread, Mth.sin(angle) * 0.18F * spread,
-                        Mth.lerp(spread, 0.08F, 0.17F), Mth.lerp(spread, DOUGH_HEIGHT[balls], 0.08F), i * 20);
+                        Mth.lerp(spread, 0.08F, 0.17F), Mth.lerp(spread, DOUGH_HEIGHT[balls], 0.08F * puff), i * 20);
             }
             return;
         }
@@ -242,8 +249,8 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
             for (int i = 0; i < loaves; i++) {
                 boxes.pose.pushPose();
                 boxes.pose.translate((i - (loaves - 1) / 2F) * 0.42F * spread, 0, 0);
-                Breads.loaf(dough.getAdditions(), boxes, Mth.lerp(spread, DOUGH_RADIUS[2], 0.175F),
-                        Mth.lerp(spread, DOUGH_HEIGHT[2], 0.18F), !dough.isSmooth(), boxes.color, i * 20);
+                Breads.loaf(dough.getAdditions(), boxes, Mth.lerp(spread, DOUGH_RADIUS[2], Breads.getLoafRadius(risen, 0)),
+                        Mth.lerp(spread, DOUGH_HEIGHT[2], Breads.getLoafHeight(risen, 0)), !dough.isSmooth(), boxes.color, i * 20);
                 boxes.pose.popPose();
             }
             return;
@@ -270,8 +277,8 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
                 float x = Mth.cos(angle) * distance * spread;
                 float z = Mth.sin(angle) * distance * spread;
                 boxes.sprite = texture;
-                Breads.flatten(boxes, x, z, startRadius, startHeight, 0.18F, 0.055F, spread);
-                Breads.flecks(dough.getAdditions(), boxes, x, z, Mth.lerp(spread, startRadius, 0.18F) * 0.75F, Mth.lerp(spread, startHeight, 0.055F), i * 20);
+                Breads.flatten(boxes, x, z, startRadius, startHeight, 0.18F, 0.055F * puff, spread);
+                Breads.flecks(dough.getAdditions(), boxes, x, z, Mth.lerp(spread, startRadius, 0.18F) * 0.75F, Mth.lerp(spread, startHeight, 0.055F * puff), i * 20);
             }
         }
     }
@@ -281,8 +288,9 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
         List<Item> additions = dough.getAdditions();
         TextureAtlasSprite texture = boxes.sprite;
         int turns = 5;
-        float width = Mth.lerp(spread, fromRadius, 0.07F);
-        float height = Mth.lerp(spread, fromHeight, 0.125F);
+        float fat = 0.7F + 0.3F * Breads.getPuff(dough.getRisen());
+        float width = Mth.lerp(spread, fromRadius, 0.07F * fat);
+        float height = Mth.lerp(spread, fromHeight, 0.125F * fat);
         for (int i = 0; i < turns; i++) {
             float z = -0.14F + (i - (turns - 1) / 2F) * 0.115F * spread;
             boxes.pose.pushPose();

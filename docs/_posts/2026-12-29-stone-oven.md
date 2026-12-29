@@ -37,7 +37,7 @@ At a candle meal it is cut into 6 slices, enough to go around.
 
 ![A round loaf on a board next to a candle, with half of it eaten]({{ '/assets/updates/stone-oven/slices.png' | relative_url }})
 
-*Why is the loaf so dense?* There is no yeast yet. That is what we want to add next.
+*Since this post:* loaves now need [a starter in the dough]({{ site.baseurl }}{% post_url 2026-12-29-yeast %}), and the slices depend on how far they have risen.
 
 ## In an existing world
 

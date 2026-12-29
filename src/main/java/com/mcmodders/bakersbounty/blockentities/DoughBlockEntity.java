@@ -5,9 +5,13 @@ import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughShaping;
 import com.mcmodders.bakersbounty.dough.Flour;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
+import com.mcmodders.bakersbounty.dough.Rise;
+import com.mcmodders.bakersbounty.dough.Starter;
 import com.mcmodders.bakersbounty.items.FlourItem;
+import com.mcmodders.bakersbounty.items.StarterItem;
 import com.mcmodders.bakersbounty.items.WaterBowlItem;
 import com.mcmodders.bakersbounty.registry.ModBlockEntities;
+import com.mcmodders.bakersbounty.registry.ModDataComponents;
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.DishText;
 import com.mcmodders.foodways.FoodIngredient;
@@ -49,7 +53,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Dough being made by hand: heap flour, pour water into it, drop in ingredients, knead, shape, pick it up.
+ * Dough being made by hand: heap flour, pour water into it, drop in ingredients, knead, shape, pick it up. With starter
+ * in it, it rises from when it is shaped until it is picked up.
  * Everything is counted in balls, the amount that {@link Flour#PER_BALL} flour and a quarter bowl of water make.
  */
 public class DoughBlockEntity extends BlockEntity {
@@ -66,7 +71,7 @@ public class DoughBlockEntity extends BlockEntity {
     private static final int LONG_AGO = 1000;
 
     /** The last thing done to the dough, which the renderer animates. */
-    public enum Action { NONE, FLOUR, WATER, ADD, KNEAD, SHAPE }
+    public enum Action { NONE, FLOUR, WATER, STARTER, ADD, KNEAD, SHAPE, SET_DOWN }
 
     private Flour flour = Flour.GRITTY;
     private int balls = 1;
@@ -76,6 +81,13 @@ public class DoughBlockEntity extends BlockEntity {
     private final List<ItemStack> additions = new ArrayList<>();
     private DoughShape shape = DoughShape.BALL;
     private boolean big;
+    private boolean starter;
+    /** See Rise. */
+    private float risen;
+    private final SlowClock clock = new SlowClock();
+    private int ticksToFeelWarmth;
+    private boolean warm;
+    private long lastHeld;
 
     private Action lastAction = Action.NONE;
     private Direction kneadDirection = Direction.NORTH;
@@ -139,6 +151,24 @@ public class DoughBlockEntity extends BlockEntity {
         return big;
     }
 
+    public boolean hasStarter() {
+        return starter;
+    }
+
+    /** How far it has risen (see Rise). */
+    public float getRisen() {
+        return risen;
+    }
+
+    public boolean isRising() {
+        return starter && isShaped() && risen < Rise.TANGY.getFrom();
+    }
+
+    /** Whether there is a warm oven nearby, which makes it rise faster. */
+    public boolean isWarm() {
+        return warm;
+    }
+
     public Action getLastAction() {
         return lastAction;
     }
@@ -174,7 +204,7 @@ public class DoughBlockEntity extends BlockEntity {
 
     /** All of this dough in the given shape. */
     public ItemStack getDough(DoughShape shape, boolean big) {
-        return new DoughTraits(!isSmooth(), getDish())
+        return new DoughTraits(!isSmooth(), getDish(), starter ? Rise.toPercent(risen) : null)
                 .applyTo(new ItemStack(DoughItem.get(flour, shape, big), balls / shape.getBalls(big)));
     }
 
@@ -189,13 +219,27 @@ public class DoughBlockEntity extends BlockEntity {
                 hint(player, "empty_hand");
             } else if (item.getFlour() != flour) {
                 hint(player, "other_flour");
-            } else if (!additions.isEmpty()) {
+            } else if (starter || !additions.isEmpty()) {
                 hint(player, "flour_first");
             } else if (balls >= MAX_BALLS) {
                 status(player);
             } else if (hasEnoughFlour(player, stack) && !client) {
                 balls++;
                 addFlour(player, stack, flour);
+            }
+            return ItemInteractionResult.sidedSuccess(client);
+        }
+
+        if (stack.getItem() instanceof StarterItem) {
+            if (starter) {
+                hint(player, "starter");
+            } else if (!client) {
+                Component problem = getProblemAddingStarter(player, stack);
+                if (problem == null) {
+                    addStarter(player, stack);
+                } else {
+                    player.displayClientMessage(problem, true);
+                }
             }
             return ItemInteractionResult.sidedSuccess(client);
         }
@@ -283,7 +327,8 @@ public class DoughBlockEntity extends BlockEntity {
 
     /** Whether this is an ingredient that belongs in bread. Meat and fish don't, whichever mod they come from. */
     public static boolean isAddition(ItemStack stack) {
-        return FoodIngredient.get(stack.getItem()) != null && !stack.is(ItemTags.MEAT) && !stack.is(ItemTags.FISHES);
+        return FoodIngredient.get(stack.getItem()) != null && !(stack.getItem() instanceof StarterItem)
+                && !stack.is(ItemTags.MEAT) && !stack.is(ItemTags.FISHES);
     }
 
     public boolean hasAddition(Item item) {
@@ -305,6 +350,29 @@ public class DoughBlockEntity extends BlockEntity {
         int needed = FoodIngredient.get(stack.getItem()).countFor(balls);
         return stack.getCount() < needed && !player.hasInfiniteMaterials()
                 ? message("more_ingredient", needed, stack.getHoverName()) : null;
+    }
+
+    /** Why starter can't go in now, or null if it can. The client asks too. */
+    @Nullable
+    public Component getProblemAddingStarter(Player player, ItemStack stack) {
+        if (kneads > 0) {
+            return message("too_late");
+        }
+        if (water < balls) {
+            return message("dry_for_ingredients", water, balls);
+        }
+        Starter held = StarterItem.get(stack);
+        return held.getPortions() < balls && !player.hasInfiniteMaterials() ? message("more_starter", balls, held.describe()) : null;
+    }
+
+    private void addStarter(Player player, ItemStack stack) {
+        starter = true;
+        if (!player.hasInfiniteMaterials()) {
+            stack.set(ModDataComponents.STARTER.get(), StarterItem.get(stack).take(balls));
+        }
+        act(Action.STARTER);
+        play(SoundEvents.HONEY_BLOCK_SLIDE, 0.7F, 1.2F);
+        hint(player, "starter");
     }
 
     /** Drops an ingredient into the well, enough for all of the dough. */
@@ -331,7 +399,7 @@ public class DoughBlockEntity extends BlockEntity {
     public InteractionResult useHands(Player player) {
         boolean client = player.level().isClientSide;
         if (isShaped()) {
-            if (!client) {
+            if (!client && !isStillHeld()) {
                 pickUp(player);
             }
             return InteractionResult.sidedSuccess(client);
@@ -347,6 +415,16 @@ public class DoughBlockEntity extends BlockEntity {
             knead(player);
         }
         return InteractionResult.sidedSuccess(client);
+    }
+
+    /** Whether use has been held since this was set down. */
+    private boolean isStillHeld() {
+        long now = level.getGameTime();
+        if (now - lastHeld >= StarterBlockEntity.HELD_DELAY) {
+            return false;
+        }
+        lastHeld = now;
+        return true;
     }
 
     private void knead(Player player) {
@@ -374,13 +452,67 @@ public class DoughBlockEntity extends BlockEntity {
         }
         this.shape = shape;
         this.big = big;
+        clock.start(level);
         act(Action.SHAPE);
         play(SoundEvents.SLIME_SQUISH, 0.5F, 0.9F);
-        player.displayClientMessage(shape.getBakingPlace(), true);
+        // With starter in it, the text at the crosshair says how it is rising
+        if (!starter) {
+            player.displayClientMessage(shape.getBakingPlace(), true);
+        }
+    }
+
+    /** Puts as much of this shaped dough here as there is room for. Called right after placing the block. */
+    public void setDown(Player player, ItemStack stack) {
+        DoughItem dough = (DoughItem) stack.getItem();
+        DoughTraits traits = DoughTraits.of(stack);
+        int count = Math.min(stack.getCount(), MAX_BALLS / dough.getBalls());
+        flour = dough.getFlour();
+        shape = dough.getShape();
+        big = dough.isBig();
+        balls = count * dough.getBalls();
+        water = balls;
+        kneads = traits.rustic() ? KNEADS_TO_HOLD : KNEADS_TO_SMOOTH;
+        starter = true;
+        risen = traits.getRisen();
+        DoughTraits.getAdditions(traits.dish()).forEach(item -> additions.add(new ItemStack(item)));
+        stack.consume(count, player);
+        clock.start(level);
+        lastHeld = level.getGameTime();
+        act(Action.SET_DOWN);
+        play(SoundEvents.WOOL_PLACE, 0.6F, 1.2F);
+    }
+
+    /** Lets the dough rise. The same on both sides, and the server tells the client when it becomes something else. */
+    public void tick() {
+        if (!isRising()) {
+            return;
+        }
+        if (--ticksToFeelWarmth < 0) {
+            ticksToFeelWarmth = 20;
+            warm = StoneOvenBlockEntity.isWarmNear(level, worldPosition);
+        }
+        int ticks = clock.advance(level);
+        Rise before = Rise.at(risen);
+        // The oven may have gone cold while nobody was here
+        risen = Math.min(risen + (float) (ticks - 1 + (warm ? Rise.WARM_SPEED : 1)) / Rise.TICKS, Rise.TANGY.getFrom());
+        if (!level.isClientSide) {
+            boolean changed = Rise.at(risen) != before;
+            if (changed) {
+                play(SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.8F, 0.7F);
+            }
+            if (changed || ticks > 1) {
+                sync();
+            } else if (level.getGameTime() % 20 == 0) {
+                setChanged();
+            }
+        }
     }
 
     private void pickUp(Player player) {
         ItemStack dough = getContents();
+        if (starter && isShaped()) {
+            StarterBlockEntity.pauseUse(player, dough);
+        }
         // Cleared first, or removing the block would drop it as well
         balls = 0;
         level.removeBlock(worldPosition, false);
@@ -412,6 +544,9 @@ public class DoughBlockEntity extends BlockEntity {
         if (isShaped()) {
             radius = balls == shape.getBalls(false) && shape != DoughShape.TWIST ? 4 : 7;
             height = shape == DoughShape.LOAF ? 3 : shape == DoughShape.TWIST ? 2.5 : 1.5;
+            if (starter && Rise.at(risen) == Rise.RISEN) {
+                height += 1;
+            }
         } else if (kneads > 0) {
             radius = 2.5 + balls * 0.75;
             height = 2.5 + balls * 0.5;
@@ -422,6 +557,10 @@ public class DoughBlockEntity extends BlockEntity {
     private void act(Action action) {
         lastAction = action;
         lastActionTime = level.getGameTime();
+        sync();
+    }
+
+    private void sync() {
         setChanged();
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
     }
@@ -466,6 +605,9 @@ public class DoughBlockEntity extends BlockEntity {
         tag.putInt("Kneads", kneads);
         tag.putString("Shape", shape.name());
         tag.putBoolean("Big", big);
+        tag.putBoolean("Starter", starter);
+        tag.putFloat("Risen", risen);
+        clock.save(tag);
         ListTag added = new ListTag();
         additions.forEach(stack -> added.add(stack.save(registries)));
         tag.put("Additions", added);
@@ -480,6 +622,10 @@ public class DoughBlockEntity extends BlockEntity {
         kneads = Math.clamp(tag.getInt("Kneads"), 0, KNEADS_TO_SMOOTH);
         shape = readEnum(tag, "Shape", DoughShape.values(), DoughShape.BALL);
         big = tag.getBoolean("Big");
+        // Loaves from before there was starter get it now
+        starter = tag.getBoolean("Starter") || shape == DoughShape.LOAF;
+        risen = Math.clamp(tag.getFloat("Risen"), 0, Rise.TANGY.getFrom());
+        clock.load(tag);
         additions.clear();
         for (Tag added : tag.getList("Additions", Tag.TAG_COMPOUND)) {
             ItemStack.parse(registries, added).ifPresent(additions::add);

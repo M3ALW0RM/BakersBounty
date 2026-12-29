@@ -1,27 +1,34 @@
 package com.mcmodders.bakersbounty.dough;
 
+import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
+import com.mcmodders.bakersbounty.registry.ModDataComponents;
 import com.mcmodders.bakersbounty.registry.ModItems;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Raw dough. Holding use on it opens the shaping wheel (see ShapingWheelScreen), which can also reshape
- * dough that already has a shape.
+ * dough that already has a shape. Shaped dough with starter in it is set down on a block to rise.
  */
 public class DoughItem extends Item {
 
@@ -74,6 +81,24 @@ public class DoughItem extends Item {
         return DoughTraits.name(stack, super.getName(stack));
     }
 
+    /** Sets shaped dough down to rise, as much of it as fits. */
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        ItemStack stack = context.getItemInHand();
+        BlockPos pos = shape == DoughShape.BALL || !Rise.hasStarter(stack) ? null : ModBlocks.DOUGH.get().findPlace(context);
+        if (pos == null) {
+            return InteractionResult.PASS;
+        }
+        Level level = context.getLevel();
+        if (!level.isClientSide) {
+            level.setBlock(pos, ModBlocks.DOUGH.get().defaultBlockState(), Block.UPDATE_ALL);
+            if (level.getBlockEntity(pos) instanceof DoughBlockEntity dough) {
+                dough.setDown(context.getPlayer(), stack);
+            }
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -101,6 +126,12 @@ public class DoughItem extends Item {
         tooltip.add((shape == DoughShape.BALL
                 ? Component.translatable("tooltip.bakersbounty.dough.shape", Component.keybind("key.use"))
                 : shape.getBakingPlace().copy()).withStyle(ChatFormatting.GRAY));
+        Rise rise = Rise.of(stack);
+        if (rise != null) {
+            String key = shape == DoughShape.BALL ? "ball" : rise == Rise.DENSE && stack.get(ModDataComponents.RISEN.get()) > 0
+                    ? "partly" : rise.name().toLowerCase(Locale.ROOT);
+            tooltip.add(Component.translatable("tooltip.bakersbounty.dough.rise." + key).withStyle(ChatFormatting.GRAY));
+        }
         if (Rustic.is(stack)) {
             tooltip.add(Component.translatable("tooltip.bakersbounty.rustic").withStyle(ChatFormatting.GRAY));
         }
