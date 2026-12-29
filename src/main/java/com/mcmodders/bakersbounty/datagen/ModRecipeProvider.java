@@ -47,7 +47,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_ground_stone", has(ModItems.GROUND_STONE))
                 .save(output, BakersBounty.MODID + ":wheat_flour_grinding");
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHEAT_SEEDS, 3)
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHEAT_SEEDS)
                 .requires(Tags.Items.CROPS_WHEAT)
                 .unlockedBy("has_wheat", has(Tags.Items.CROPS_WHEAT))
                 .save(output, BakersBounty.MODID + ":wheat_threshing");

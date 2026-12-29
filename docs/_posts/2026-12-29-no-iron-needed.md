@@ -27,6 +27,10 @@ The stone oven now takes a campfire where the iron ingot was: 5 stone bricks, 3 
 
 Three wheat in a crafting grid no longer make bread. Crafting it in one click skipped everything this mod is about. Flatbread on a campfire is now the quickest bread, and you can still find Minecraft's bread in chests and get it from villagers.
 
+## One seed from each wheat
+
+Wheat in a crafting grid now gives 1 seed instead of 3. A few hay bales from a village used to fill a pantry with flour. A dried sheaf still gives 6, so cutting wheat with a sickle pays off.
+
 ## In an existing world
 
 - Bread you already have still works.
