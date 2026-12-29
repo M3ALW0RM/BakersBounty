@@ -41,6 +41,8 @@ The kind of meal, its effect and its length show before the candle is lit.
 - The candle also goes out 30 seconds after the last bite. What was eaten still counts, and the rest stays on the table.
 - Food nobody has started can be picked up again with an empty hand.
 
+*Since this post:* you can also have a meal [around a campfire]({{ site.baseurl }}{% post_url 2026-12-29-no-iron-needed %}).
+
 ## In an existing world
 
 - Candles that are already lit stay decoration. Food is only set down near an unlit one.

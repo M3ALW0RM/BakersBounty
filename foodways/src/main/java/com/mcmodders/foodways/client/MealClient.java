@@ -4,6 +4,7 @@ import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.meal.MealReading;
 import com.mcmodders.foodways.meal.Meals;
 import com.mcmodders.foodways.meal.SettingBlockEntity;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Draws food on the table, and shows what a meal would do before the candle is lit. */
+/** Draws food on the table, and shows what a meal would do before it starts. */
 @EventBusSubscriber(modid = Foodways.MODID, value = Dist.CLIENT)
 public class MealClient {
 
@@ -59,18 +60,25 @@ public class MealClient {
         ItemStack held = minecraft.player.getMainHandItem();
         BlockPos place = Meals.getPlaceFor(minecraft.player, held, hit);
         BlockPos pos = place != null ? place : hit.getBlockPos();
-        if (place == null && setting == null && !Meals.isUnlitCandle(level.getBlockState(pos))) {
+        if (place == null && setting == null && !Meals.isHost(level.getBlockState(pos))) {
             return List.of();
         }
-        BlockPos candle = Meals.findUnlitCandle(level, pos);
-        if (candle == null) {
+        BlockPos host = Meals.findHost(level, pos);
+        if (host == null || Meals.isInMeal(level, host)) {
             return List.of();
         }
         List<ItemStack> spread = new ArrayList<>();
-        Meals.findSettings(level, candle).forEach(near -> spread.addAll(near.getFoods()));
+        Meals.findSettings(level, host).forEach(near -> spread.addAll(near.getFoods()));
         if (place != null) {
             spread.add(held);
         }
-        return spread.isEmpty() ? List.of() : Meals.preview(MealReading.of(spread, 1));
+        if (spread.isEmpty()) {
+            return List.of();
+        }
+        List<Component> lines = new ArrayList<>(Meals.preview(MealReading.of(spread, 1)));
+        if (Meals.isCampfire(level.getBlockState(host))) {
+            lines.add(Component.translatable("overlay.foodways.meal.campfire").withStyle(ChatFormatting.GRAY));
+        }
+        return lines;
     }
 }

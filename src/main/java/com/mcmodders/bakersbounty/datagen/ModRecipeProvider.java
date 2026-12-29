@@ -65,10 +65,10 @@ public class ModRecipeProvider extends RecipeProvider {
 
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.STONE_OVEN.get())
                 .pattern("SSS")
-                .pattern("SIS")
+                .pattern("SCS")
                 .pattern("BBB")
                 .define('S', Items.STONE_BRICKS)
-                .define('I', Items.IRON_INGOT)
+                .define('C', Items.CAMPFIRE)
                 .define('B', Items.BRICK)
                 .unlockedBy("has_brick", has(Items.BRICK))
                 .unlockedBy("has_dough", has(ModItems.GRITTY_LOAF_DOUGH))

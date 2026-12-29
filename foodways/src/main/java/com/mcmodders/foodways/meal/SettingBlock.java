@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Food set out around a candle, up to four to a block. It has no item: using food near a candle places it (see Meals). */
+/** Food set out around a candle or campfire, up to four to a block. It has no item: using food near one places it (see Meals). */
 public class SettingBlock extends BaseEntityBlock {
 
     public static final MapCodec<SettingBlock> CODEC = simpleCodec(SettingBlock::new);

@@ -9,7 +9,7 @@ why: Baking should be something you do and watch, not a menu you wait on. So the
 
 ## How it works
 
-1. **Build the oven** from 5 stone bricks, 3 bricks and an iron ingot. It takes up one block, with an open mouth.
+1. **Build the oven** from 5 stone bricks, 3 bricks and a campfire. It takes up one block, with an open mouth.
 2. **Use logs, charcoal or coal on it,** up to 4 pieces. Light them with an empty hand or flint and steel. The oven gets hot in about 10 seconds.
 3. **Aim at the oven floor and use your dough** to put it there. Four loaves or small flatbreads fit, or one big flatbread.
 4. **Watch the color.** Looking at a bread shows what it would be if you took it out now.
