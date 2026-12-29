@@ -77,6 +77,8 @@ Blocks that need state go in `blocks/`, block entities in `blockentities/`. The 
 2. **Registry entries** (`registry/ModRecipes.java`) — registers the serializer and type via `DeferredRegister`.
 3. **Recipe builder** (`datagen/QuernRecipeBuilder.java`) — implements `RecipeBuilder` for use inside `ModRecipeProvider`.
 
+For a crafting recipe with a chance of something extra, use `BonusShapelessRecipe.addTo(output, bonus, chance)` in the builder's `save`.
+
 ### Data Generation
 
 `DataGenerators.java` is annotated with `@EventBusSubscriber` and registers providers on `GatherDataEvent`. Providers output to `src/generated/resources/`.
@@ -148,7 +150,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 
 | Feature | Status |
 |---|---|
-| Einkorn crop (`EinkornBlock`) | Implemented |
+| Einkorn crop (`EinkornBlock`): 10% chance of a wheat seed from each ripe plant, by hand or when its dried sheaf is made into seeds | Implemented |
 | Ground Stone item (crafting remainder) | Implemented |
 | Quern block + block entity + renderer | Implemented |
 | Flour items (gritty, coarse) + flour sacs (storage only, 9 flour each way) | Implemented |

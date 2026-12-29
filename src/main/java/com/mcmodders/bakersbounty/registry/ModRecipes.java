@@ -1,6 +1,7 @@
 package com.mcmodders.bakersbounty.registry;
 
 import com.mcmodders.bakersbounty.BakersBounty;
+import com.mcmodders.bakersbounty.recipes.BonusShapelessRecipe;
 import com.mcmodders.bakersbounty.recipes.DoughBakingRecipe;
 import com.mcmodders.bakersbounty.recipes.OvenBakingRecipe;
 import com.mcmodders.bakersbounty.recipes.QuernRecipe;
@@ -23,6 +24,9 @@ public class ModRecipes {
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<QuernRecipe>> QUERN_TYPE =
             RECIPE_TYPES.register("quern_grinding", () -> QuernRecipe.Type.INSTANCE);
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BonusShapelessRecipe>> BONUS_SHAPELESS_SERIALIZER =
+            RECIPE_SERIALIZERS.register("bonus_shapeless", BonusShapelessRecipe.Serializer::new);
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<DoughBakingRecipe>> DOUGH_BAKING_SERIALIZER =
             RECIPE_SERIALIZERS.register("dough_baking", () -> new SimpleCookingSerializer<>(DoughBakingRecipe::new, 600));

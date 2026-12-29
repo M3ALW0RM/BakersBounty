@@ -18,6 +18,9 @@ import java.util.List;
 
 public class EinkornBlock extends CropBlock {
 
+    /** For each ripe plant, picked by hand or as a dried sheaf. This is how a farm gets from einkorn to wheat. */
+    public static final float WHEAT_SEED_CHANCE = 0.1F;
+
     public EinkornBlock(Properties properties) {
         super(properties);
     }
