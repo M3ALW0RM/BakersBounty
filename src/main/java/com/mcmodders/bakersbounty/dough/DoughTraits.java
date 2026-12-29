@@ -109,7 +109,7 @@ public record DoughTraits(Blend blend, boolean rustic, @Nullable Dish dish, @Nul
     }
 
     /** Hunger that one ball's worth of these adds to bread. */
-    public static int getAddedHunger(Dish dish) {
+    private static int getAddedHunger(Dish dish) {
         return getAdditions(dish).stream().mapToInt(item -> {
             FoodIngredient ingredient = FoodIngredient.get(item);
             return ingredient == null ? 0 : ingredient.nutrition(item);

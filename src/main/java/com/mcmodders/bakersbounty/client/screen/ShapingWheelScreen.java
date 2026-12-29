@@ -6,7 +6,6 @@ import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughShaping;
 import com.mcmodders.bakersbounty.dough.Rise;
 import com.mcmodders.bakersbounty.dough.Rustic;
-import com.mcmodders.bakersbounty.items.BreadItem;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -17,7 +16,6 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -174,7 +172,7 @@ public class ShapingWheelScreen extends Screen {
     }
 
     private void drawDetails(GuiGraphics graphics, int x, int y, Choice choice, DoughShaping.Plan plan) {
-        graphics.drawCenteredString(font, describeBread(plan.result()), x, y, TEXT);
+        graphics.drawCenteredString(font, nameBread(plan.result()), x, y, TEXT);
         int sticks = plan.sticksPerDough();
         if (target.isCurrent(choice)) {
             graphics.drawCenteredString(font, Component.translatable("screen.bakersbounty.shaping.same"), x, y + 12, TEXT_MUTED);
@@ -194,11 +192,10 @@ public class ShapingWheelScreen extends Screen {
         }
     }
 
-    /** What the bread baked from this dough does for the player. Asks the recipe, so it is always right. */
-    private Component describeBread(ItemStack dough) {
+    /** The name of the bread baked from this dough. Asks the recipe, so it is always right. */
+    private Component nameBread(ItemStack dough) {
         return DoughOverlay.bake(minecraft.level, dough)
-                .map(bread -> bread.get(DataComponents.FOOD))
-                .map(BreadItem::describe)
+                .map(ItemStack::getHoverName)
                 .orElse(Component.translatable("screen.bakersbounty.shaping.unshaped"));
     }
 

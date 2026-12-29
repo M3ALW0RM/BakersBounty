@@ -136,6 +136,10 @@ The `meal/` package of Foodways. A meal has a host, which is Minecraft's own can
 
 Text in the game states information and never talks to the player: "Too dry to knead | Water 1/2", not "You need to add more water".
 
+Never show hunger, saturation or eating time. AppleSkin and other mods do that (Benji's call), and read them from the `FOOD` component, so that must always hold the real values. A few words such as "Rustic: more filling" are fine.
+
+A finished bread says in its name what it is (puffy, dense, tangy) but never explains why. Explanations like that belong in the help book (planned, not built yet).
+
 ## Update Page
 
 `docs/` is the public update page for players, built by GitHub Pages. When a pull request changes something players will notice, add a post to `docs/_posts/` in the same pull request, with a line or two on why. `docs/README.md` says how.
