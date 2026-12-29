@@ -1,6 +1,8 @@
 package com.mcmodders.bakersbounty.datagen;
 
 import com.mcmodders.bakersbounty.dough.Flour;
+import com.mcmodders.bakersbounty.registry.ModItems;
+import com.mcmodders.foodways.Flavor;
 import com.mcmodders.foodways.FoodIngredient;
 import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.Part;
@@ -23,5 +25,7 @@ public class ModDataMapProvider extends DataMapProvider {
         for (Flour flour : Flour.values()) {
             builder(Foodways.INGREDIENT).add(flour.getItem().builtInRegistryHolder(), FoodIngredient.plain(Part.BASE, 1), false);
         }
+        // Only tasted in bread that rose for long. Part of the base, not something added to it
+        builder(Foodways.INGREDIENT).add(ModItems.STARTER, FoodIngredient.of(Part.BASE, Flavor.SOUR, 1, 1), false);
     }
 }

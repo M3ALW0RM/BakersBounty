@@ -3,6 +3,7 @@ package com.mcmodders.bakersbounty.registry;
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity;
 import com.mcmodders.bakersbounty.blockentities.QuernBlockEntity;
+import com.mcmodders.bakersbounty.blockentities.StarterBlockEntity;
 import com.mcmodders.bakersbounty.blockentities.StoneOvenBlockEntity;
 import com.mcmodders.bakersbounty.blockentities.StookBlockEntity;
 import net.minecraft.core.registries.Registries;
@@ -33,5 +34,10 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DoughBlockEntity>> DOUGH =
             BLOCK_ENTITIES.register("dough", () ->
                     BlockEntityType.Builder.of(DoughBlockEntity::new, ModBlocks.DOUGH.get())
+                            .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StarterBlockEntity>> STARTER =
+            BLOCK_ENTITIES.register("starter", () ->
+                    BlockEntityType.Builder.of(StarterBlockEntity::new, ModBlocks.STARTER.get())
                             .build(null));
 }

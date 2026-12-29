@@ -4,6 +4,7 @@ import com.mcmodders.bakersbounty.dough.Bake;
 import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.dough.Flour;
+import com.mcmodders.bakersbounty.dough.Rise;
 import com.mcmodders.bakersbounty.dough.Rustic;
 import com.mcmodders.foodways.Foodways;
 import net.minecraft.ChatFormatting;
@@ -61,6 +62,10 @@ public class BreadItem extends Item {
         FoodProperties food = stack.get(DataComponents.FOOD);
         if (food != null) {
             tooltip.add(describe(food).copy().withStyle(ChatFormatting.GRAY));
+        }
+        Rise rise = Rise.of(stack);
+        if (rise != null && !(rise == Rise.RISEN && shape == DoughShape.LOAF)) {
+            tooltip.add(Component.translatable("tooltip.bakersbounty.rise." + rise.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
         }
         if (Bake.of(stack) != Bake.GOLDEN) {
             tooltip.add(Component.translatable("tooltip.bakersbounty.bake").withStyle(ChatFormatting.GRAY));

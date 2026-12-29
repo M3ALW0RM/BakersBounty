@@ -4,12 +4,14 @@ import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.dough.DoughItem;
 import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.Flour;
+import com.mcmodders.bakersbounty.dough.Rise;
 import com.mcmodders.bakersbounty.items.BreadItem;
 import com.mcmodders.bakersbounty.items.EinkornSeedItem;
 import com.mcmodders.bakersbounty.items.FlourItem;
 import com.mcmodders.bakersbounty.items.GroundStoneItem;
 import com.mcmodders.bakersbounty.items.SheafItem;
 import com.mcmodders.bakersbounty.items.SickleItem;
+import com.mcmodders.bakersbounty.items.StarterItem;
 import com.mcmodders.bakersbounty.items.WaterBowlItem;
 import com.mcmodders.foodways.Foodways;
 import net.minecraft.core.registries.Registries;
@@ -40,6 +42,8 @@ public class ModItems {
 
     public static final DeferredItem<Item> WATER_BOWL = ITEMS.register("water_bowl",
             () -> new WaterBowlItem(new Item.Properties()));
+    public static final DeferredItem<Item> STARTER = ITEMS.register("starter",
+            () -> new StarterItem(new Item.Properties()));
 
     // Dough is made on a block (see DoughBlockEntity), 3 flour to a ball, and shaped by hand before it bakes:
     // flatbread in either size, or a twist on a stick. A big flatbread feeds about as much as four small ones.
@@ -83,20 +87,27 @@ public class ModItems {
             new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.5F)
                     .fast().usingConvertsTo(Items.STICK).build()));
 
-    // A round loaf takes two balls and only bakes in an oven. It is worth more there than as two flatbreads, and is
-    // cut into slices at a meal. Stacks to 32, so a slot holds the same bread as any other shape.
-    public static final int SLICES_PER_LOAF = 6;
+    // A round loaf takes two balls with starter in them and only bakes in an oven. It is worth more there than as two
+    // flatbreads, and is cut into slices at a meal. Stacks to 32, so a slot holds the same bread as any other shape.
+    // The plain items are dough that hasn't risen yet and bread that has.
     public static final DeferredItem<Item> GRITTY_LOAF_DOUGH = ITEMS.register("gritty_loaf_dough",
-            () -> new DoughItem(Flour.GRITTY, DoughShape.LOAF, false, new Item.Properties().stacksTo(32)));
+            () -> new DoughItem(Flour.GRITTY, DoughShape.LOAF, false, loafDough()));
     public static final DeferredItem<Item> COARSE_LOAF_DOUGH = ITEMS.register("coarse_loaf_dough",
-            () -> new DoughItem(Flour.COARSE, DoughShape.LOAF, false, new Item.Properties().stacksTo(32)));
+            () -> new DoughItem(Flour.COARSE, DoughShape.LOAF, false, loafDough()));
     public static final DeferredItem<Item> GRITTY_LOAF = ITEMS.register("gritty_loaf",
             () -> new BreadItem(Flour.GRITTY, DoughShape.LOAF, false, loaf(12)));
     public static final DeferredItem<Item> COARSE_LOAF = ITEMS.register("coarse_loaf",
             () -> new BreadItem(Flour.COARSE, DoughShape.LOAF, false, loaf(14)));
 
+    private static Item.Properties loafDough() {
+        return new Item.Properties().stacksTo(32).component(ModDataComponents.RISEN, Rise.DENSE.getPercent());
+    }
+
     private static Item.Properties loaf(int nutrition) {
-        return new Item.Properties().stacksTo(32).component(Foodways.SLICES, SLICES_PER_LOAF)
+        return new Item.Properties().stacksTo(32)
+                .component(ModDataComponents.RISEN, Rise.RISEN.getPercent())
+                .component(Foodways.VARIETY, Rise.RISEN.getVariety())
+                .component(Foodways.SLICES, Rise.RISEN.getSlices(DoughShape.LOAF, false))
                 .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.5F).build());
     }
 
@@ -153,6 +164,7 @@ public class ModItems {
                 output.accept(ModItems.GRITTY_FLOUR_SAC.get());
                 output.accept(ModItems.COARSE_FLOUR_SAC.get());
                 output.accept(ModItems.WATER_BOWL.get());
+                output.accept(ModItems.STARTER.get());
                 output.accept(ModItems.GRITTY_DOUGH_BALL.get());
                 output.accept(ModItems.COARSE_DOUGH_BALL.get());
                 output.accept(ModItems.SMALL_GRITTY_FLAT_DOUGH.get());

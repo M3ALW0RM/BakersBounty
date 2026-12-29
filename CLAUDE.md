@@ -97,15 +97,21 @@ Blocks that need state go in `blocks/`, block entities in `blockentities/`. The 
 
 `DoughBlock` has no item: `FlourItem` places it, and it drops its own contents. `DoughBlockEntity` holds the steps (flour, water, kneads, shape) and counts in balls. It sends clients the last action and its age, which `DoughBlockEntityRenderer` animates.
 
-Dough carries its traits in data components: `rustic` if it was shaped before it was smooth, and `foodways:dish` if anything was added to the flour. Whatever turns dough into another item must copy them with `DoughTraits.of(from).applyTo(to)`, and dough recipes must use `DoughBakingRecipe` or `OvenBakingRecipe`, or the bread loses them.
+Dough carries its traits in data components: `rustic` if it was shaped before it was smooth, `risen` if there is starter in it, and `foodways:dish` if anything was added to the flour. Whatever turns dough into another item must copy them with `DoughTraits.of(from).applyTo(to)`, and dough recipes must use `DoughBakingRecipe` or `OvenBakingRecipe`, or the bread loses them.
 
 `DoughOverlay` previews what an ingredient adds. It asks the same `getProblemAdding` as the server does, so keep the rules there.
+
+### Starter and Rising
+
+`Starter` is the state of a bowl of starter, on the item and in `StarterBlockEntity` (which is also a bowl of water set down on a block). It only changes on a block. `Rise` is how far dough has risen: dense, risen or tangy. Shaped dough with starter rises in `DoughBlockEntity.tick`, three times as fast within two blocks of a warm oven. Both use `SlowClock`, so nights slept through and time spent unloaded count.
+
+A loaf needs starter (`DoughShaping.needsStarter`), so loaf dough has the `risen` component by default. The plain loaf item is risen bread. Rising changes slices and variety, never food values. Tangy bread has the starter in its dish, which is where its sour taste comes from. `TabletopBlock` is the base for things set down on a block.
 
 ### Stone Oven
 
 `StoneOvenBlockEntity` holds the fuel, the heat and up to four things on the floor (`Loaf`). Its `tick` runs the same on both sides, so browning is smooth without updates; the server syncs whenever something happens. `StoneOvenBlock` turns world positions into oven positions (mouth at -z, fire at +z) and has a hollow shape, so the player can aim at what is inside. What bakes is the recipe type `bakersbounty:oven_baking` (`OvenBakingRecipe`), whose time is until golden by a hot fire.
 
-`Bake` is how far bread is baked: soft, golden or crusty. Golden is plain bread, with no component. The others set `foodways:variety`, which is what makes a meal count them as different foods. Baking color changes no food values. Bread in the oven never burns or gets lost.
+`Bake` is how far bread is baked: soft, golden or crusty. Golden is plain bread. The others are in `foodways:variety`, together with how far the bread has risen, which is what makes a meal count them as different foods. Baking color changes no food values. Bread in the oven never burns or gets lost.
 
 `Breads` and `Boxes` draw dough and bread for every renderer. A food with `foodways:slices` is cut at the table, and `SettingRenderer.register` lets a mod draw its food in 3D there.
 
@@ -147,14 +153,16 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Quern block + block entity + renderer | Implemented |
 | Flour items (gritty, coarse) + flour sacs (storage only, 9 flour each way) | Implemented |
 | Dough by hand on any solid block (`DoughBlock`): heap flour (3 per click, up to 4 balls), pour water, knead with an empty hand (6 presses; stopping early makes rustic bread: more filling, slower to eat), hold use to shape or take it as balls, pick up. The only way to make dough: it has no crafting recipe | Implemented |
-| Ingredients in dough: up to 2, dropped into the well before kneading, vanilla items only. No meat or fish. New plants wait for Benji | Implemented |
+| Ingredients in dough: up to 2, dropped into the well before kneading, vanilla items only. Starter doesn't count as one. No meat or fish. New plants wait for Benji | Implemented |
 | Foodways: ingredient data and flavors as taste | Implemented |
 | Candle meals: set food around an unlit candle, light it, eat in bites, effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
-| Round loaf (2 balls, on the shaping wheel, 6 slices at a meal). Bakes only in a stone oven | First version, to be judged by playing |
+| Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |
+| Starter: flour in a bowl of water on a block, bubbles after a day, grows on flour, goes quiet but never dies | First version, to be judged by playing |
+| Rising: shaped dough with starter rises on a block. Loaves are dense (4 slices), risen (8) or tangy (6), flatbread and twists puffy or tangy | First version, to be judged by playing |
 | Stone oven: one block, no menu. Logs, charcoal or coal; bread placed and taken by hand where the player aims, faster by the fire; soft, golden, crusty | First version, to be judged by playing |
-| Bowl of Water (use a vanilla bowl on a water source; for dough only, 4 uses, refillable) | Implemented |
+| Bowl of Water (use a vanilla bowl on a water source; for dough and starter, 4 uses, refillable) | Implemented |
 | QuernRecipe custom recipe type | Implemented |
 | SwapLootModifier (grass → einkorn seeds) | Implemented |
 | Creative tab with all items | Implemented |
@@ -162,4 +170,4 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Sickle, sheaves, stooks and sun drying | Implemented |
 | Swappable millstones | Not yet started (quern always has one) |
 | Kneading Table, more bread shapes, freshness | Not yet started |
-| Mill, yeast, scoring, cooling racks, Sourdough Starter | Not yet started |
+| Mill, scoring, cooling racks, named starters | Not yet started |

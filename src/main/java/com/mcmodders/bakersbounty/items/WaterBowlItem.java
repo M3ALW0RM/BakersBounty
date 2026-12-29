@@ -2,7 +2,9 @@ package com.mcmodders.bakersbounty.items;
 
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.registry.ModItems;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -15,6 +17,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -23,7 +27,9 @@ import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
 import javax.annotation.Nullable;
+import java.util.List;
 
 /**
  * A bowl of water for making dough. Filled by using a vanilla bowl on a water source, which is not used up.
@@ -48,6 +54,17 @@ public class WaterBowlItem extends Item {
         ItemStack result = bowl.copyWithCount(1);
         result.setDamageValue(used);
         return result;
+    }
+
+    /** Sets it down, for flour to make a starter in it. */
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        return StarterItem.setDown(context);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.bakersbounty.water_bowl").withStyle(ChatFormatting.GRAY));
     }
 
     @Override

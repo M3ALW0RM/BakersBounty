@@ -15,6 +15,10 @@ public final class OverlayPanel {
     private static final int LINE_HEIGHT = 10;
     private static final int PADDING = 3;
     private static final int BACKGROUND = 0x90100C08;
+    private static final int BAR_WIDTH = 42;
+    private static final int BAR_GAP = 5;
+    private static final int BAR_EMPTY = 0xFF3B2F24;
+    private static final int BAR_FILLED = 0xFFE8B65A;
 
     private OverlayPanel() {
     }
@@ -25,26 +29,48 @@ public final class OverlayPanel {
     }
 
     public static void draw(GuiGraphics graphics, List<Component> lines) {
-        draw(graphics, lines, -ABOVE_CROSSHAIR - lines.size() * LINE_HEIGHT);
+        draw(graphics, lines, -ABOVE_CROSSHAIR - lines.size() * LINE_HEIGHT, -1, 0);
     }
 
     /** Under the crosshair, for things that are worth watching. */
     public static void drawBelow(GuiGraphics graphics, List<Component> lines) {
-        draw(graphics, lines, BELOW_CROSSHAIR);
+        drawBelow(graphics, lines, -1, 0);
     }
 
-    private static void draw(GuiGraphics graphics, List<Component> lines, int offset) {
+    /** With a bar next to one of the lines, filled from 0 to 1. */
+    public static void drawBelow(GuiGraphics graphics, List<Component> lines, int barLine, float progress) {
+        draw(graphics, lines, BELOW_CROSSHAIR, barLine, progress);
+    }
+
+    private static void draw(GuiGraphics graphics, List<Component> lines, int offset, int barLine, float progress) {
         if (lines.isEmpty()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         int width = lines.stream().mapToInt(minecraft.font::width).max().orElse(0);
+        if (barLine >= 0) {
+            width = Math.max(width, minecraft.font.width(lines.get(barLine)) + BAR_GAP + BAR_WIDTH);
+        }
         int x = graphics.guiWidth() / 2;
         int y = graphics.guiHeight() / 2 + offset;
         graphics.fill(x - width / 2 - PADDING, y - PADDING, x + width / 2 + PADDING, y + lines.size() * LINE_HEIGHT + PADDING - 1, BACKGROUND);
-        for (Component line : lines) {
-            graphics.drawCenteredString(minecraft.font, line, x, y, 0xFFFFFFFF);
+        for (int i = 0; i < lines.size(); i++) {
+            Component line = lines.get(i);
+            if (i == barLine) {
+                int left = x - (minecraft.font.width(line) + BAR_GAP + BAR_WIDTH) / 2;
+                graphics.drawString(minecraft.font, line, left, y, 0xFFFFFFFF);
+                drawBar(graphics, left + minecraft.font.width(line) + BAR_GAP, y + 1, progress);
+            } else {
+                graphics.drawCenteredString(minecraft.font, line, x, y, 0xFFFFFFFF);
+            }
             y += LINE_HEIGHT;
         }
+    }
+
+    private static void drawBar(GuiGraphics graphics, int x, int y, float progress) {
+        int filled = Math.round((BAR_WIDTH - 2) * Math.clamp(progress, 0F, 1F));
+        graphics.fill(x, y, x + BAR_WIDTH, y + 6, 0xFF000000);
+        graphics.fill(x + 1, y + 1, x + BAR_WIDTH - 1, y + 5, BAR_EMPTY);
+        graphics.fill(x + 1, y + 1, x + 1 + filled, y + 5, BAR_FILLED);
     }
 }

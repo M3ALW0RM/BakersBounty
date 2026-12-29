@@ -4,7 +4,10 @@ import com.mcmodders.foodways.Foodways;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * How far bread is baked, which is also its color. None is better: a meal counts them as different foods. How far
@@ -18,6 +21,7 @@ public enum Bake {
 
     /** From here on it doesn't change any more. Nothing burns. */
     public static final float DONE = 2;
+    private static final String SEPARATOR = "_";
 
     private final float from;
     private final float typical;
@@ -53,15 +57,19 @@ public enum Bake {
     }
 
     public static Bake of(ItemStack bread) {
-        String variety = bread.get(Foodways.VARIETY);
-        return SOFT.key().equals(variety) ? SOFT : CRUSTY.key().equals(variety) ? CRUSTY : GOLDEN;
+        List<String> variety = List.of(bread.getOrDefault(Foodways.VARIETY, "").split(SEPARATOR));
+        return variety.contains(SOFT.key()) ? SOFT : variety.contains(CRUSTY.key()) ? CRUSTY : GOLDEN;
     }
 
+    /** Gives the bread this color. How far it has risen makes it a different bread too, so both are in the variety. */
     public ItemStack applyTo(ItemStack bread) {
-        if (this == GOLDEN) {
+        Rise rise = Rise.of(bread);
+        String variety = Stream.of(this == GOLDEN ? "" : key(), rise == null ? "" : rise.getVariety())
+                .filter(part -> !part.isEmpty()).collect(Collectors.joining(SEPARATOR));
+        if (variety.isEmpty()) {
             bread.remove(Foodways.VARIETY);
         } else {
-            bread.set(Foodways.VARIETY, key());
+            bread.set(Foodways.VARIETY, variety);
         }
         return bread;
     }

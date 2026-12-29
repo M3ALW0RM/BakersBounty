@@ -3,6 +3,7 @@ package com.mcmodders.bakersbounty.registry;
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.blocks.DoughBlock;
 import com.mcmodders.bakersbounty.blocks.QuernBlock;
+import com.mcmodders.bakersbounty.blocks.StarterBlock;
 import com.mcmodders.bakersbounty.blocks.StoneOvenBlock;
 import com.mcmodders.bakersbounty.blocks.StookBlock;
 import com.mcmodders.bakersbounty.world.level.block.EinkornBlock;
@@ -81,6 +82,16 @@ public class ModBlocks {
                     .noLootTable()
                     .dynamicShape()
                     .sound(SoundType.WOOL)
+                    .pushReaction(PushReaction.DESTROY)));
+
+    // A bowl of water or starter set down on a block. It drops itself, with what is in it
+    public static final DeferredBlock<StarterBlock> STARTER = BLOCKS.register("starter",
+            () -> new StarterBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .instabreak()
+                    .noOcclusion()
+                    .noLootTable()
+                    .sound(SoundType.WOOD)
                     .pushReaction(PushReaction.DESTROY)));
 
     // This method must be called during mod initialization!

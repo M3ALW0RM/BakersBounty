@@ -21,8 +21,11 @@ final class Breads {
     private static final int FLECKS = 6;
     static final float FLECK_HEIGHT = 0.007F;
 
-    static final float LOAF_RADIUS = 0.175F;
-    static final float LOAF_HEIGHT = 0.24F;
+    // Loaves by how far they had risen: not at all, fully, and spread out flat (see Rise)
+    private static final float[] LOAF_DOUGH_RADIUS = {0.145F, 0.172F, 0.185F};
+    private static final float[] LOAF_DOUGH_HEIGHT = {0.13F, 0.22F, 0.105F};
+    private static final float[] LOAF_RADIUS = {0.152F, 0.182F, 0.187F};
+    private static final float[] LOAF_HEIGHT = {0.16F, 0.32F, 0.145F};
 
     // The crust's color by how far it is baked (see Bake). It turns fastest where one kind becomes the next
     private static final float[] BAKED = {0, 0.5F, 0.65F, 0.92F, 1.05F, 1.5F, 1.65F, 2};
@@ -30,6 +33,24 @@ final class Breads {
     private static final int CRUMB = 0xFFFFF3D6;
 
     private Breads() {
+    }
+
+    /** How big the loaf is, from shaped dough at 0 to golden bread at 1. */
+    static float getLoafRadius(float risen, float baked) {
+        return Mth.lerp(baked, byRise(LOAF_DOUGH_RADIUS, risen), byRise(LOAF_RADIUS, risen));
+    }
+
+    static float getLoafHeight(float risen, float baked) {
+        return Mth.lerp(baked, byRise(LOAF_DOUGH_HEIGHT, risen), byRise(LOAF_HEIGHT, risen));
+    }
+
+    /** How many times as thick flat dough is once it has risen. */
+    static float getPuff(float risen) {
+        return risen <= 1 ? 1 + risen : 2 - 0.35F * (risen - 1);
+    }
+
+    private static float byRise(float[] sizes, float risen) {
+        return risen <= 1 ? Mth.lerp(risen, sizes[0], sizes[1]) : Mth.lerp((risen - 1) / 2, sizes[1], sizes[2]);
     }
 
     static int getCrustColor(float baked) {
@@ -49,8 +70,9 @@ final class Breads {
         float baked = Bake.of(stack).getTypical();
         boxes.color = getCrustColor(baked - 0.1F);
         boxes.insideColor = CRUMB;
-        boxes.cutAt = LOAF_RADIUS * (1 - 2 * eaten);
-        loaf(DoughTraits.getAdditions(traits.dish()), boxes, LOAF_RADIUS, LOAF_HEIGHT, traits.rustic(), getCrustColor(baked), 0);
+        float radius = getLoafRadius(traits.getRisen(), 1);
+        boxes.cutAt = radius * (1 - 2 * eaten);
+        loaf(DoughTraits.getAdditions(traits.dish()), boxes, radius, getLoafHeight(traits.getRisen(), 1), traits.rustic(), getCrustColor(baked), 0);
     }
 
     /** A domed loaf. The top browns first, so it has its own color. */

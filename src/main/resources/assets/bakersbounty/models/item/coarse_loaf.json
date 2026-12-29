@@ -5,5 +5,19 @@
     "layer1": "bakersbounty:item/flecks_loaf_1",
     "layer2": "bakersbounty:item/flecks_loaf_2",
     "layer3": "bakersbounty:item/bake_loaf"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "bakersbounty:loaf_form": 1
+      },
+      "model": "bakersbounty:item/coarse_loaf_dense"
+    },
+    {
+      "predicate": {
+        "bakersbounty:loaf_form": 2
+      },
+      "model": "bakersbounty:item/coarse_loaf_tangy"
+    }
+  ]
 }
