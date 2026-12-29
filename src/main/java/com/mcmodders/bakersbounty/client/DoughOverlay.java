@@ -2,6 +2,7 @@ package com.mcmodders.bakersbounty.client;
 
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity;
+import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.DishText;
 import com.mcmodders.foodways.FoodIngredient;
@@ -23,8 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Shows above the crosshair what the dough being looked at would do as bread, with the held ingredient in it.
- * That way the effect is known before anything is used up.
+ * Shows above the crosshair how the dough being looked at would taste and feed, with the held ingredient in it.
+ * That way the result is known before anything is used up.
  */
 @EventBusSubscriber(modid = BakersBounty.MODID, value = Dist.CLIENT)
 public class DoughOverlay {
@@ -77,7 +78,8 @@ public class DoughOverlay {
             }
         }
         if (dish != null) {
-            lines.addAll(DishText.describe(dish));
+            lines.add(DishText.describe(dish));
+            lines.add(Component.translatable("overlay.bakersbounty.dough.hunger", DoughTraits.getAddedHunger(dish)).withStyle(ChatFormatting.GRAY));
         }
         return lines;
     }

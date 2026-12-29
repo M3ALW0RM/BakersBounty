@@ -47,17 +47,24 @@ public record DoughTraits(boolean rustic, @Nullable Dish dish) {
     }
 
     private FoodProperties adjust(FoodProperties food, int balls) {
-        int nutrition = food.nutrition() + (rustic ? Rustic.EXTRA_HUNGER : 0);
+        int nutrition = food.nutrition() + (rustic ? Rustic.EXTRA_HUNGER : 0) + (dish == null ? 0 : getAddedHunger(dish) * balls);
         float saturation = food.saturation() * (rustic ? Rustic.SATURATION : 1);
         for (Item item : getAdditions(dish)) {
             FoodIngredient ingredient = FoodIngredient.get(item);
             if (ingredient != null) {
-                nutrition += ingredient.nutrition(item) * balls;
                 saturation += ingredient.saturation(item) * balls;
             }
         }
         return new FoodProperties(Math.min(nutrition, FULL), saturation, food.canAlwaysEat(),
                 food.eatSeconds() * (rustic ? Rustic.EATING_TIME : 1), food.usingConvertsTo(), food.effects());
+    }
+
+    /** Hunger that one ball's worth of these adds to bread. */
+    public static int getAddedHunger(Dish dish) {
+        return getAdditions(dish).stream().mapToInt(item -> {
+            FoodIngredient ingredient = FoodIngredient.get(item);
+            return ingredient == null ? 0 : ingredient.nutrition(item);
+        }).sum();
     }
 
     /** What was added to the flour. */

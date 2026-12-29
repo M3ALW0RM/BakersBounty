@@ -1,12 +1,11 @@
 package com.mcmodders.foodways;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 
 import java.util.Locale;
 
-/** The place an ingredient fills in a meal. The more different parts a dish has, the longer its comforts last. */
+/** The place an ingredient fills in a meal. */
 public enum Part implements StringRepresentable {
     BASE,
     MAIN,
@@ -19,9 +18,5 @@ public enum Part implements StringRepresentable {
     @Override
     public String getSerializedName() {
         return name().toLowerCase(Locale.ROOT);
-    }
-
-    public Component getName() {
-        return Component.translatable("part.foodways." + getSerializedName());
     }
 }

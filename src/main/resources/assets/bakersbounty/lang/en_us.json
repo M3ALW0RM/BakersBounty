@@ -80,6 +80,7 @@
   "message.bakersbounty.dough.too_late": "Ingredients go in before kneading",
   "message.bakersbounty.dough.flour_first": "Flour goes in before ingredients",
   "message.bakersbounty.dough.no_meat": "Meat and fish don't go in bread",
+  "overlay.bakersbounty.dough.hunger": "+%s hunger per small bread",
   "overlay.bakersbounty.dough.add": "Add %s × %s",
   "message.bakersbounty.dough.shaped": "Ready to bake on a campfire",
   "screen.bakersbounty.shaping": "Dough shapes",

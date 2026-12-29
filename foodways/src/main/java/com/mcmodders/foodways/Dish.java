@@ -8,12 +8,12 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -23,9 +23,6 @@ import java.util.Set;
 public record Dish(List<ResourceLocation> ingredients) {
 
     public static final int MAX_INGREDIENTS = 6;
-    /** One dish is never a whole table. */
-    private static final int MAX_PARTS = 3;
-    private static final int MINUTES_PER_PART = 2;
 
     public static final Codec<Dish> CODEC =
             ResourceLocation.CODEC.sizeLimitedListOf(MAX_INGREDIENTS).xmap(Dish::new, Dish::ingredients);
@@ -51,47 +48,30 @@ public record Dish(List<ResourceLocation> ingredients) {
         return ingredients.stream().flatMap(id -> BuiltInRegistries.ITEM.getOptional(id).stream()).toList();
     }
 
-    /**
-     * What the dish tastes of and what it does.
-     *
-     * @param dots      how strong each flavor is, strongest first
-     * @param lead      the strongest flavor, or null if there is none
-     * @param undertone the next one, if it is at least half as strong
-     * @param parts     the parts of a meal it covers
-     */
-    public record Reading(Map<Flavor, Integer> dots, @Nullable Flavor lead, @Nullable Flavor undertone, Set<Part> parts) {
-
-        /** The flavors that give a comfort. The others are only a hint. */
-        public List<Flavor> comforting() {
-            return lead == null ? List.of() : undertone == null ? List.of(lead) : List.of(lead, undertone);
-        }
-
-        public int minutes() {
-            return MINUTES_PER_PART * Math.min(parts.size(), MAX_PARTS);
-        }
-    }
-
-    /** Counts the dots. On a tie, the flavor that went in first wins. */
-    public Reading read() {
+    /** How strong each flavor is, strongest first. On a tie, the one that went in first leads. */
+    public Map<Flavor, Integer> flavors() {
         Map<Flavor, Integer> counted = new LinkedHashMap<>();
-        Set<Part> parts = EnumSet.noneOf(Part.class);
-        for (Item item : items()) {
-            FoodIngredient ingredient = FoodIngredient.get(item);
-            if (ingredient != null) {
-                parts.add(ingredient.part());
-                ingredient.flavor().ifPresent(flavor -> counted.merge(flavor, ingredient.dots(), Integer::sum));
-                ingredient.secondFlavor().ifPresent(flavor -> counted.merge(flavor, 1, Integer::sum));
-            }
+        for (FoodIngredient ingredient : described()) {
+            ingredient.flavor().ifPresent(flavor -> counted.merge(flavor, ingredient.dots(), Integer::sum));
+            ingredient.secondFlavor().ifPresent(flavor -> counted.merge(flavor, 1, Integer::sum));
         }
 
         // The sort is stable, which settles ties
         List<Flavor> order = new ArrayList<>(counted.keySet());
         order.sort((a, b) -> counted.get(b) - counted.get(a));
-        Map<Flavor, Integer> dots = new LinkedHashMap<>();
-        order.forEach(flavor -> dots.put(flavor, counted.get(flavor)));
+        Map<Flavor, Integer> flavors = new LinkedHashMap<>();
+        order.forEach(flavor -> flavors.put(flavor, counted.get(flavor)));
+        return flavors;
+    }
 
-        Flavor lead = order.isEmpty() ? null : order.getFirst();
-        Flavor undertone = order.size() > 1 && dots.get(order.get(1)) * 2 >= dots.get(lead) ? order.get(1) : null;
-        return new Reading(dots, lead, undertone, parts);
+    /** The parts of a meal it covers. */
+    public Set<Part> parts() {
+        Set<Part> parts = EnumSet.noneOf(Part.class);
+        described().forEach(ingredient -> parts.add(ingredient.part()));
+        return parts;
+    }
+
+    private List<FoodIngredient> described() {
+        return items().stream().map(FoodIngredient::get).filter(Objects::nonNull).toList();
     }
 }

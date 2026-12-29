@@ -4,9 +4,6 @@ import com.mcmodders.bakersbounty.client.screen.ShapingTarget.Choice;
 import com.mcmodders.bakersbounty.dough.DoughShaping;
 import com.mcmodders.bakersbounty.dough.Rustic;
 import com.mcmodders.bakersbounty.items.BreadItem;
-import com.mcmodders.foodways.Dish;
-import com.mcmodders.foodways.DishText;
-import com.mcmodders.foodways.Foodways;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -162,10 +159,6 @@ public class ShapingWheelScreen extends Screen {
                     ? "screen.bakersbounty.shaping.rustic" : "screen.bakersbounty.shaping.smooth"), centerX, textY + 12, TEXT);
         } else {
             drawDetails(graphics, centerX, textY, hovered, target.plan(hovered));
-        }
-        Dish dish = dough.get(Foodways.DISH);
-        if (dish != null) {
-            graphics.drawCenteredString(font, DishText.comforts(dish), centerX, centerY + OUTER_RADIUS + 6, TEXT);
         }
     }
 
