@@ -42,7 +42,7 @@ public class StoneOvenRenderer implements BlockEntityRenderer<StoneOvenBlockEnti
     public StoneOvenRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    /** Loaves and flatbreads lie on the table as they did in the oven, and lose a slice at a time. */
+    /** Every bread lies on the table as it was baked, and gets smaller as it is eaten. */
     public static void registerBreads() {
         SettingRenderer.register(ModItems.GRITTY_LOAF.get(), Breads::renderLoaf);
         SettingRenderer.register(ModItems.COARSE_LOAF.get(), Breads::renderLoaf);
@@ -50,6 +50,8 @@ public class StoneOvenRenderer implements BlockEntityRenderer<StoneOvenBlockEnti
         SettingRenderer.register(ModItems.SMALL_COARSE_FLATBREAD.get(), Breads::renderFlatbread);
         SettingRenderer.register(ModItems.GRITTY_FLATBREAD.get(), Breads::renderFlatbread);
         SettingRenderer.register(ModItems.COARSE_FLATBREAD.get(), Breads::renderFlatbread);
+        SettingRenderer.register(ModItems.GRITTY_TWIST.get(), Breads::renderTwist);
+        SettingRenderer.register(ModItems.COARSE_TWIST.get(), Breads::renderTwist);
     }
 
     @Override

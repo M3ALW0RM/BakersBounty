@@ -6,8 +6,10 @@ import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.items.BreadItem;
 import com.mcmodders.foodways.Foodways;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -20,6 +22,8 @@ import java.util.List;
 final class Breads {
 
     private static final int FLECKS = 6;
+    private static final int TURNS = 5;
+    private static final float TWIST_ON_BOARD = 0.6F;
     static final float FLECK_HEIGHT = 0.007F;
 
     // Loaves by how far they had risen: not at all, fully, and spread out flat (see Rise)
@@ -142,6 +146,53 @@ final class Breads {
             flecks(additions, boxes, Mth.cos(angle) * distance, Mth.sin(angle) * distance, radius * (big ? 0.42F : 0.75F),
                     height + blister, seed + i * 20);
         }
+    }
+
+    /** A twist lying across its board. It is eaten off the stick, a turn or two at a time, and the stick stays. */
+    static void renderTwist(ItemStack stack, float eaten, PoseStack pose, MultiBufferSource buffers, int light) {
+        Boxes boxes = new Boxes(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS)), light);
+        DoughTraits traits = DoughTraits.of(stack);
+        pose.pushPose();
+        pose.mulPose(Axis.YP.rotationDegrees(45));
+        pose.scale(TWIST_ON_BOARD, TWIST_ON_BOARD, TWIST_ON_BOARD);
+        boxes.sprite = Boxes.sprite(((BreadItem) stack.getItem()).getGrind(), traits.rustic() ? "dough_shaggy" : "dough_smooth");
+        boxes.color = getCrustColor(Bake.of(stack).getTypical(), traits.blend());
+        twist(DoughTraits.getAdditions(traits.dish()), boxes, 0, 0, 1, traits.getRisen(), TURNS - Mth.ceil(TURNS * (1 - eaten)), 0);
+        stick(boxes, 0);
+        pose.popPose();
+    }
+
+    /**
+     * A rope of dough wound round a stick, drawn as slanted turns that slide apart as it is shaped.
+     *
+     * @param firstTurn how many turns are gone, from the far end
+     */
+    static void twist(List<Item> additions, Boxes boxes, float fromRadius, float fromHeight, float spread, float risen, int firstTurn, int seed) {
+        float fat = 0.7F + 0.3F * getPuff(risen);
+        float width = Mth.lerp(spread, fromRadius, 0.07F * fat);
+        float height = Mth.lerp(spread, fromHeight, 0.125F * fat);
+        for (int i = firstTurn; i < TURNS; i++) {
+            float z = -0.14F + (i - (TURNS - 1) / 2F) * 0.115F * spread;
+            boxes.pose.pushPose();
+            boxes.pose.translate(0, 0, z);
+            boxes.pose.mulPose(Axis.YP.rotationDegrees(28 * spread));
+            float length = Mth.lerp(spread, fromRadius, 0.05F);
+            boxes.box(-width, height * 0.12F, -length, width, height * 0.88F, length);
+            boxes.box(-width * 0.7F, 0, -length * 0.98F, width * 0.7F, height, length * 0.98F);
+            for (int fleck = 0; fleck < additions.size() * 2; fleck++) {
+                int number = seed + i * 4 + fleck;
+                boxes.fleck(additions.get(fleck % additions.size()), number, width * 0.6F * (fleck / 1.5F - 1 + 0.6F * Boxes.random(number)),
+                        height, length * (Boxes.random(number + 9) - 0.5F), fleckSize(number) * 0.8F, FLECK_HEIGHT);
+            }
+            boxes.pose.popPose();
+        }
+    }
+
+    /** The stick of a twist, pulled out by this much. */
+    static void stick(Boxes boxes, float out) {
+        boxes.sprite = Boxes.sprite(ResourceLocation.withDefaultNamespace("block/spruce_planks"));
+        boxes.color = Boxes.WHITE;
+        boxes.box(-0.022F, 0.04F, -0.1F, 0.022F, 0.084F, 0.44F - out);
     }
 
     /** A domed loaf. The top browns first, so it has its own color. */
