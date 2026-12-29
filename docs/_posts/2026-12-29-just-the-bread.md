@@ -12,6 +12,7 @@ why: The numbers were too much to read, and mods like AppleSkin already show the
 - The shaping wheel shows the name of the bread a shape bakes into. Rustic dough still says that it is more filling.
 - Holding an ingredient over dough shows how it tastes, without the hunger it adds.
 - Puffy, dense and tangy bread no longer explains how it got that way. The word is still in its name.
+- Soft and crusty bread no longer says that it counts as a different food in a meal. It still does.
 
 ## If you want the numbers
 

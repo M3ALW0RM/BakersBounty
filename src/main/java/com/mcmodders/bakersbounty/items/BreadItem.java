@@ -54,9 +54,6 @@ public class BreadItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(DoughTraits.describeFlour(grind, Blend.of(stack)).copy().withStyle(ChatFormatting.GRAY));
-        if (Bake.of(stack) != Bake.GOLDEN) {
-            tooltip.add(Component.translatable("tooltip.bakersbounty.bake").withStyle(ChatFormatting.GRAY));
-        }
         if (stack.has(Foodways.SLICES)) {
             tooltip.add(Component.translatable("tooltip.bakersbounty.slices", stack.get(Foodways.SLICES)).withStyle(ChatFormatting.GRAY));
         }

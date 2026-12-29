@@ -138,7 +138,7 @@ Text in the game states information and never talks to the player: "Too dry to k
 
 Never show hunger, saturation or eating time. AppleSkin and other mods do that (Benji's call), and read them from the `FOOD` component, so that must always hold the real values. A few words such as "Rustic: more filling" are fine.
 
-A finished bread says in its name what it is (puffy, dense, tangy) but never explains why. Explanations like that belong in the help book (planned, not built yet).
+A finished bread says in its name what it is (puffy, dense, tangy, soft, crusty) but never explains why, or what that does in a meal. Explanations like that belong in the help book (planned, not built yet).
 
 ## Update Page
 

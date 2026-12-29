@@ -126,7 +126,6 @@
   "dough_shape.bakersbounty.loaf": "Loaf",
   "bake.bakersbounty.soft": "Soft %s",
   "bake.bakersbounty.crusty": "Crusty %s",
-  "tooltip.bakersbounty.bake": "Soft, golden and crusty count as different foods in a meal",
   "tooltip.bakersbounty.slices": "%s slices at a meal",
   "message.bakersbounty.oven.fuel": "Fuel %s/%s",
   "message.bakersbounty.oven.no_fuel": "No fuel | Burns logs, charcoal and coal",
