@@ -19,6 +19,7 @@
   "overlay.foodways.meal.bites": "Bites left %s/%s",
   "overlay.foodways.meal.slices": "Slices left %s/%s",
   "overlay.foodways.meal.full": "Full",
+  "overlay.foodways.meal.snack": "Full | 1 bite of each food, effect half as long",
 
   "list.foodways.next": "%s, %s",
   "list.foodways.last": "%s and %s",

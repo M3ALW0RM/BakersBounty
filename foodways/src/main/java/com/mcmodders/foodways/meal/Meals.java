@@ -33,7 +33,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -56,9 +58,21 @@ public final class Meals {
     private static final Map<Level, Map<BlockPos, Meal>> ACTIVE = new WeakHashMap<>();
 
     private static class Meal {
-        final Set<UUID> eaters = new HashSet<>();
+        final Map<UUID, Eater> eaters = new HashMap<>();
+        /** Every food somebody has tasted. */
         final List<ItemStack> eaten = new ArrayList<>();
         int idle;
+
+        MealReading read(Eater eater) {
+            return MealReading.of(eaten, eaters.size()).withSnack(!eater.wasHungry);
+        }
+    }
+
+    private static class Eater {
+        /** What this player has tasted. Foods that count as the same are in here once. */
+        final Set<Object> tasted = new HashSet<>();
+        /** Whether any bite was taken while not full. */
+        boolean wasHungry;
     }
 
     private Meals() {
@@ -208,20 +222,32 @@ public final class Meals {
         settings.forEach(setting -> setting.setInMeal(true));
     }
 
-    /** @param finished the food, if this was its last bite */
-    static void onBite(Level level, BlockPos pos, Player player, ItemStack finished) {
-        ACTIVE.getOrDefault(level, Map.of()).entrySet().stream()
+    private static Optional<Meal> findMeal(Level level, BlockPos pos) {
+        return ACTIVE.getOrDefault(level, Map.of()).entrySet().stream()
                 .filter(entry -> isInReach(entry.getKey(), pos))
                 .min((a, b) -> Double.compare(a.getKey().distSqr(pos), b.getKey().distSqr(pos)))
-                .map(Map.Entry::getValue)
-                .ifPresent(meal -> {
-                    meal.idle = 0;
-                    meal.eaters.add(player.getUUID());
-                    if (!finished.isEmpty()) {
-                        meal.eaten.add(finished.copyWithCount(1));
-                        tell(level, meal, describe(MealReading.of(meal.eaten, meal.eaters.size())));
-                    }
-                });
+                .map(Map.Entry::getValue);
+    }
+
+    /** Whether a full player can still taste this: once for each different food. Only the server knows. */
+    static boolean canTaste(Level level, BlockPos pos, Player player, ItemStack food) {
+        return findMeal(level, pos).filter(meal -> {
+            Eater eater = meal.eaters.get(player.getUUID());
+            return eater == null || !eater.tasted.contains(MealReading.getSameness(food));
+        }).isPresent();
+    }
+
+    /** @param hungry whether the player wasn't full before this bite */
+    static void onBite(Level level, BlockPos pos, Player player, ItemStack food, boolean hungry) {
+        findMeal(level, pos).ifPresent(meal -> {
+            meal.idle = 0;
+            Eater eater = meal.eaters.computeIfAbsent(player.getUUID(), id -> new Eater());
+            eater.wasHungry |= hungry;
+            if (eater.tasted.add(MealReading.getSameness(food))) {
+                meal.eaten.add(food.copyWithCount(1));
+                tell(level, meal, false);
+            }
+        });
     }
 
     private static boolean isInReach(BlockPos host, BlockPos pos) {
@@ -260,30 +286,31 @@ public final class Meals {
             ((ServerLevel) level).sendParticles(ParticleTypes.SMOKE, host.getX() + 0.5, host.getY() + 0.6, host.getZ() + 0.5, 5, 0.02, 0.05, 0.02, 0.01);
         }
 
-        MealReading reading = MealReading.of(meal.eaten, meal.eaters.size());
-        if (reading.minutes() > 0) {
-            for (UUID id : meal.eaters) {
-                Player eater = level.getServer().getPlayerList().getPlayer(id);
-                if (eater != null) {
-                    MealEffects.give(eater, reading);
-                }
+        meal.eaters.forEach((id, eater) -> {
+            Player player = level.getServer().getPlayerList().getPlayer(id);
+            if (player != null) {
+                MealEffects.give(player, meal.read(eater));
             }
-            tell(level, meal, describe(reading).append(" | ").append(reading.kind().getDescription()));
-        }
+        });
+        tell(level, meal, true);
     }
 
-    private static void tell(Level level, Meal meal, Component message) {
-        for (UUID id : meal.eaters) {
-            Player eater = level.getServer().getPlayerList().getPlayer(id);
-            if (eater != null) {
-                eater.displayClientMessage(message, true);
+    /** Tells each eater what the meal does for them, and at the end also how. */
+    private static void tell(Level level, Meal meal, boolean over) {
+        meal.eaters.forEach((id, eater) -> {
+            Player player = level.getServer().getPlayerList().getPlayer(id);
+            if (player != null) {
+                MealReading reading = meal.read(eater);
+                MutableComponent message = describe(reading);
+                player.displayClientMessage(over ? message.append(" | ").append(reading.kind().getDescription()) : message, true);
             }
-        }
+        });
     }
 
     /** The kind and time, such as "Hot Supper 6:00". */
     public static MutableComponent describe(MealReading reading) {
-        return Component.empty().append(reading.kind().getName()).append(" " + reading.minutes() + ":00")
+        return Component.empty().append(reading.kind().getName())
+                .append(String.format(Locale.ROOT, " %d:%02d", reading.seconds() / 60, reading.seconds() % 60))
                 .withColor(reading.kind().getColor());
     }
 

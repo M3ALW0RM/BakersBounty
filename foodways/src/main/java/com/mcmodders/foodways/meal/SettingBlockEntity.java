@@ -172,13 +172,21 @@ public class SettingBlockEntity extends BlockEntity {
         changed();
     }
 
-    /** One bite feeds its share of the food to this player. The last one leaves the bowl, stick or bottle. */
-    public void bite(Player player, int spot) {
+    /**
+     * One bite feeds its share of the food to this player. The last one leaves the bowl, stick or bottle.
+     *
+     * @return whether the player took it. A full one can only taste each different food once, during a meal.
+     */
+    public boolean bite(Player player, int spot) {
         long now = level.getGameTime();
-        if (now - bittenAt[spot] < BITE_COOLDOWN || !canFeed(player, spot)) {
-            return;
+        if (now - bittenAt[spot] < BITE_COOLDOWN) {
+            return false;
         }
         ItemStack food = foods.get(spot);
+        if (!canFeed(player, spot) && !Meals.canTaste(level, worldPosition, player, food)) {
+            return false;
+        }
+        boolean hungry = player.canEat(false);
         FoodProperties properties = food.getFoodProperties(player);
         int maxBites = getMaxBites(spot);
         int before = bites[spot]++;
@@ -194,17 +202,17 @@ public class SettingBlockEntity extends BlockEntity {
         }
         play(food.getEatingSound(), 0.6F, 0.9F + level.random.nextFloat() * 0.3F);
 
-        boolean finished = bites[spot] >= maxBites;
-        if (finished) {
+        if (bites[spot] >= maxBites) {
             foods.set(spot, ItemStack.EMPTY);
             bites[spot] = 0;
             finish(player, food.copy(), properties);
         }
-        Meals.onBite(level, worldPosition, player, finished ? food : ItemStack.EMPTY);
+        Meals.onBite(level, worldPosition, player, food, hungry);
         // Finishing it can have removed the block, for instance by teleporting or a mod's effect
         if (!isRemoved()) {
             changed();
         }
+        return true;
     }
 
     /** Lets the item do whatever else eating it does. The bites already fed the player. */
