@@ -51,9 +51,13 @@ public class MealClient {
         if (setting != null) {
             int spot = setting.getFoodNear(hit.getLocation());
             if (spot >= 0 && setting.canBite(spot)) {
-                return List.of(setting.getFood(spot).getHoverName(), Component.translatable(
+                List<Component> lines = new ArrayList<>(List.of(setting.getFood(spot).getHoverName(), Component.translatable(
                         setting.getFood(spot).has(Foodways.SLICES) ? "overlay.foodways.meal.slices" : "overlay.foodways.meal.bites",
-                        setting.getMaxBites(spot) - setting.getBites(spot), setting.getMaxBites(spot)));
+                        setting.getMaxBites(spot) - setting.getBites(spot), setting.getMaxBites(spot))));
+                if (!setting.canFeed(minecraft.player, spot)) {
+                    lines.add(Component.translatable("overlay.foodways.meal.full").withStyle(ChatFormatting.GRAY));
+                }
+                return lines;
             }
         }
 

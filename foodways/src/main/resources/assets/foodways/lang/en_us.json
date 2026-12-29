@@ -18,6 +18,7 @@
   "overlay.foodways.meal.campfire": "Campfire | Empty hand starts the meal",
   "overlay.foodways.meal.bites": "Bites left %s/%s",
   "overlay.foodways.meal.slices": "Slices left %s/%s",
+  "overlay.foodways.meal.full": "Full",
 
   "list.foodways.next": "%s, %s",
   "list.foodways.last": "%s and %s",

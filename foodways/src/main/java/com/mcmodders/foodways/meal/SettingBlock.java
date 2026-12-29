@@ -81,6 +81,10 @@ public class SettingBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
         if (setting.canBite(spot)) {
+            if (!setting.canFeed(player, spot)) {
+                // Still handled, so that the click doesn't use what is in the hand
+                return InteractionResult.CONSUME;
+            }
             if (!level.isClientSide) {
                 setting.bite(player, spot);
             }

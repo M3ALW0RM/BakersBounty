@@ -99,6 +99,12 @@ public class SettingBlockEntity extends BlockEntity {
         return spot >= 0 && !foods.get(spot).isEmpty() && (inMeal || bites[spot] > 0);
     }
 
+    /** Whether the player is hungry enough for this food, by Minecraft's own rule. Some foods always go down, such as golden apples. */
+    public boolean canFeed(Player player, int spot) {
+        FoodProperties properties = foods.get(spot).getFoodProperties(player);
+        return player.canEat(properties != null && properties.canAlwaysEat());
+    }
+
     public Vec3 getCenter(int spot) {
         return Vec3.atLowerCornerOf(worldPosition).add(getX(spot), 0, getZ(spot));
     }
@@ -169,7 +175,7 @@ public class SettingBlockEntity extends BlockEntity {
     /** One bite feeds its share of the food to this player. The last one leaves the bowl, stick or bottle. */
     public void bite(Player player, int spot) {
         long now = level.getGameTime();
-        if (now - bittenAt[spot] < BITE_COOLDOWN) {
+        if (now - bittenAt[spot] < BITE_COOLDOWN || !canFeed(player, spot)) {
             return;
         }
         ItemStack food = foods.get(spot);
