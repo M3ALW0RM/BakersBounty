@@ -29,8 +29,11 @@ public class QuernBlock extends BaseEntityBlock {
     public static final MapCodec<QuernBlock> CODEC = simpleCodec(QuernBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
-    // Define the shape of the quern block (adjust as needed)
-    private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 8.0D, 14.0D);
+    // The wooden base and the stones, matching the model
+    private static final VoxelShape SHAPE_NORTH = Shapes.or(Block.box(2, 0, 1, 14, 2, 16), Block.box(3, 2, 5, 13, 8, 15));
+    private static final VoxelShape SHAPE_SOUTH = Shapes.or(Block.box(2, 0, 0, 14, 2, 15), Block.box(3, 2, 1, 13, 8, 11));
+    private static final VoxelShape SHAPE_WEST = Shapes.or(Block.box(1, 0, 2, 16, 2, 14), Block.box(5, 2, 3, 15, 8, 13));
+    private static final VoxelShape SHAPE_EAST = Shapes.or(Block.box(0, 0, 2, 15, 2, 14), Block.box(1, 2, 3, 11, 8, 13));
 
     public QuernBlock(Properties properties) {
         super(properties);
@@ -44,7 +47,12 @@ public class QuernBlock extends BaseEntityBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return switch (state.getValue(FACING)) {
+            case SOUTH -> SHAPE_SOUTH;
+            case WEST -> SHAPE_WEST;
+            case EAST -> SHAPE_EAST;
+            default -> SHAPE_NORTH;
+        };
     }
 
     @Override
