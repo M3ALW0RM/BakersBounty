@@ -303,12 +303,9 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
                 boxes.pose.pushPose();
                 boxes.pose.translate(x, 0, 0);
                 boxes.sprite = texture;
-                twist(dough, boxes, startRadius, startHeight, spread, i * 20);
+                Breads.twist(dough.getAdditions(), boxes, startRadius, startHeight, spread, risen, 0, i * 20);
                 // The stick slides in from the near end
-                boxes.sprite = Boxes.sprite(ResourceLocation.withDefaultNamespace("block/spruce_planks"));
-                boxes.color = Boxes.WHITE;
-                float slide = (1 - spread) * 0.2F;
-                boxes.box(-0.022F, 0.04F, -0.1F, 0.022F, 0.084F, 0.44F - slide);
+                Breads.stick(boxes, (1 - spread) * 0.2F);
                 boxes.color = color;
                 boxes.pose.popPose();
             } else {
@@ -320,32 +317,6 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
                 Breads.flatten(boxes, x, z, startRadius, startHeight, flatRadius, flat, spread);
                 Breads.flecks(dough.getAdditions(), boxes, x, z, Mth.lerp(spread, startRadius, flatRadius) * 0.75F, Mth.lerp(spread, startHeight, flat), i * 20);
             }
-        }
-    }
-
-    /** A rope of dough wound round the stick, drawn as slanted turns that slide apart. */
-    private static void twist(DoughBlockEntity dough, Boxes boxes, float fromRadius, float fromHeight, float spread, int seed) {
-        List<Item> additions = dough.getAdditions();
-        TextureAtlasSprite texture = boxes.sprite;
-        int turns = 5;
-        float fat = 0.7F + 0.3F * Breads.getPuff(dough.getRisen());
-        float width = Mth.lerp(spread, fromRadius, 0.07F * fat);
-        float height = Mth.lerp(spread, fromHeight, 0.125F * fat);
-        for (int i = 0; i < turns; i++) {
-            float z = -0.14F + (i - (turns - 1) / 2F) * 0.115F * spread;
-            boxes.pose.pushPose();
-            boxes.pose.translate(0, 0, z);
-            boxes.pose.mulPose(Axis.YP.rotationDegrees(28 * spread));
-            float length = Mth.lerp(spread, fromRadius, 0.05F);
-            boxes.sprite = texture;
-            boxes.box(-width, height * 0.12F, -length, width, height * 0.88F, length);
-            boxes.box(-width * 0.7F, 0, -length * 0.98F, width * 0.7F, height, length * 0.98F);
-            for (int fleck = 0; fleck < additions.size() * 2; fleck++) {
-                int number = seed + i * 4 + fleck;
-                boxes.fleck(additions.get(fleck % additions.size()), number, width * 0.6F * (fleck / 1.5F - 1 + 0.6F * Boxes.random(number)),
-                        height, length * (Boxes.random(number + 9) - 0.5F), Breads.fleckSize(number) * 0.8F, Breads.FLECK_HEIGHT);
-            }
-            boxes.pose.popPose();
         }
     }
 
