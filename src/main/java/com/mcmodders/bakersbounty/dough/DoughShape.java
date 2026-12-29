@@ -9,14 +9,23 @@ public enum DoughShape {
     BALL,
     FLATBREAD,
     TWIST,
-    LOAF;
+    LOAF,
+    LONG_LOAF,
+    /** One of these is half a ball, so a loaf's worth of dough makes four. */
+    BUN;
 
-    private static final int BALLS_PER_BIG_FLATBREAD = 4;
-    private static final int BALLS_PER_LOAF = 2;
+    /** How much dough one of these takes, in half balls. Only flatbread comes in big. */
+    public int getHalves(boolean big) {
+        return big ? 8 : switch (this) {
+            case BALL, FLATBREAD, TWIST -> 2;
+            case LOAF, LONG_LOAF -> 4;
+            case BUN -> 1;
+        };
+    }
 
-    /** How many balls of dough one of these takes. Only flatbread comes in big. */
-    public int getBalls(boolean big) {
-        return big ? BALLS_PER_BIG_FLATBREAD : this == LOAF ? BALLS_PER_LOAF : 1;
+    /** Whether this is a loaf of some size: it has to rise, bakes only in an oven and can be scored. */
+    public boolean isLoaf() {
+        return this == LOAF || this == LONG_LOAF || this == BUN;
     }
 
     public Component getName() {

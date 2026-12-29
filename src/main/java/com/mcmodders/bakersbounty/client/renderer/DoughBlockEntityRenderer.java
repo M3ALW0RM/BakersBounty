@@ -52,6 +52,7 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
     private static final int PIECES_IN_WELL = 7;
     private static final float KNEAD_TICKS = 10;
     private static final float SHAPE_TICKS = 12;
+    private static final float SCORE_TICKS = 16;
 
     // Bits of ingredients in the dough, for each ingredient
     private static final int FLECKS_ON_LUMP = 9;
@@ -71,7 +72,7 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
         pose.pushPose();
         pose.translate(0.5F, 0, 0.5F);
         if (dough.isShaped()) {
-            renderShaped(dough, boxes, progress(dough, Action.SHAPE, ticks, SHAPE_TICKS));
+            renderShaped(dough, boxes, ticks);
         } else if (dough.getKneads() > 0) {
             renderKneaded(dough, boxes, progress(dough, Action.KNEAD, ticks, KNEAD_TICKS));
         } else {
@@ -259,13 +260,12 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
 
     // Shaping
 
-    private static void renderShaped(DoughBlockEntity dough, Boxes boxes, float progress) {
-        float spread = smooth(progress);
+    private static void renderShaped(DoughBlockEntity dough, Boxes boxes, float ticks) {
+        float spread = smooth(progress(dough, Action.SHAPE, ticks, SHAPE_TICKS));
         int balls = dough.getBalls();
         TextureAtlasSprite texture = Boxes.sprite(dough.getGrind(), dough.isSmooth() ? "dough_smooth" : "dough_shaggy");
         boxes.sprite = texture;
         int color = dough.getBlend().getColor();
-        float lift = dough.getBlend().getLift();
         boxes.color = color;
         float risen = dough.getRisen();
         float flat = Breads.getFlatHeight(dough.isBig(), risen, 0);
@@ -282,15 +282,8 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
             return;
         }
 
-        if (dough.getShape() == DoughShape.LOAF) {
-            int loaves = balls / DoughShape.LOAF.getBalls(false);
-            for (int i = 0; i < loaves; i++) {
-                boxes.pose.pushPose();
-                boxes.pose.translate((i - (loaves - 1) / 2F) * 0.42F * spread, 0, 0);
-                Breads.loaf(dough.getAdditions(), boxes, Mth.lerp(spread, getLumpRadius(dough, 2), Breads.getLoafRadius(risen, 0, lift)),
-                        Mth.lerp(spread, getLumpHeight(dough, 2), Breads.getLoafHeight(risen, 0, lift)), !dough.isSmooth(), boxes.color, i * 20);
-                boxes.pose.popPose();
-            }
+        if (dough.getShape().isLoaf()) {
+            renderLoaves(dough, boxes, spread, progress(dough, Action.SCORE, ticks, SCORE_TICKS));
             return;
         }
 
@@ -317,6 +310,27 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
                 Breads.flatten(boxes, x, z, startRadius, startHeight, flatRadius, flat, spread);
                 Breads.flecks(dough.getAdditions(), boxes, x, z, Mth.lerp(spread, startRadius, flatRadius) * 0.75F, Mth.lerp(spread, startHeight, flat), i * 20);
             }
+        }
+    }
+
+    private static void renderLoaves(DoughBlockEntity dough, Boxes boxes, float spread, float scored) {
+        DoughShape shape = dough.getShape();
+        int pieces = dough.getPieces();
+        Breads.Look look = new Breads.Look(shape, dough.getBlend(), !dough.isSmooth(), dough.getAdditions(), dough.getRisen(), dough.getScoring());
+        // Each starts as its share of the lump
+        float share = shape == DoughShape.BUN ? 0.8F : 1;
+        float startRadius = getLumpRadius(dough, shape == DoughShape.BUN ? 1 : 2) * share;
+        Breads.Size start = new Breads.Size(startRadius, startRadius, getLumpHeight(dough, shape == DoughShape.BUN ? 1 : 2) * share);
+        Breads.Size size = Breads.Size.lerp(spread, start, look.getSize(0));
+        // Round loaves lie side by side, long ones behind each other, and buns in two rows
+        int rows = shape == DoughShape.LOAF || pieces == 1 ? 1 : 2;
+        int columns = shape == DoughShape.LONG_LOAF ? 1 : (pieces + rows - 1) / rows;
+        float distance = shape == DoughShape.LOAF ? 0.42F : shape == DoughShape.LONG_LOAF ? 0.32F : 0.22F;
+        for (int i = 0; i < pieces; i++) {
+            boxes.pose.pushPose();
+            boxes.pose.translate((i / rows - (columns - 1) / 2F) * distance * spread, 0, (i % rows - (rows - 1) / 2F) * distance * spread);
+            Breads.loaf(look, boxes, size, 0, scored, i * 20);
+            boxes.pose.popPose();
         }
     }
 

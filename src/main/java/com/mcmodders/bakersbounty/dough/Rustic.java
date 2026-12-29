@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 public final class Rustic {
 
     static final int EXTRA_HUNGER = 2;
+    static final int EXTRA_HUNGER_BUN = 1;
     // Matters most for big bread, which already fills the whole hunger bar
     static final float SATURATION = 1.25F;
     static final float EATING_TIME = 2;

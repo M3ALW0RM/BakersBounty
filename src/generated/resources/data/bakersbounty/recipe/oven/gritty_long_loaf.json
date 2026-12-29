@@ -1,0 +1,13 @@
+{
+  "type": "bakersbounty:oven_baking",
+  "category": "food",
+  "cookingtime": 500,
+  "experience": 0.0,
+  "ingredient": {
+    "item": "bakersbounty:gritty_long_loaf_dough"
+  },
+  "result": {
+    "count": 1,
+    "id": "bakersbounty:gritty_long_loaf"
+  }
+}

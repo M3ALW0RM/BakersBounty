@@ -30,8 +30,8 @@ import java.util.List;
  */
 public class ShapingWheelScreen extends Screen {
 
-    private static final int INNER_RADIUS = 22;
-    private static final int OUTER_RADIUS = 70;
+    private static final int INNER_RADIUS = 24;
+    private static final int OUTER_RADIUS = 78;
     // The wheel sits a little above the middle, clear of the hearts and hotbar
     private static final int RAISED_BY = 10;
     private static final int ARC_STEPS = 48;
@@ -152,7 +152,7 @@ public class ShapingWheelScreen extends Screen {
         graphics.renderItem(dough, centerX - 8, centerY - 8);
         graphics.renderItemDecorations(font, dough, centerX - 8, centerY - 8);
 
-        int textY = centerY - OUTER_RADIUS - 26;
+        int textY = centerY - OUTER_RADIUS - 25;
         if (hovered == null) {
             graphics.drawCenteredString(font, Component.translatable(Rustic.is(dough)
                     ? "screen.bakersbounty.shaping.rustic" : "screen.bakersbounty.shaping.smooth"), centerX, textY + 12, TEXT);
@@ -179,7 +179,9 @@ public class ShapingWheelScreen extends Screen {
         } else if (DoughShaping.needsStarter(target.getDough(), choice.shape())) {
             graphics.drawCenteredString(font, Component.translatable("screen.bakersbounty.shaping.needs_starter"), x, y + 12, TEXT_PROBLEM);
         } else if (!plan.isPossible() && sticks == 0) {
-            graphics.drawCenteredString(font, Component.translatable("screen.bakersbounty.shaping.uneven", choice.getBalls()), x, y + 12, TEXT_PROBLEM);
+            graphics.drawCenteredString(font, choice.getHalves() > 2
+                    ? Component.translatable("screen.bakersbounty.shaping.uneven", choice.getHalves() / 2)
+                    : Component.translatable("screen.bakersbounty.shaping.uneven_buns"), x, y + 12, TEXT_PROBLEM);
         } else if (!plan.isPossible()) {
             graphics.drawCenteredString(font, sticks == 1
                     ? Component.translatable("screen.bakersbounty.shaping.needs_stick")

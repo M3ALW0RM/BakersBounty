@@ -10,6 +10,7 @@ import com.mcmodders.bakersbounty.dough.Grain;
 import com.mcmodders.bakersbounty.dough.Rise;
 import com.mcmodders.bakersbounty.dough.Starter;
 import com.mcmodders.bakersbounty.items.FlourItem;
+import com.mcmodders.bakersbounty.items.SickleItem;
 import com.mcmodders.bakersbounty.items.StarterItem;
 import com.mcmodders.bakersbounty.registry.ModRecipes;
 import com.mcmodders.foodways.Dish;
@@ -83,6 +84,11 @@ public class DoughOverlay {
                 lines.add(Component.translatable("tooltip.bakersbounty.slices", bread.get(Foodways.SLICES)).withStyle(ChatFormatting.GRAY));
             }
         });
+        if (dough.getScoring() != null) {
+            lines.add(dough.getScoring().describe().copy().withStyle(ChatFormatting.GRAY));
+        } else if (dough.canScore() && Minecraft.getInstance().player.getMainHandItem().getItem() instanceof SickleItem) {
+            lines.add(Component.translatable("overlay.bakersbounty.dough.score", Component.keybind("key.use")).withStyle(ChatFormatting.GRAY));
+        }
         Rise rise = Rise.at(dough.getRisen());
         if (rise == Rise.DENSE) {
             int barLine = lines.size();

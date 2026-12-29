@@ -1,0 +1,36 @@
+{
+  "parent": "bakersbounty:item/many_layers",
+  "loader": "neoforge:item_layers",
+  "textures": {
+    "layer0": "bakersbounty:item/gritty_bun_dough",
+    "layer1": "bakersbounty:item/flecks_bun_1",
+    "layer2": "bakersbounty:item/flecks_bun_2",
+    "layer3": "bakersbounty:item/bake_bun",
+    "layer4": "bakersbounty:item/score_bun_cross",
+    "layer5": "bakersbounty:item/score_bun_slashes",
+    "layer6": "bakersbounty:item/score_bun_lattice",
+    "layer7": "bakersbounty:item/score_bun_spiral",
+    "layer8": "bakersbounty:item/score_bun_wheat_ear",
+    "layer9": "bakersbounty:item/score_bun_sun"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "bakersbounty:loaf_form": 1
+      },
+      "model": "bakersbounty:item/gritty_bun_dough_dense"
+    },
+    {
+      "predicate": {
+        "bakersbounty:loaf_form": 2
+      },
+      "model": "bakersbounty:item/gritty_bun_dough_tangy"
+    },
+    {
+      "predicate": {
+        "bakersbounty:loaf_form": 3
+      },
+      "model": "bakersbounty:item/gritty_bun_dough_low"
+    }
+  ]
+}

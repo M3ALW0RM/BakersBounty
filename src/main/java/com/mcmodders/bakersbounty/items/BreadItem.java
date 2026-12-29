@@ -6,6 +6,7 @@ import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.dough.Rustic;
+import com.mcmodders.bakersbounty.dough.Scoring;
 import com.mcmodders.foodways.Foodways;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -41,9 +42,9 @@ public class BreadItem extends Item {
         return big;
     }
 
-    /** How many balls of dough went into one of these. */
-    public int getBalls() {
-        return shape.getBalls(big);
+    /** How much dough went into one of these, in half balls. */
+    public int getHalves() {
+        return shape.getHalves(big);
     }
 
     @Override
@@ -59,6 +60,10 @@ public class BreadItem extends Item {
         }
         if (Rustic.is(stack)) {
             tooltip.add(Component.translatable("tooltip.bakersbounty.rustic").withStyle(ChatFormatting.GRAY));
+        }
+        Scoring scoring = Scoring.of(stack);
+        if (scoring != null) {
+            tooltip.add(scoring.describe().copy().withStyle(ChatFormatting.GRAY));
         }
     }
 }

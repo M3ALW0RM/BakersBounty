@@ -5,6 +5,7 @@ import com.mcmodders.bakersbounty.registry.ModBlockEntities;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModDataComponents;
 import com.mcmodders.bakersbounty.registry.ModItems;
+import com.mcmodders.bakersbounty.registry.ModMenus;
 import com.mcmodders.bakersbounty.registry.ModRecipes;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
@@ -22,6 +23,7 @@ public class BakersBounty {
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+        ModMenus.MENUS.register(modEventBus);
         ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         ModRecipes.RECIPE_TYPES.register(modEventBus);
         ModLootModifiers.register(modEventBus);

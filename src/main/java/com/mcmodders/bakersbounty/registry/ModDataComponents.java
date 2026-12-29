@@ -4,6 +4,7 @@ import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.dough.Blend;
 import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.dough.Rise;
+import com.mcmodders.bakersbounty.dough.Scoring;
 import com.mcmodders.bakersbounty.dough.Starter;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
@@ -42,6 +43,12 @@ public class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("risen", builder -> builder
                     .persistent(Codec.intRange(0, Rise.TANGY.getPercent()))
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** On dough and bread with a pattern cut into it. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Scoring>> SCORING =
+            DATA_COMPONENTS.registerComponentType("scoring", builder -> builder
+                    .persistent(Scoring.CODEC)
+                    .networkSynchronized(NeoForgeStreamCodecs.enumCodec(Scoring.class)));
 
     /** What is in a bowl of starter. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Starter>> STARTER =

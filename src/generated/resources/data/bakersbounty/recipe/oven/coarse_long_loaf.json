@@ -1,0 +1,13 @@
+{
+  "type": "bakersbounty:oven_baking",
+  "category": "food",
+  "cookingtime": 500,
+  "experience": 0.0,
+  "ingredient": {
+    "item": "bakersbounty:coarse_long_loaf_dough"
+  },
+  "result": {
+    "count": 1,
+    "id": "bakersbounty:coarse_long_loaf"
+  }
+}

@@ -67,6 +67,22 @@ class Boxes {
         ring(radius, 0, bottom, top);
     }
 
+    /** The same slab, longer one way than the other. */
+    void oval(float radiusX, float radiusZ, float bottom, float top) {
+        box(-radiusX * 0.78F, bottom, -radiusZ * 0.78F, radiusX * 0.78F, top, radiusZ * 0.78F);
+        for (int side = -1; side <= 1; side += 2) {
+            strip(side * radiusX * 0.78F, side * radiusX, -radiusZ * 0.42F, radiusZ * 0.42F, bottom, top);
+            box(-radiusX * 0.42F, bottom, Math.min(side * radiusZ * 0.78F, side * radiusZ),
+                    radiusX * 0.42F, top, Math.max(side * radiusZ * 0.78F, side * radiusZ));
+        }
+    }
+
+    /** Whether such a slab with a radius of 1 reaches this far out. */
+    static boolean isInOval(float x, float z) {
+        float longer = Math.max(Math.abs(x), Math.abs(z));
+        return longer <= 0.78F || longer <= 1 && Math.min(Math.abs(x), Math.abs(z)) <= 0.42F;
+    }
+
     /** The same slab with a square hole. */
     void ring(float radius, float hole, float bottom, float top) {
         float inner = Math.max(radius * 0.42F, hole);

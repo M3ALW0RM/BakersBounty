@@ -1,0 +1,17 @@
+{
+  "parent": "bakersbounty:item/coarse_bun",
+  "display": {
+    "gui": {
+      "translation": [
+        0,
+        -1,
+        0
+      ],
+      "scale": [
+        1.04,
+        0.82,
+        1
+      ]
+    }
+  }
+}

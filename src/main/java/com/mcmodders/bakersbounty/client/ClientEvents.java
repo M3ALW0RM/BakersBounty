@@ -11,6 +11,10 @@ import com.mcmodders.bakersbounty.dough.Blend;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.dough.Rise;
+import com.mcmodders.bakersbounty.dough.Scoring;
+import com.mcmodders.bakersbounty.items.BreadItem;
+import com.mcmodders.bakersbounty.registry.ModMenus;
+import com.mcmodders.bakersbounty.client.screen.ScoringScreen;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModItems;
 import com.mcmodders.foodways.Foodways;
@@ -27,6 +31,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -37,6 +42,8 @@ import java.util.List;
 public class ClientEvents {
 
     private static final int BAKE_LAYER = 3;
+    private static final int CUT_IN_BREAD = 0xFFFFF0C8;
+    private static final int CUT_IN_DOUGH = 0xFFA8873F;
     private static final ResourceLocation LOAF_FORM = ResourceLocation.fromNamespaceAndPath(BakersBounty.MODID, "loaf_form");
     private static final ResourceLocation GRITTY = ResourceLocation.fromNamespaceAndPath(BakersBounty.MODID, "gritty");
     /** Risen loaves with less lift than this have a flatter icon. */
@@ -46,7 +53,9 @@ public class ClientEvents {
     public static void onClientSetup(FMLClientSetupEvent event) {
         ItemBlockRenderTypes.setRenderLayer(ModBlocks.EINKORN_CROP.get(), RenderType.cutout());
         event.enqueueWork(() -> {
-            for (ItemLike loaf : List.of(ModItems.GRITTY_LOAF_DOUGH, ModItems.COARSE_LOAF_DOUGH, ModItems.GRITTY_LOAF, ModItems.COARSE_LOAF)) {
+            for (ItemLike loaf : List.of(ModItems.GRITTY_LOAF_DOUGH, ModItems.COARSE_LOAF_DOUGH, ModItems.GRITTY_LOAF, ModItems.COARSE_LOAF,
+                    ModItems.GRITTY_LONG_LOAF_DOUGH, ModItems.COARSE_LONG_LOAF_DOUGH, ModItems.GRITTY_LONG_LOAF, ModItems.COARSE_LONG_LOAF,
+                    ModItems.GRITTY_BUN_DOUGH, ModItems.COARSE_BUN_DOUGH, ModItems.GRITTY_BUN, ModItems.COARSE_BUN)) {
                 ItemProperties.register(loaf.asItem(), LOAF_FORM, (stack, level, entity, seed) -> getLoafForm(stack));
             }
             for (ItemLike flour : List.of(ModItems.WHEAT_FLOUR, ModItems.EINKORN_FLOUR, ModItems.WHEAT_FLOUR_SAC, ModItems.EINKORN_FLOUR_SAC)) {
@@ -62,6 +71,11 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.SCORING.get(), ScoringScreen::new);
+    }
+
+    @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.QUERN.get(), QuernBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.DOUGH.get(), DoughBlockEntityRenderer::new);
@@ -71,7 +85,8 @@ public class ClientEvents {
         ItemBlockRenderTypes.setRenderLayer(ModBlocks.QUERN.get(), RenderType.cutout());
     }
 
-    /** The first layer is colored by the grains. The flecks on the icons are layers 1 and 2 of the item models. On bread, layer 3 shows how it was baked. */
+    /** The first layer is colored by the grains. The flecks on the icons are layers 1 and 2 of the item models. On bread, layer 3 shows how it was baked.
+     * The layers after that are the scoring patterns, one for each, of which only the one that was cut shows. */
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         event.register(ClientEvents::getLayerColor,
@@ -79,7 +94,9 @@ public class ClientEvents {
                 ModItems.SMALL_GRITTY_FLATBREAD, ModItems.GRITTY_FLATBREAD, ModItems.GRITTY_TWIST,
                 ModItems.COARSE_DOUGH_BALL, ModItems.SMALL_COARSE_FLAT_DOUGH, ModItems.COARSE_FLAT_DOUGH, ModItems.COARSE_TWIST_DOUGH,
                 ModItems.SMALL_COARSE_FLATBREAD, ModItems.COARSE_FLATBREAD, ModItems.COARSE_TWIST,
-                ModItems.GRITTY_LOAF_DOUGH, ModItems.COARSE_LOAF_DOUGH, ModItems.GRITTY_LOAF, ModItems.COARSE_LOAF);
+                ModItems.GRITTY_LOAF_DOUGH, ModItems.COARSE_LOAF_DOUGH, ModItems.GRITTY_LOAF, ModItems.COARSE_LOAF,
+                ModItems.GRITTY_LONG_LOAF_DOUGH, ModItems.COARSE_LONG_LOAF_DOUGH, ModItems.GRITTY_LONG_LOAF, ModItems.COARSE_LONG_LOAF,
+                ModItems.GRITTY_BUN_DOUGH, ModItems.COARSE_BUN_DOUGH, ModItems.GRITTY_BUN, ModItems.COARSE_BUN);
     }
 
     private static int getLayerColor(ItemStack stack, int layer) {
@@ -88,6 +105,11 @@ public class ClientEvents {
         }
         if (layer == BAKE_LAYER) {
             return Bake.of(stack).getTint();
+        }
+        if (layer > BAKE_LAYER) {
+            Scoring scoring = Scoring.of(stack);
+            return scoring == null || layer != BAKE_LAYER + 1 + scoring.ordinal() ? 0
+                    : stack.getItem() instanceof BreadItem ? CUT_IN_BREAD : CUT_IN_DOUGH;
         }
         List<Item> additions = DoughTraits.getAdditions(stack.get(Foodways.DISH));
         // Without that ingredient the layer is see-through

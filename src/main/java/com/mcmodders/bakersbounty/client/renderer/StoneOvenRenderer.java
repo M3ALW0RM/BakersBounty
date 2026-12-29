@@ -21,7 +21,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.Item;
 
 import java.util.List;
 
@@ -37,6 +36,8 @@ public class StoneOvenRenderer implements BlockEntityRenderer<StoneOvenBlockEnti
     private static final float BACK = 7 / 16F;
     private static final float FIRE_Z = 0.345F;
     private static final float SLIDE_TICKS = 6;
+    /** Buns that share a spot touch once they are baked. */
+    private static final float BUN_DISTANCE = 0.172F;
     private static final int GLOW = 0xFF6A18;
 
     public StoneOvenRenderer(BlockEntityRendererProvider.Context context) {
@@ -46,6 +47,10 @@ public class StoneOvenRenderer implements BlockEntityRenderer<StoneOvenBlockEnti
     public static void registerBreads() {
         SettingRenderer.register(ModItems.GRITTY_LOAF.get(), Breads::renderLoaf);
         SettingRenderer.register(ModItems.COARSE_LOAF.get(), Breads::renderLoaf);
+        SettingRenderer.register(ModItems.GRITTY_LONG_LOAF.get(), Breads::renderLoaf);
+        SettingRenderer.register(ModItems.COARSE_LONG_LOAF.get(), Breads::renderLoaf);
+        SettingRenderer.register(ModItems.GRITTY_BUN.get(), Breads::renderLoaf);
+        SettingRenderer.register(ModItems.COARSE_BUN.get(), Breads::renderLoaf);
         SettingRenderer.register(ModItems.SMALL_GRITTY_FLATBREAD.get(), Breads::renderFlatbread);
         SettingRenderer.register(ModItems.SMALL_COARSE_FLATBREAD.get(), Breads::renderFlatbread);
         SettingRenderer.register(ModItems.GRITTY_FLATBREAD.get(), Breads::renderFlatbread);
@@ -91,20 +96,26 @@ public class StoneOvenRenderer implements BlockEntityRenderer<StoneOvenBlockEnti
     private static void renderLoaf(StoneOvenBlockEntity.Loaf loaf, Boxes boxes, int spot) {
         float baked = loaf.getBaked();
         DoughTraits traits = DoughTraits.of(loaf.getDough());
-        List<Item> additions = DoughTraits.getAdditions(traits.dish());
-        float risen = traits.getRisen();
-        // It is done growing by the time it is golden
-        float grown = Mth.clamp(baked, 0, 1);
-        grown = grown * grown * (3 - 2 * grown);
-        int top = Breads.getCrustColor(baked, traits.blend());
         boxes.sprite = Boxes.sprite(loaf.getDoughItem().getGrind(), traits.rustic() ? "dough_shaggy" : "dough_smooth");
-        boxes.color = Breads.getCrustColor(Math.max(0, baked - 0.1F), traits.blend());
-        if (loaf.getDoughItem().getShape() == DoughShape.LOAF) {
-            Breads.loaf(additions, boxes, Breads.getLoafRadius(risen, grown, traits.blend().getLift()), Breads.getLoafHeight(risen, grown, traits.blend().getLift()),
-                    traits.rustic(), top, spot * 20);
+        DoughShape shape = loaf.getDoughItem().getShape();
+        if (shape.isLoaf()) {
+            Breads.Look look = Breads.Look.of(shape, traits);
+            Breads.Size size = look.getSize(Breads.getGrown(baked));
+            int count = loaf.getDough().getCount();
+            for (int i = 0; i < count; i++) {
+                boxes.pose.pushPose();
+                if (shape == DoughShape.BUN && count > 1) {
+                    boxes.pose.translate(((i & 1) - 0.5F) * BUN_DISTANCE, 0, ((i >> 1) - 0.5F) * BUN_DISTANCE);
+                } else if (shape == DoughShape.LONG_LOAF) {
+                    // There is more room from the mouth to the fire than across
+                    boxes.pose.mulPose(Axis.YP.rotationDegrees(90));
+                }
+                Breads.loaf(look, boxes, size, baked, 1, (spot * 4 + i) * 20);
+                boxes.pose.popPose();
+            }
         } else {
             boolean big = loaf.getDoughItem().isBig();
-            Breads.flatbread(additions, boxes, Breads.FLAT_OVEN_RADIUS[big ? 1 : 0], big, risen, baked, traits.blend(), spot * 20);
+            Breads.flatbread(DoughTraits.getAdditions(traits.dish()), boxes, Breads.FLAT_OVEN_RADIUS[big ? 1 : 0], big, traits.getRisen(), baked, traits.blend(), spot * 20);
         }
         boxes.color = Boxes.WHITE;
     }
