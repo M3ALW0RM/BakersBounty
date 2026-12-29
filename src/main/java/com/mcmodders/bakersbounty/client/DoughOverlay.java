@@ -57,7 +57,7 @@ public class DoughOverlay {
         }
         if (dough.getKneads() > 0) {
             if (dough.hasStarter()) {
-                OverlayPanel.drawBelow(graphics, getRisingLines(dough));
+                drawRising(graphics, dough);
             }
             return;
         }
@@ -66,9 +66,10 @@ public class DoughOverlay {
     }
 
     /** What it would bake into if it was picked up now, and how it is rising. */
-    private static List<Component> getRisingLines(DoughBlockEntity dough) {
+    private static void drawRising(GuiGraphics graphics, DoughBlockEntity dough) {
         if (!dough.isShaped()) {
-            return List.of(text("with_starter"));
+            OverlayPanel.drawBelow(graphics, List.of(text("with_starter")));
+            return;
         }
         List<Component> lines = new ArrayList<>();
         bake(dough.getLevel(), dough.getContents()).ifPresent(bread -> {
@@ -77,12 +78,16 @@ public class DoughOverlay {
                 lines.add(Component.translatable("tooltip.bakersbounty.slices", bread.get(Foodways.SLICES)).withStyle(ChatFormatting.GRAY));
             }
         });
-        lines.add(text(switch (Rise.at(dough.getRisen())) {
-            case DENSE -> dough.isWarm() ? "rising_warm" : "rising";
-            case RISEN -> "risen";
-            case TANGY -> "tangy";
-        }));
-        return lines;
+        Rise rise = Rise.at(dough.getRisen());
+        if (rise == Rise.DENSE) {
+            int barLine = lines.size();
+            lines.add(text(dough.isWarm() ? "rising_warm" : "rising"));
+            lines.add(text(dough.isWarm() ? "warm" : "not_warm"));
+            OverlayPanel.drawBelow(graphics, lines, barLine, dough.getRisen() / Rise.RISEN.getFrom());
+            return;
+        }
+        lines.add(text(rise == Rise.RISEN ? "risen" : "tangy"));
+        OverlayPanel.drawBelow(graphics, lines);
     }
 
     private static Component text(String key) {
