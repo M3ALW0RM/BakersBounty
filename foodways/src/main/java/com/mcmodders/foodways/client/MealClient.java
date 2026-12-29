@@ -59,12 +59,23 @@ public class MealClient {
                 }
                 return lines;
             }
+            if (spot >= 0) {
+                List<Component> lines = new ArrayList<>();
+                lines.add(setting.getFood(spot).getHoverName());
+                lines.addAll(getPreview(minecraft, hit));
+                return lines;
+            }
         }
+        return getPreview(minecraft, hit);
+    }
 
+    /** What the meal around here would do, if it can still be started. */
+    private static List<Component> getPreview(Minecraft minecraft, BlockHitResult hit) {
+        Level level = minecraft.level;
         ItemStack held = minecraft.player.getMainHandItem();
         BlockPos place = Meals.getPlaceFor(minecraft.player, held, hit);
         BlockPos pos = place != null ? place : hit.getBlockPos();
-        if (place == null && setting == null && !Meals.isHost(level.getBlockState(pos))) {
+        if (place == null && !level.getBlockState(pos).is(Foodways.SETTING) && !Meals.isHost(level.getBlockState(pos))) {
             return List.of();
         }
         BlockPos host = Meals.findHost(level, pos);
