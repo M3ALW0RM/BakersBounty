@@ -6,6 +6,7 @@ import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.DishText;
 import com.mcmodders.foodways.FoodIngredient;
+import com.mcmodders.foodways.client.OverlayPanel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -30,12 +31,6 @@ import java.util.List;
 @EventBusSubscriber(modid = BakersBounty.MODID, value = Dist.CLIENT)
 public class DoughOverlay {
 
-    // Clear of the dough itself, and of the messages above the hotbar
-    private static final int ABOVE_CROSSHAIR = 22;
-    private static final int LINE_HEIGHT = 10;
-    private static final int PADDING = 3;
-    private static final int BACKGROUND = 0x90100C08;
-
     @SubscribeEvent
     public static void register(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR,
@@ -44,24 +39,13 @@ public class DoughOverlay {
 
     private static void render(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.options.hideGui || minecraft.screen != null || minecraft.player == null || minecraft.player.isSpectator()
+        if (!OverlayPanel.isAvailable(minecraft)
                 || !(minecraft.hitResult instanceof BlockHitResult hit)
                 || !(minecraft.level.getBlockEntity(hit.getBlockPos()) instanceof DoughBlockEntity dough) || dough.getKneads() > 0) {
             return;
         }
 
-        List<Component> lines = getLines(dough, minecraft.player.getMainHandItem());
-        if (lines.isEmpty()) {
-            return;
-        }
-        int width = lines.stream().mapToInt(minecraft.font::width).max().orElse(0);
-        int x = graphics.guiWidth() / 2;
-        int y = graphics.guiHeight() / 2 - ABOVE_CROSSHAIR - lines.size() * LINE_HEIGHT;
-        graphics.fill(x - width / 2 - PADDING, y - PADDING, x + width / 2 + PADDING, y + lines.size() * LINE_HEIGHT + PADDING - 1, BACKGROUND);
-        for (Component line : lines) {
-            graphics.drawCenteredString(minecraft.font, line, x, y, 0xFFFFFFFF);
-            y += LINE_HEIGHT;
-        }
+        OverlayPanel.draw(graphics, getLines(dough, minecraft.player.getMainHandItem()));
     }
 
     private static List<Component> getLines(DoughBlockEntity dough, ItemStack held) {

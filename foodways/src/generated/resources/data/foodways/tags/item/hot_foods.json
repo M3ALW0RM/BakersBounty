@@ -1,0 +1,8 @@
+{
+  "values": [
+    "minecraft:baked_potato",
+    "#c:foods/soup",
+    "#c:foods/cooked_meat",
+    "#c:foods/cooked_fish"
+  ]
+}

@@ -6,6 +6,17 @@
   "flavor.foodways.bitter": "Bitter",
   "flavor.foodways.none": "Plain",
 
+  "block.foodways.setting": "Place Setting",
+
+  "effect.foodways.hot_supper": "Hot Supper",
+  "effect.foodways.hot_supper.description": "no freezing, slow healing",
+  "effect.foodways.cold_meal": "Cold Meal",
+  "effect.foodways.cold_meal.description": "hunger drains at half speed",
+
+  "overlay.foodways.meal.foods": "Different foods %s/%s | +%s:00 each",
+  "overlay.foodways.meal.company": "Company | +%s:00 for each other eater",
+  "overlay.foodways.meal.bites": "Bites left %s/%s",
+
   "list.foodways.next": "%s, %s",
   "list.foodways.last": "%s and %s",
 

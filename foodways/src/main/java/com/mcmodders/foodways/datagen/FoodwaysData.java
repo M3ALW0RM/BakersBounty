@@ -5,10 +5,13 @@ import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.Part;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.tags.ItemTagsProvider;
+import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.DataMapProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
@@ -28,6 +31,15 @@ public class FoodwaysData extends DataMapProvider {
     public static void gatherData(GatherDataEvent event) {
         event.getGenerator().addProvider(event.includeServer(),
                 new FoodwaysData(event.getGenerator().getPackOutput(), event.getLookupProvider()));
+        event.getGenerator().addProvider(event.includeServer(), new ItemTagsProvider(event.getGenerator().getPackOutput(),
+                event.getLookupProvider(), CompletableFuture.completedFuture(TagsProvider.TagLookup.empty()),
+                Foodways.MODID, event.getExistingFileHelper()) {
+            @Override
+            protected void addTags(HolderLookup.Provider registries) {
+                tag(Foodways.HOT_FOODS).add(Items.BAKED_POTATO).addTags(Tags.Items.FOODS_SOUP,
+                        Tags.Items.FOODS_COOKED_MEAT, Tags.Items.FOODS_COOKED_FISH);
+            }
+        });
     }
 
     @Override
