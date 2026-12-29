@@ -39,7 +39,7 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 
 - It owns flavors, the counting of them (`Dish`), how they are described (`DishText`) and the ingredient data for vanilla items (`FoodwaysData`).
 - Food mods describe ingredients in the data map `foodways:ingredient` (ours: `ModDataMapProvider`) and put the `foodways:dish` component on food.
-- Flavors are taste only. No flavor, ingredient or single food gives an effect, because that turns cooking into potion making (Benji's call). Effects come from the whole meal.
+- Flavors are taste only. No flavor, ingredient or single food gives an effect, because that turns cooking into potion making (Benji's call). Effects come from the whole meal, and `MealKind` is the only place that ties one to food.
 - `./gradlew runData` generates data for both mods. Launch the game from the root project.
 
 ### Entry Points
@@ -101,6 +101,10 @@ Dough carries its traits in data components: `rustic` if it was shaped before it
 
 `DoughOverlay` previews what an ingredient adds. It asks the same `getProblemAdding` as the server does, so keep the rules there.
 
+### Candle Meals
+
+The `meal/` package of Foodways. The candle is Minecraft's own. `Meals` handles the clicks, starts a meal when a candle is lit with food in reach, and ends it. `SettingBlock` is the food on one block, in four spots; it has no item and drops what nobody has bitten. `MealReading` holds the rules for kind and length, for the preview and the meal both. Running meals are not saved: after a restart the food is still there and the candle is lit again by hand. Hot foods are the item tag `foodways:hot_foods`, and breads are `c:foods/bread`.
+
 ### Client / Server Split
 
 - Server-only logic stays in `blocks/`, `blockentities/`, `recipes/`, `loot/`.
@@ -136,7 +140,9 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Flour items (gritty, coarse) + flour sacs (storage only, 9 flour each way) | Implemented |
 | Dough by hand on any solid block (`DoughBlock`): heap flour (3 per click, up to 4 balls), pour water, knead with an empty hand (6 presses; stopping early makes rustic bread: more filling, slower to eat), hold use to shape or take it as balls, pick up. The only way to make dough: it has no crafting recipe | Implemented |
 | Ingredients in dough: up to 2, dropped into the well before kneading, vanilla items only. No meat or fish. New plants wait for Benji | Implemented |
-| Foodways: ingredient data and flavors as taste. Meals and their effects, feasts, regions, freshness | First part implemented, the rest not yet started |
+| Foodways: ingredient data and flavors as taste | Implemented |
+| Candle meals: set food around an unlit candle, light it, eat in bites, effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
+| Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Bowl of Water (use a vanilla bowl on a water source; for dough only, 4 uses, refillable) | Implemented |
 | QuernRecipe custom recipe type | Implemented |
