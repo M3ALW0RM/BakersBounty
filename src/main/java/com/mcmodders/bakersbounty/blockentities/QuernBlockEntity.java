@@ -23,7 +23,13 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
 
+/** Holds a handful of one kind of seed. The same few turns grind them all, however many there are. */
 public class QuernBlockEntity extends BlockEntity {
+    /** Enough flour to heap a full pile of dough. */
+    public static final int CAPACITY = 12;
+    /** How long the stone takes to go around once. It can't be turned again before that. */
+    public static final int TURN_TICKS = 8;
+
     private ItemStack inputItem = ItemStack.EMPTY;
     private int grindingProgress = 0;
     private int maxGrindingProgress = 3;
@@ -34,37 +40,48 @@ public class QuernBlockEntity extends BlockEntity {
         super(ModBlockEntities.QUERN.get(), pos, blockState);
     }
 
+    /** Whether any of these seeds fit: only with the same kind, and only before the first turn. */
     public boolean canAcceptItem(ItemStack item) {
+        if (item.isEmpty() || level == null) {
+            return false;
+        }
         if (!inputItem.isEmpty()) {
-            return false; // Already has an item
+            return grindingProgress == 0 && inputItem.getCount() < CAPACITY && ItemStack.isSameItemSameComponents(inputItem, item);
         }
-
-        // Check if there's a recipe for this item
-        if (level != null) {
-            SingleRecipeInput recipeInput = new SingleRecipeInput(item);
-            Optional<RecipeHolder<QuernRecipe>> recipe = level.getRecipeManager()
-                    .getRecipeFor(QuernRecipe.Type.INSTANCE, recipeInput, level);
-            return recipe.isPresent();
-        }
-        return false;
+        return level.getRecipeManager()
+                .getRecipeFor(QuernRecipe.Type.INSTANCE, new SingleRecipeInput(item), level).isPresent();
     }
 
-    public boolean insertItem(ItemStack item) {
-        if (canAcceptItem(item) && inputItem.isEmpty()) {
-            inputItem = item.copy();
-            inputItem.setCount(1);
-            grindingProgress = 0;
-            setChanged();
-            if (level != null) {
-                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-            }
-            return true;
+    /** Puts in as many of these seeds as fit, and returns how many that was. The stack itself is left alone. */
+    public int insertItem(ItemStack item) {
+        if (!canAcceptItem(item)) {
+            return 0;
         }
-        return false;
+        int added = Math.min(item.getCount(), CAPACITY - inputItem.getCount());
+        inputItem = item.copyWithCount(inputItem.getCount() + added);
+        grindingProgress = 0;
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        return added;
+    }
+
+    /** From 0 to 1 while the stone goes around, and 1 when it lies still. */
+    public float getTurn(float partialTick) {
+        if (level == null || lastGrindGameTime < 0) {
+            return 1;
+        }
+        float ticks = level.getGameTime() - lastGrindGameTime + partialTick;
+        return ticks < 0 || ticks >= TURN_TICKS ? 1 : ticks / TURN_TICKS;
+    }
+
+    /** How many seeds are left to see in the stone. They sink while it turns. */
+    public float getSeedsLeft(float partialTick) {
+        float turns = grindingProgress == 0 ? 0 : grindingProgress - 1 + getTurn(partialTick);
+        return inputItem.getCount() * Math.max(0, 1 - turns / maxGrindingProgress);
     }
 
     public void grind() {
-        if (!inputItem.isEmpty()) {
+        if (!inputItem.isEmpty() && getTurn(0) >= 1) {
             if (level != null) lastGrindGameTime = level.getGameTime();
             grindingProgress++;
 
@@ -78,6 +95,7 @@ public class QuernBlockEntity extends BlockEntity {
                     if (recipeHolder.isPresent()) {
                         QuernRecipe recipe = recipeHolder.get().value();
                         ItemStack result = recipe.getResultItem(level.registryAccess()).copy();
+                        result.setCount(result.getCount() * inputItem.getCount());
                         // Auto-eject the flour to the world
                         if (!level.isClientSide) {
                             // Calculate spawn position (slightly above the quern)
@@ -130,20 +148,12 @@ public class QuernBlockEntity extends BlockEntity {
         return maxGrindingProgress;
     }
 
-    public float getGrindingProgressPercent() {
-        return maxGrindingProgress == 0 ? 0 : (float) grindingProgress / maxGrindingProgress;
-    }
-
     public boolean hasMillstone() {
         return hasMillstone;
     }
 
     public boolean isGrinding() {
         return !inputItem.isEmpty() && grindingProgress > 0;
-    }
-
-    public long getLastGrindGameTime() {
-        return lastGrindGameTime;
     }
 
     public void drops() {

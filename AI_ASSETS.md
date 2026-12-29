@@ -74,6 +74,8 @@ Every texture, model, icon, sound or other art asset in this repository that was
 | `docs/assets/updates/einkorn-and-wheat/`: `blending.mp4`, `blending.jpg`, `loaves.jpg` | Pictures and a clip for the update page | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Recorded in the game with the mod installed, in a scene Claude built from Minecraft blocks and controlled with a script. Nothing was painted or generated. | No |
 | `docs/assets/updates/snack-when-full/snack.jpg` | Picture for the update page | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Taken in the game with the mod installed, in a scene Claude built from Minecraft blocks and controlled with a script. Nothing was painted or generated. | No |
 | `docs/assets/updates/just-the-bread/bread.png` | Picture for the update page | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Taken in the game with the mod installed, in a scene Claude controlled with a script. Nothing was painted or generated. | No |
+| `src/main/java/com/mcmodders/bakersbounty/client/renderer/QuernBlockEntityRenderer.java` | Added: loose seeds in the hole of the quern's top stone | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Built from boxes in code, colored from the seed's icon. The quern itself is hand-made art and is unchanged. | No |
+| `docs/assets/updates/handful-in-the-quern/`: `grinding.mp4`, `quern.jpg` | Picture and a clip for the update page | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Recorded in the game with the mod installed, in a scene Claude built from Minecraft blocks and controlled with a script. Nothing was painted or generated. | No |
 
 ## Everything else
 

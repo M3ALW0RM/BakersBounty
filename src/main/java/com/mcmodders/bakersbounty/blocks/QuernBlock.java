@@ -100,13 +100,10 @@ public class QuernBlock extends BaseEntityBlock {
             if (blockEntity instanceof QuernBlockEntity quernBlockEntity) {
                 ItemStack heldItem = player.getMainHandItem();
 
-                if (!heldItem.isEmpty() && quernBlockEntity.canAcceptItem(heldItem)) {
-                    if (quernBlockEntity.insertItem(heldItem)) {
-                        if (!player.getAbilities().instabuild) {
-                            heldItem.shrink(1);
-                        }
-                        return InteractionResult.SUCCESS;
-                    }
+                int added = quernBlockEntity.insertItem(heldItem);
+                if (added > 0) {
+                    heldItem.consume(added, player);
+                    return InteractionResult.SUCCESS;
                 } else if (quernBlockEntity.hasInputItem()) {
                     quernBlockEntity.grind();
                     return InteractionResult.SUCCESS;
