@@ -1,5 +1,6 @@
 package com.mcmodders.bakersbounty.dough;
 
+import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -48,7 +49,7 @@ public class DoughItem extends Item {
 
     /** How many balls of dough one of these is. */
     public int getBalls() {
-        return big ? DoughShaping.BALLS_PER_BIG_FLATBREAD : 1;
+        return shape.getBalls(big);
     }
 
     public boolean isBig() {
@@ -64,6 +65,7 @@ public class DoughItem extends Item {
                     ? (gritty ? ModItems.GRITTY_FLAT_DOUGH : ModItems.COARSE_FLAT_DOUGH).get()
                     : (gritty ? ModItems.SMALL_GRITTY_FLAT_DOUGH : ModItems.SMALL_COARSE_FLAT_DOUGH).get();
             case TWIST -> (gritty ? ModItems.GRITTY_TWIST_DOUGH : ModItems.COARSE_TWIST_DOUGH).get();
+            case LOAF -> (gritty ? ModItems.GRITTY_LOAF_DOUGH : ModItems.COARSE_LOAF_DOUGH).get();
         };
     }
 
@@ -75,17 +77,18 @@ public class DoughItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        // Holding use to fill a campfire with shaped dough shouldn't end in the wheel popping up
-        if (shape != DoughShape.BALL && isLookingAtCampfire(level, player)) {
+        // Holding use to fill a campfire or oven with shaped dough shouldn't end in the wheel popping up
+        if (shape != DoughShape.BALL && isLookingAtFire(level, player)) {
             return InteractionResultHolder.pass(stack);
         }
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(stack);
     }
 
-    private static boolean isLookingAtCampfire(Level level, Player player) {
+    private static boolean isLookingAtFire(Level level, Player player) {
         BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
-        return hit.getType() == HitResult.Type.BLOCK && level.getBlockState(hit.getBlockPos()).is(BlockTags.CAMPFIRES);
+        return hit.getType() == HitResult.Type.BLOCK && (level.getBlockState(hit.getBlockPos()).is(BlockTags.CAMPFIRES)
+                || level.getBlockState(hit.getBlockPos()).is(ModBlocks.STONE_OVEN));
     }
 
     @Override
@@ -97,7 +100,7 @@ public class DoughItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add((shape == DoughShape.BALL
                 ? Component.translatable("tooltip.bakersbounty.dough.shape", Component.keybind("key.use"))
-                : Component.translatable("tooltip.bakersbounty.dough.bake")).withStyle(ChatFormatting.GRAY));
+                : shape.getBakingPlace().copy()).withStyle(ChatFormatting.GRAY));
         if (Rustic.is(stack)) {
             tooltip.add(Component.translatable("tooltip.bakersbounty.rustic").withStyle(ChatFormatting.GRAY));
         }

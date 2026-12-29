@@ -1,7 +1,11 @@
 package com.mcmodders.bakersbounty.items;
 
+import com.mcmodders.bakersbounty.dough.Bake;
+import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
+import com.mcmodders.bakersbounty.dough.Flour;
 import com.mcmodders.bakersbounty.dough.Rustic;
+import com.mcmodders.foodways.Foodways;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -19,21 +23,37 @@ import java.util.Locale;
 /** Baked bread, which can be rustic and have ingredients in it. */
 public class BreadItem extends Item {
 
-    private final int balls;
+    private final Flour flour;
+    private final DoughShape shape;
+    private final boolean big;
 
-    public BreadItem(int balls, Properties properties) {
+    public BreadItem(Flour flour, DoughShape shape, boolean big, Properties properties) {
         super(properties);
-        this.balls = balls;
+        this.flour = flour;
+        this.shape = shape;
+        this.big = big;
+    }
+
+    public Flour getFlour() {
+        return flour;
+    }
+
+    public DoughShape getShape() {
+        return shape;
+    }
+
+    public boolean isBig() {
+        return big;
     }
 
     /** How many balls of dough went into one of these. */
     public int getBalls() {
-        return balls;
+        return shape.getBalls(big);
     }
 
     @Override
     public Component getName(ItemStack stack) {
-        return DoughTraits.name(stack, super.getName(stack));
+        return Bake.of(stack).describe(DoughTraits.name(stack, super.getName(stack)));
     }
 
     @Override
@@ -41,6 +61,12 @@ public class BreadItem extends Item {
         FoodProperties food = stack.get(DataComponents.FOOD);
         if (food != null) {
             tooltip.add(describe(food).copy().withStyle(ChatFormatting.GRAY));
+        }
+        if (Bake.of(stack) != Bake.GOLDEN) {
+            tooltip.add(Component.translatable("tooltip.bakersbounty.bake").withStyle(ChatFormatting.GRAY));
+        }
+        if (stack.has(Foodways.SLICES)) {
+            tooltip.add(Component.translatable("tooltip.bakersbounty.slices", stack.get(Foodways.SLICES)).withStyle(ChatFormatting.GRAY));
         }
         if (Rustic.is(stack)) {
             tooltip.add(Component.translatable("tooltip.bakersbounty.rustic").withStyle(ChatFormatting.GRAY));

@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
+import java.util.Arrays;
 import java.util.List;
 
 /** The dough the shaping wheel is open for. */
@@ -25,7 +26,18 @@ public interface ShapingTarget {
         static final Choice TWIST = new Choice(DoughShape.TWIST, false);
         static final Choice FLATBREAD = new Choice(DoughShape.FLATBREAD, false);
         static final Choice BIG_FLATBREAD = new Choice(DoughShape.FLATBREAD, true);
+        static final Choice LOAF = new Choice(DoughShape.LOAF, false);
         static final Choice BALL = new Choice(DoughShape.BALL, false);
+
+        /** Those of these that this many balls are enough for. */
+        static List<Choice> fitting(int balls, Choice... choices) {
+            return Arrays.stream(choices).filter(choice -> choice.getBalls() <= Math.max(1, balls)).toList();
+        }
+
+        /** How many balls one of these takes. */
+        int getBalls() {
+            return shape.getBalls(big);
+        }
 
         Component getName() {
             return big ? Component.translatable("dough_shape.bakersbounty.big_flatbread") : shape.getName();
@@ -57,9 +69,7 @@ public interface ShapingTarget {
         @Override
         public List<Choice> getChoices() {
             int balls = getDough().getItem() instanceof DoughItem dough ? dough.getBalls() * getDough().getCount() : 0;
-            return balls >= DoughShaping.BALLS_PER_BIG_FLATBREAD
-                    ? List.of(Choice.TWIST, Choice.BIG_FLATBREAD, Choice.FLATBREAD)
-                    : List.of(Choice.TWIST, Choice.FLATBREAD);
+            return Choice.fitting(balls, Choice.TWIST, Choice.LOAF, Choice.BIG_FLATBREAD, Choice.FLATBREAD);
         }
 
         @Override
@@ -96,9 +106,8 @@ public interface ShapingTarget {
         @Override
         public List<Choice> getChoices() {
             DoughBlockEntity dough = find();
-            return dough != null && dough.getBalls() >= DoughShaping.BALLS_PER_BIG_FLATBREAD
-                    ? List.of(Choice.TWIST, Choice.BIG_FLATBREAD, Choice.BALL, Choice.FLATBREAD)
-                    : List.of(Choice.TWIST, Choice.BALL, Choice.FLATBREAD);
+            return Choice.fitting(dough == null ? 0 : dough.getBalls(),
+                    Choice.TWIST, Choice.LOAF, Choice.BALL, Choice.BIG_FLATBREAD, Choice.FLATBREAD);
         }
 
         @Override

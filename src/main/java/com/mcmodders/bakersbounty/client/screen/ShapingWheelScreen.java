@@ -1,9 +1,11 @@
 package com.mcmodders.bakersbounty.client.screen;
 
 import com.mcmodders.bakersbounty.client.screen.ShapingTarget.Choice;
+import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughShaping;
 import com.mcmodders.bakersbounty.dough.Rustic;
 import com.mcmodders.bakersbounty.items.BreadItem;
+import com.mcmodders.bakersbounty.registry.ModRecipes;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -18,12 +20,14 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import org.joml.Matrix4f;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * The wheel for shaping dough, in the hand or on a block. Opens while use is held: point at a shape and let go to pick it.
@@ -177,20 +181,26 @@ public class ShapingWheelScreen extends Screen {
         int sticks = plan.sticksPerDough();
         if (target.isCurrent(choice)) {
             graphics.drawCenteredString(font, Component.translatable("screen.bakersbounty.shaping.same"), x, y + 12, TEXT_MUTED);
-        } else if (!plan.isPossible() && sticks > 0) {
+        } else if (!plan.isPossible() && sticks == 0) {
+            graphics.drawCenteredString(font, Component.translatable("screen.bakersbounty.shaping.uneven", choice.getBalls()), x, y + 12, TEXT_PROBLEM);
+        } else if (!plan.isPossible()) {
             graphics.drawCenteredString(font, sticks == 1
                     ? Component.translatable("screen.bakersbounty.shaping.needs_stick")
                     : Component.translatable("screen.bakersbounty.shaping.needs_sticks", sticks), x, y + 12, TEXT_PROBLEM);
         } else if (plan.sticksUsed() > 0) {
             Component cost = Component.translatable("screen.bakersbounty.shaping.uses", plan.sticksUsed(), Items.STICK.getDescription());
             graphics.drawCenteredString(font, cost, x, y + 12, TEXT_MUTED);
+        } else if (choice.shape() != DoughShape.BALL) {
+            graphics.drawCenteredString(font, choice.shape().getBakingPlace(), x, y + 12, TEXT_MUTED);
         }
     }
 
     /** What the bread baked from this dough does for the player. Asks the recipe, so it is always right. */
     private Component describeBread(ItemStack dough) {
         SingleRecipeInput input = new SingleRecipeInput(dough);
-        return minecraft.level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, input, minecraft.level)
+        return Stream.<RecipeType<? extends AbstractCookingRecipe>>of(RecipeType.CAMPFIRE_COOKING, ModRecipes.OVEN_BAKING_TYPE.get())
+                .flatMap(type -> minecraft.level.getRecipeManager().getRecipeFor(type, input, minecraft.level).stream())
+                .findFirst()
                 .map(recipe -> recipe.value().assemble(input, minecraft.level.registryAccess()).get(DataComponents.FOOD))
                 .map(BreadItem::describe)
                 .orElse(Component.translatable("screen.bakersbounty.shaping.unshaped"));

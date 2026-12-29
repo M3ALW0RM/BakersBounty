@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bakersbounty:item/gritty_loaf",
+    "layer1": "bakersbounty:item/flecks_loaf_1",
+    "layer2": "bakersbounty:item/flecks_loaf_2",
+    "layer3": "bakersbounty:item/bake_loaf"
+  }
+}

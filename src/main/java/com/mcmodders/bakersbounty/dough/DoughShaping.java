@@ -11,8 +11,6 @@ import net.minecraft.world.item.Items;
 /** The rules for shaping dough by hand. The wheel uses them to preview, and the server to do the work. */
 public final class DoughShaping {
 
-    public static final int BALLS_PER_BIG_FLATBREAD = 4;
-
     /**
      * What shaping the held stack would do.
      *
@@ -34,7 +32,7 @@ public final class DoughShaping {
     private DoughShaping() {
     }
 
-    /** Plans shaping the whole stack, or as much of it as there are sticks for or as makes whole big flatbreads. */
+    /** Plans shaping the whole stack, or as much of it as there are sticks for or as comes out even. */
     public static Plan plan(Player player, ItemStack stack, DoughShape shape, boolean big) {
         if (!(stack.getItem() instanceof DoughItem dough) || shape == DoughShape.BALL || big && shape != DoughShape.FLATBREAD) {
             return Plan.NONE;
@@ -47,7 +45,7 @@ public final class DoughShaping {
 
         // Counted in balls, since both the held dough and the result can be big
         int perDough = dough.getBalls();
-        int perResult = big ? BALLS_PER_BIG_FLATBREAD : 1;
+        int perResult = shape.getBalls(big);
         boolean freeSticks = player.hasInfiniteMaterials();
         int used = stack.getCount();
         int sticksPerDough = 0;
@@ -69,11 +67,14 @@ public final class DoughShaping {
      * Balls are the way to carry it off and shape it later.
      */
     public static Plan plan(Player player, DoughBlockEntity dough, DoughShape shape, boolean big) {
-        if (!dough.canShape() || big && (shape != DoughShape.FLATBREAD || dough.getBalls() < BALLS_PER_BIG_FLATBREAD)) {
+        if (!dough.canShape() || big && shape != DoughShape.FLATBREAD) {
             return Plan.NONE;
         }
 
         ItemStack result = dough.getDough(shape, big);
+        if (dough.getBalls() % shape.getBalls(big) != 0) {
+            return new Plan(0, result, 0, 0, 0, 0);
+        }
         int sticks = shape == DoughShape.TWIST ? dough.getBalls() : 0;
         boolean freeSticks = player.hasInfiniteMaterials();
         boolean possible = freeSticks || player.getInventory().countItem(Items.STICK) >= sticks;

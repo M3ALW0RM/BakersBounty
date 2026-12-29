@@ -50,8 +50,9 @@ public class MealClient {
         if (setting != null) {
             int spot = setting.getFoodNear(hit.getLocation());
             if (spot >= 0 && setting.canBite(spot)) {
-                return List.of(setting.getFood(spot).getHoverName(), Component.translatable("overlay.foodways.meal.bites",
-                        SettingBlockEntity.BITES - setting.getBites(spot), SettingBlockEntity.BITES));
+                return List.of(setting.getFood(spot).getHoverName(), Component.translatable(
+                        setting.getFood(spot).has(Foodways.SLICES) ? "overlay.foodways.meal.slices" : "overlay.foodways.meal.bites",
+                        setting.getMaxBites(spot) - setting.getBites(spot), setting.getMaxBites(spot)));
             }
         }
 

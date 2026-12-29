@@ -1,0 +1,13 @@
+{
+  "type": "bakersbounty:oven_baking",
+  "category": "food",
+  "cookingtime": 240,
+  "experience": 0.0,
+  "ingredient": {
+    "item": "bakersbounty:small_gritty_flat_dough"
+  },
+  "result": {
+    "count": 1,
+    "id": "bakersbounty:small_gritty_flat_bread"
+  }
+}

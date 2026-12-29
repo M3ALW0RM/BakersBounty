@@ -97,9 +97,17 @@ Blocks that need state go in `blocks/`, block entities in `blockentities/`. The 
 
 `DoughBlock` has no item: `FlourItem` places it, and it drops its own contents. `DoughBlockEntity` holds the steps (flour, water, kneads, shape) and counts in balls. It sends clients the last action and its age, which `DoughBlockEntityRenderer` animates.
 
-Dough carries its traits in data components: `rustic` if it was shaped before it was smooth, and `foodways:dish` if anything was added to the flour. Whatever turns dough into another item must copy them with `DoughTraits.of(from).applyTo(to)`, and dough recipes must use `DoughBakingRecipe`, or the bread loses them.
+Dough carries its traits in data components: `rustic` if it was shaped before it was smooth, and `foodways:dish` if anything was added to the flour. Whatever turns dough into another item must copy them with `DoughTraits.of(from).applyTo(to)`, and dough recipes must use `DoughBakingRecipe` or `OvenBakingRecipe`, or the bread loses them.
 
 `DoughOverlay` previews what an ingredient adds. It asks the same `getProblemAdding` as the server does, so keep the rules there.
+
+### Stone Oven
+
+`StoneOvenBlockEntity` holds the fuel, the heat and up to four things on the floor (`Loaf`). Its `tick` runs the same on both sides, so browning is smooth without updates; the server syncs whenever something happens. `StoneOvenBlock` turns world positions into oven positions (mouth at -z, fire at +z) and has a hollow shape, so the player can aim at what is inside. What bakes is the recipe type `bakersbounty:oven_baking` (`OvenBakingRecipe`), whose time is until golden by a hot fire.
+
+`Bake` is how far bread is baked: soft, golden or crusty. Golden is plain bread, with no component. The others set `foodways:variety`, which is what makes a meal count them as different foods. Baking color changes no food values. Bread in the oven never burns or gets lost.
+
+`Breads` and `Boxes` draw dough and bread for every renderer. A food with `foodways:slices` is cut at the table, and `SettingRenderer.register` lets a mod draw its food in 3D there.
 
 ### Candle Meals
 
@@ -144,6 +152,8 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Candle meals: set food around an unlit candle, light it, eat in bites, effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
+| Round loaf (2 balls, on the shaping wheel, 6 slices at a meal). Bakes only in a stone oven | First version, to be judged by playing |
+| Stone oven: one block, no menu. Logs, charcoal or coal; bread placed and taken by hand where the player aims, faster by the fire; soft, golden, crusty | First version, to be judged by playing |
 | Bowl of Water (use a vanilla bowl on a water source; for dough only, 4 uses, refillable) | Implemented |
 | QuernRecipe custom recipe type | Implemented |
 | SwapLootModifier (grass → einkorn seeds) | Implemented |
@@ -151,5 +161,5 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Wheat threshing recipe | Implemented (shapeless) |
 | Sickle, sheaves, stooks and sun drying | Implemented |
 | Swappable millstones | Not yet started (quern always has one) |
-| Kneading Table, bread shapes, Fare, freshness | Not yet started |
-| Mill, Bread Oven, Sourdough Starter | Not yet started |
+| Kneading Table, more bread shapes, freshness | Not yet started |
+| Mill, yeast, scoring, cooling racks, Sourdough Starter | Not yet started |
