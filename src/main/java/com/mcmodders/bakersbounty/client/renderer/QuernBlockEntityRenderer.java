@@ -57,12 +57,8 @@ public class QuernBlockEntityRenderer implements BlockEntityRenderer<QuernBlockE
         BakedModel millstoneModel = Minecraft.getInstance().getModelManager()
                 .getModel(ModelResourceLocation.standalone(MILLSTONE_TOP_RL));
 
-        float facingAngle = switch (facing) {
-            case SOUTH -> 180f;
-            case WEST -> 270f;
-            case EAST -> 90f;
-            default -> 0f;
-        };
+        // Blockstates turn models clockwise and the pose stack turns them counterclockwise
+        float facingAngle = 180f - facing.toYRot();
 
         // One 360° rotation per click, driven by how long ago the last grind happened
         float spinAngle = 0f;
