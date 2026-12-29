@@ -1,0 +1,75 @@
+package com.mcmodders.foodways.client;
+
+import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.meal.MealReading;
+import com.mcmodders.foodways.meal.Meals;
+import com.mcmodders.foodways.meal.SettingBlockEntity;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Draws food on the table, and shows what a meal would do before the candle is lit. */
+@EventBusSubscriber(modid = Foodways.MODID, value = Dist.CLIENT)
+public class MealClient {
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(Foodways.SETTING_ENTITY.get(), SettingRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, Foodways.id("meal"), MealClient::render);
+    }
+
+    private static void render(GuiGraphics graphics, DeltaTracker delta) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (OverlayPanel.isAvailable(minecraft) && minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+            OverlayPanel.draw(graphics, getLines(minecraft, hit));
+        }
+    }
+
+    private static List<Component> getLines(Minecraft minecraft, BlockHitResult hit) {
+        Level level = minecraft.level;
+        SettingBlockEntity setting = level.getBlockEntity(hit.getBlockPos()) instanceof SettingBlockEntity found ? found : null;
+        if (setting != null) {
+            int spot = setting.getFoodNear(hit.getLocation());
+            if (spot >= 0 && setting.canBite(spot)) {
+                return List.of(setting.getFood(spot).getHoverName(), Component.translatable("overlay.foodways.meal.bites",
+                        SettingBlockEntity.BITES - setting.getBites(spot), SettingBlockEntity.BITES));
+            }
+        }
+
+        ItemStack held = minecraft.player.getMainHandItem();
+        BlockPos place = Meals.getPlaceFor(minecraft.player, held, hit);
+        BlockPos pos = place != null ? place : hit.getBlockPos();
+        if (place == null && setting == null && !Meals.isUnlitCandle(level.getBlockState(pos))) {
+            return List.of();
+        }
+        BlockPos candle = Meals.findUnlitCandle(level, pos);
+        if (candle == null) {
+            return List.of();
+        }
+        List<ItemStack> spread = new ArrayList<>();
+        Meals.findSettings(level, candle).forEach(near -> spread.addAll(near.getFoods()));
+        if (place != null) {
+            spread.add(held);
+        }
+        return spread.isEmpty() ? List.of() : Meals.preview(MealReading.of(spread, 1));
+    }
+}
