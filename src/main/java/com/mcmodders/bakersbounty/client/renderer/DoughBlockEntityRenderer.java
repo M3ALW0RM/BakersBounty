@@ -268,15 +268,16 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
         float lift = dough.getBlend().getLift();
         boxes.color = color;
         float risen = dough.getRisen();
-        float puff = Breads.getPuff(risen);
+        float flat = Breads.getFlatHeight(dough.isBig(), risen, 0);
+        float flatRadius = Breads.FLAT_DOUGH_RADIUS[dough.isBig() ? 1 : 0];
 
         if (dough.isBig()) {
-            Breads.flatten(boxes, 0, 0, getLumpRadius(dough, balls), getLumpHeight(dough, balls), 0.4F, 0.08F * puff, spread);
+            Breads.flatten(boxes, 0, 0, getLumpRadius(dough, balls), getLumpHeight(dough, balls), flatRadius, flat, spread);
             // The same pieces as on the small ones, over four times the room
             for (int i = 0; i < 4; i++) {
                 float angle = Mth.PI * 0.25F + i * Mth.HALF_PI;
                 Breads.flecks(dough.getAdditions(), boxes, Mth.cos(angle) * 0.18F * spread, Mth.sin(angle) * 0.18F * spread,
-                        Mth.lerp(spread, 0.08F, 0.17F), Mth.lerp(spread, getLumpHeight(dough, balls), 0.08F * puff), i * 20);
+                        Mth.lerp(spread, 0.08F, 0.17F), Mth.lerp(spread, getLumpHeight(dough, balls), flat), i * 20);
             }
             return;
         }
@@ -316,8 +317,8 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
                 float x = Mth.cos(angle) * distance * spread;
                 float z = Mth.sin(angle) * distance * spread;
                 boxes.sprite = texture;
-                Breads.flatten(boxes, x, z, startRadius, startHeight, 0.18F, 0.055F * puff, spread);
-                Breads.flecks(dough.getAdditions(), boxes, x, z, Mth.lerp(spread, startRadius, 0.18F) * 0.75F, Mth.lerp(spread, startHeight, 0.055F * puff), i * 20);
+                Breads.flatten(boxes, x, z, startRadius, startHeight, flatRadius, flat, spread);
+                Breads.flecks(dough.getAdditions(), boxes, x, z, Mth.lerp(spread, startRadius, flatRadius) * 0.75F, Mth.lerp(spread, startHeight, flat), i * 20);
             }
         }
     }

@@ -67,7 +67,7 @@ public class ClientEvents {
         event.registerBlockEntityRenderer(ModBlockEntities.DOUGH.get(), DoughBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STARTER.get(), StarterRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STONE_OVEN.get(), StoneOvenRenderer::new);
-        StoneOvenRenderer.registerLoaves();
+        StoneOvenRenderer.registerBreads();
         ItemBlockRenderTypes.setRenderLayer(ModBlocks.QUERN.get(), RenderType.cutout());
     }
 

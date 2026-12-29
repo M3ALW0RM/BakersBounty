@@ -236,7 +236,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
                     double x = getSpotX(spot);
                     double z = getSpotZ(spot);
                     double radius = isWholeFloor(spot) ? 0.35 : 0.17;
-                    double height = loaves[spot].getDoughItem().getShape() == DoughShape.LOAF ? 0.24 : 0.08;
+                    double height = loaves[spot].getDoughItem().getShape() == DoughShape.LOAF ? 0.2 : 0.07;
                     outline = Shapes.or(outline, StoneOvenBlock.box(getFacing(), x - radius, StoneOvenBlock.FLOOR, z - radius,
                             x + radius, StoneOvenBlock.FLOOR + height, z + radius));
                 }
