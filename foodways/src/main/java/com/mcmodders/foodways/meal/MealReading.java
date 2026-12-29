@@ -18,8 +18,9 @@ import java.util.Set;
  *
  * @param foods  how many different foods there are
  * @param eaters how many players eat them
+ * @param snack  whether this is for a player who was full all along and only tasted, which halves the time
  */
-public record MealReading(MealKind kind, int foods, int eaters) {
+public record MealReading(MealKind kind, int foods, int eaters, boolean snack) {
 
     public static final int MINUTES_PER_FOOD = 2;
     public static final int MINUTES_PER_COMPANION = 1;
@@ -33,20 +34,26 @@ public record MealReading(MealKind kind, int foods, int eaters) {
             different.add(getSameness(food));
             hot |= isHot(food);
         }
-        return new MealReading(hot ? MealKind.HOT_SUPPER : MealKind.COLD_MEAL, different.size(), eaters);
+        return new MealReading(hot ? MealKind.HOT_SUPPER : MealKind.COLD_MEAL, different.size(), eaters, false);
     }
 
     public static boolean isHot(ItemStack food) {
         return food.is(Foodways.HOT_FOODS);
     }
 
-    public int minutes() {
-        return foods == 0 ? 0 : MINUTES_PER_FOOD * Math.min(foods, MAX_FOODS)
+    /** The same meal, for a player who only snacks at it or not. */
+    public MealReading withSnack(boolean snack) {
+        return new MealReading(kind, foods, eaters, snack);
+    }
+
+    public int seconds() {
+        int minutes = foods == 0 ? 0 : MINUTES_PER_FOOD * Math.min(foods, MAX_FOODS)
                 + MINUTES_PER_COMPANION * Math.clamp(eaters - 1, 0, MAX_COMPANIONS);
+        return minutes * 60 / (snack ? 2 : 1);
     }
 
     /** Equal for foods that count as the same. Breads differ by what is in them and how they were baked, not by shape or flour. */
-    private static Object getSameness(ItemStack food) {
+    static Object getSameness(ItemStack food) {
         Set<Item> additions = new HashSet<>();
         Dish dish = food.get(Foodways.DISH);
         if (dish != null) {

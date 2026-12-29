@@ -69,6 +69,7 @@ Every texture, model, icon, sound or other art asset in this repository that was
 | `src/main/java/com/mcmodders/bakersbounty/client/ClientEvents.java`, `src/main/java/com/mcmodders/bakersbounty/dough/Grain.java` | The golden color laid over dough and bread icons and blocks with einkorn in them | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Colored while the game runs. The textures, some of them Benji's, are unchanged. | No |
 | `src/main/java/com/mcmodders/bakersbounty/client/renderer/`: `DoughBlockEntityRenderer.java`, `StoneOvenRenderer.java`, `Breads.java` | Edited: flour of two colors in the pile that blends while kneading, softer dough, and lower loaves | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Built from boxes in code. | No |
 | `docs/assets/updates/einkorn-and-wheat/`: `blending.mp4`, `blending.jpg`, `loaves.jpg` | Pictures and a clip for the update page | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Recorded in the game with the mod installed, in a scene Claude built from Minecraft blocks and controlled with a script. Nothing was painted or generated. | No |
+| `docs/assets/updates/snack-when-full/snack.jpg` | Picture for the update page | Claude Opus 5.6 | 2026-12-29 | Same commit as this row | Taken in the game with the mod installed, in a scene Claude built from Minecraft blocks and controlled with a script. Nothing was painted or generated. | No |
 
 ## Everything else
 

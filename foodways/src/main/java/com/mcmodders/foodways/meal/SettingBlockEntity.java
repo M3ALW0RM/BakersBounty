@@ -99,6 +99,12 @@ public class SettingBlockEntity extends BlockEntity {
         return spot >= 0 && !foods.get(spot).isEmpty() && (inMeal || bites[spot] > 0);
     }
 
+    /** Whether the player is hungry enough for this food, by Minecraft's own rule. Some foods always go down, such as golden apples. */
+    public boolean canFeed(Player player, int spot) {
+        FoodProperties properties = foods.get(spot).getFoodProperties(player);
+        return player.canEat(properties != null && properties.canAlwaysEat());
+    }
+
     public Vec3 getCenter(int spot) {
         return Vec3.atLowerCornerOf(worldPosition).add(getX(spot), 0, getZ(spot));
     }
@@ -166,13 +172,21 @@ public class SettingBlockEntity extends BlockEntity {
         changed();
     }
 
-    /** One bite feeds its share of the food to this player. The last one leaves the bowl, stick or bottle. */
-    public void bite(Player player, int spot) {
+    /**
+     * One bite feeds its share of the food to this player. The last one leaves the bowl, stick or bottle.
+     *
+     * @return whether the player took it. A full one can only taste each different food once, during a meal.
+     */
+    public boolean bite(Player player, int spot) {
         long now = level.getGameTime();
         if (now - bittenAt[spot] < BITE_COOLDOWN) {
-            return;
+            return false;
         }
         ItemStack food = foods.get(spot);
+        if (!canFeed(player, spot) && !Meals.canTaste(level, worldPosition, player, food)) {
+            return false;
+        }
+        boolean hungry = player.canEat(false);
         FoodProperties properties = food.getFoodProperties(player);
         int maxBites = getMaxBites(spot);
         int before = bites[spot]++;
@@ -188,17 +202,17 @@ public class SettingBlockEntity extends BlockEntity {
         }
         play(food.getEatingSound(), 0.6F, 0.9F + level.random.nextFloat() * 0.3F);
 
-        boolean finished = bites[spot] >= maxBites;
-        if (finished) {
+        if (bites[spot] >= maxBites) {
             foods.set(spot, ItemStack.EMPTY);
             bites[spot] = 0;
             finish(player, food.copy(), properties);
         }
-        Meals.onBite(level, worldPosition, player, finished ? food : ItemStack.EMPTY);
+        Meals.onBite(level, worldPosition, player, food, hungry);
         // Finishing it can have removed the block, for instance by teleporting or a mod's effect
         if (!isRemoved()) {
             changed();
         }
+        return true;
     }
 
     /** Lets the item do whatever else eating it does. The bites already fed the player. */

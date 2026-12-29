@@ -81,10 +81,11 @@ public class SettingBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
         if (setting.canBite(spot)) {
-            if (!level.isClientSide) {
-                setting.bite(player, spot);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            boolean fed = setting.canFeed(player, spot);
+            boolean bitten = !level.isClientSide && setting.bite(player, spot);
+            // Only the server knows what a full player has tasted, so it swings the arm for a taste. A refused bite is
+            // still handled, so that the click doesn't use what is in the hand
+            return (level.isClientSide ? fed : bitten && !fed) ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
         }
         if (player.getMainHandItem().isEmpty() && player.mayBuild()) {
             if (!level.isClientSide) {

@@ -12,7 +12,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /** The effect of each kind of meal. Only a meal gives these: food on its own just feeds. */
 public final class MealEffects {
 
-    private static final int TICKS_PER_MINUTE = 60 * 20;
+    private static final int TICKS_PER_SECOND = 20;
     private static final int HEAL_INTERVAL = 200;
 
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, Foodways.MODID);
@@ -42,7 +42,7 @@ public final class MealEffects {
 
     /** Gives the effect of this meal in place of any other kind. It never shortens the same kind. */
     public static void give(LivingEntity eater, MealReading meal) {
-        if (meal.minutes() == 0) {
+        if (meal.seconds() == 0) {
             return;
         }
         for (MealKind kind : MealKind.values()) {
@@ -50,7 +50,7 @@ public final class MealEffects {
                 eater.removeEffect(kind.getEffect());
             }
         }
-        eater.addEffect(new MobEffectInstance(meal.kind().getEffect(), meal.minutes() * TICKS_PER_MINUTE, 0, false, false, true));
+        eater.addEffect(new MobEffectInstance(meal.kind().getEffect(), meal.seconds() * TICKS_PER_SECOND, 0, false, false, true));
     }
 
     private static class MealEffect extends MobEffect {

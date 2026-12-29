@@ -125,7 +125,7 @@ A loaf needs starter (`DoughShaping.needsStarter`), so loaf dough has the `risen
 
 ### Candle Meals
 
-The `meal/` package of Foodways. A meal has a host, which is Minecraft's own candle or campfire. `Meals` handles the clicks, starts a meal when a candle is lit with food in reach or a campfire is used with an empty hand, and ends it. The candle goes out at the end; the campfire burns on, because it also bakes, and never starts a meal by being lit. `SettingBlock` is the food on one block, in four spots; it has no item and drops what nobody has bitten. `MealReading` holds the rules for kind and length, for the preview and the meal both. Running meals are not saved: after a restart the food is still there and the meal is started again by hand. Hot foods are the item tag `foodways:hot_foods`, and breads are `c:foods/bread`.
+The `meal/` package of Foodways. A meal has a host, which is Minecraft's own candle or campfire. `Meals` handles the clicks, starts a meal when a candle is lit with food in reach or a campfire is used with an empty hand, and ends it. The candle goes out at the end; the campfire burns on, because it also bakes, and never starts a meal by being lit. `SettingBlock` is the food on one block, in four spots; it has no item and drops what nobody has bitten. `MealReading` holds the rules for kind and length, for the preview and the meal both. Food on the table follows Minecraft's own hunger check (`SettingBlockEntity.canFeed`). A full player can snack: one bite of each different food, for half the effect time (`MealReading.snack`), and the meal counts foods tasted, not finished. Running meals are not saved: after a restart the food is still there and the meal is started again by hand. Hot foods are the item tag `foodways:hot_foods`, and breads are `c:foods/bread`.
 
 ### Client / Server Split
 
@@ -164,7 +164,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Dough by hand on any solid block (`DoughBlock`): heap flour (3 per click, up to 4 balls), pour water, knead with an empty hand (3 to 6 presses, by grain; stopping early makes rustic bread: more filling, slower to eat), hold use to shape or take it as balls, pick up. The only way to make dough: it has no crafting recipe | Implemented |
 | Ingredients in dough: up to 2, dropped into the well before kneading, vanilla items only. Starter doesn't count as one. No meat or fish. New plants wait for Benji | Implemented |
 | Foodways: ingredient data and flavors as taste | Implemented |
-| Meals: set food around an unlit candle and light it, or around a campfire and use it with an empty hand, eat in bites, effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
+| Meals: set food around an unlit candle and light it, or around a campfire and use it with an empty hand, eat in bites (when full, one bite of each food for half the effect time), effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |
