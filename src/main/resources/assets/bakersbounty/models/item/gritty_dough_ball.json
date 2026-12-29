@@ -1,6 +1,8 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "bakersbounty:item/gritty_dough_ball"
+    "layer0": "bakersbounty:item/gritty_dough_ball",
+    "layer1": "bakersbounty:item/flecks_ball_1",
+    "layer2": "bakersbounty:item/flecks_ball_2"
   }
 }

@@ -1,6 +1,6 @@
 package com.mcmodders.bakersbounty.recipes;
 
-import com.mcmodders.bakersbounty.dough.Rustic;
+import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.registry.ModRecipes;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
@@ -10,7 +10,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 
-/** A campfire recipe where rustic dough bakes into rustic bread. A plain one would lose that. */
+/** A campfire recipe where the bread keeps the traits of its dough. A plain one would lose them. */
 public class DoughBakingRecipe extends CampfireCookingRecipe {
 
     public DoughBakingRecipe(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result,
@@ -20,8 +20,7 @@ public class DoughBakingRecipe extends CampfireCookingRecipe {
 
     @Override
     public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
-        ItemStack bread = super.assemble(input, registries);
-        return Rustic.is(input.item()) ? Rustic.make(bread) : bread;
+        return DoughTraits.of(input.item()).applyTo(super.assemble(input, registries));
     }
 
     @Override

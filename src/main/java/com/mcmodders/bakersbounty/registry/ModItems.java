@@ -3,6 +3,7 @@ package com.mcmodders.bakersbounty.registry;
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.dough.DoughItem;
 import com.mcmodders.bakersbounty.dough.DoughShape;
+import com.mcmodders.bakersbounty.dough.DoughShaping;
 import com.mcmodders.bakersbounty.dough.Flour;
 import com.mcmodders.bakersbounty.items.BreadItem;
 import com.mcmodders.bakersbounty.items.EinkornSeedItem;
@@ -52,14 +53,14 @@ public class ModItems {
     public static final DeferredItem<Item> GRITTY_TWIST_DOUGH = ITEMS.register("gritty_twist_dough",
             () -> new DoughItem(Flour.GRITTY, DoughShape.TWIST, false, new Item.Properties()));
     public static final DeferredItem<Item> SMALL_GRITTY_FLATBREAD = ITEMS.registerItem(
-            "small_gritty_flat_bread", BreadItem::new,
+            "small_gritty_flat_bread", properties -> new BreadItem(1, properties),
             new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.4F).build()));
     public static final DeferredItem<Item> GRITTY_FLATBREAD = ITEMS.registerItem(
-            "gritty_flat_bread", BreadItem::new,
+            "gritty_flat_bread", properties -> new BreadItem(DoughShaping.BALLS_PER_BIG_FLATBREAD, properties),
             new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(20).saturationModifier(0.4F).build()));
     // Feeds a little less than a small flatbread, but is eaten twice as fast. The stick comes back
     public static final DeferredItem<Item> GRITTY_TWIST = ITEMS.registerItem(
-            "gritty_twist", BreadItem::new,
+            "gritty_twist", properties -> new BreadItem(1, properties),
             new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.5F)
                     .fast().usingConvertsTo(Items.STICK).build()));
 
@@ -72,13 +73,13 @@ public class ModItems {
     public static final DeferredItem<Item> COARSE_TWIST_DOUGH = ITEMS.register("coarse_twist_dough",
             () -> new DoughItem(Flour.COARSE, DoughShape.TWIST, false, new Item.Properties()));
     public static final DeferredItem<Item> SMALL_COARSE_FLATBREAD = ITEMS.registerItem(
-            "small_coarse_flat_bread", BreadItem::new,
+            "small_coarse_flat_bread", properties -> new BreadItem(1, properties),
             new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.4F).build()));
     public static final DeferredItem<Item> COARSE_FLATBREAD = ITEMS.registerItem(
-            "coarse_flat_bread", BreadItem::new,
+            "coarse_flat_bread", properties -> new BreadItem(DoughShaping.BALLS_PER_BIG_FLATBREAD, properties),
             new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(20).saturationModifier(0.48F).build()));
     public static final DeferredItem<Item> COARSE_TWIST = ITEMS.registerItem(
-            "coarse_twist", BreadItem::new,
+            "coarse_twist", properties -> new BreadItem(1, properties),
             new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.5F)
                     .fast().usingConvertsTo(Items.STICK).build()));
 

@@ -1,0 +1,27 @@
+package com.mcmodders.bakersbounty.datagen;
+
+import com.mcmodders.bakersbounty.dough.Flour;
+import com.mcmodders.foodways.FoodIngredient;
+import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.Part;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.neoforged.neoforge.common.data.DataMapProvider;
+
+import java.util.concurrent.CompletableFuture;
+
+/** Tells Foodways what our ingredients bring to a dish. */
+public class ModDataMapProvider extends DataMapProvider {
+
+    public ModDataMapProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void gather(HolderLookup.Provider registries) {
+        for (Flour flour : Flour.values()) {
+            builder(Foodways.INGREDIENT).add(flour.getItem().builtInRegistryHolder(), FoodIngredient.plain(Part.BASE, 1), false);
+        }
+    }
+}

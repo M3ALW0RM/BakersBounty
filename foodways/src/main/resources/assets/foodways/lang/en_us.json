@@ -1,0 +1,20 @@
+{
+  "flavor.foodways.sweet": "Sweet",
+  "flavor.foodways.salty": "Salty",
+  "flavor.foodways.sour": "Sour",
+  "flavor.foodways.spicy": "Spicy",
+  "flavor.foodways.bitter": "Bitter",
+  "flavor.foodways.none": "Plain",
+
+  "list.foodways.next": "%s, %s",
+  "list.foodways.last": "%s and %s",
+
+  "ingredient.minecraft.honey_bottle": "Honey",
+  "ingredient.minecraft.cocoa_beans": "Cocoa",
+  "ingredient.minecraft.sweet_berries": "Sweet Berry",
+  "ingredient.minecraft.glow_berries": "Glow Berry",
+  "ingredient.minecraft.melon_slice": "Melon",
+  "ingredient.minecraft.pumpkin_seeds": "Pumpkin Seed",
+  "ingredient.minecraft.melon_seeds": "Melon Seed",
+  "ingredient.minecraft.brown_mushroom": "Mushroom"
+}
