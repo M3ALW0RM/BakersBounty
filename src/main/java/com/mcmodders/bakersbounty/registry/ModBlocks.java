@@ -3,6 +3,7 @@ package com.mcmodders.bakersbounty.registry;
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.blocks.DoughBlock;
 import com.mcmodders.bakersbounty.blocks.QuernBlock;
+import com.mcmodders.bakersbounty.blocks.StoneOvenBlock;
 import com.mcmodders.bakersbounty.blocks.StookBlock;
 import com.mcmodders.bakersbounty.world.level.block.EinkornBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -31,6 +32,16 @@ public class ModBlocks {
                     .strength(3.5f)
                     .requiresCorrectToolForDrops()
                     .noOcclusion()));
+
+    public static final DeferredBlock<StoneOvenBlock> STONE_OVEN = BLOCKS.register("stone_oven",
+            () -> new StoneOvenBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(3.5f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE)
+                    .lightLevel(StoneOvenBlock::getLight)
+                    .noOcclusion()
+                    .dynamicShape()));
 
     public static final DeferredBlock<Block> WHEAT_STOOK = BLOCKS.register("wheat_stook",
             () -> new StookBlock(BlockBehaviour.Properties.of()

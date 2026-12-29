@@ -3,6 +3,7 @@
   "textures": {
     "layer0": "bakersbounty:item/small_coarse_flat_bread",
     "layer1": "bakersbounty:item/flecks_small_1",
-    "layer2": "bakersbounty:item/flecks_small_2"
+    "layer2": "bakersbounty:item/flecks_small_2",
+    "layer3": "bakersbounty:item/bake_small"
   }
 }

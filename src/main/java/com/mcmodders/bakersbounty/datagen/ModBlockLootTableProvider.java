@@ -55,6 +55,7 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         );
 
         this.dropSelf(ModBlocks.QUERN.get());
+        this.dropSelf(ModBlocks.STONE_OVEN.get());
         this.add(ModBlocks.WHEAT_STOOK.get(), block ->
                 LootTable.lootTable().withPool(applyExplosionCondition(block,
                         LootPool.lootPool()

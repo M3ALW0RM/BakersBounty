@@ -1,18 +1,22 @@
 package com.mcmodders.bakersbounty.datagen;
 
 import com.mcmodders.bakersbounty.BakersBounty;
+import com.mcmodders.bakersbounty.blockentities.StoneOvenBlockEntity;
 import com.mcmodders.bakersbounty.items.BreadItem;
+import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
-import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -45,12 +49,22 @@ public class DataGenerators {
 
         generator.addProvider(event.includeServer(), new ModDataMapProvider(packOutput, lookupProvider));
 
+        BlockTagsProvider blockTags = generator.addProvider(event.includeServer(),
+                new BlockTagsProvider(packOutput, lookupProvider, BakersBounty.MODID, event.getExistingFileHelper()) {
+            @Override
+            protected void addTags(HolderLookup.Provider registries) {
+                // Without this a pickaxe is slow, and the block doesn't drop
+                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.QUERN.get(), ModBlocks.STONE_OVEN.get());
+            }
+        });
+
         generator.addProvider(event.includeServer(), new ItemTagsProvider(packOutput, lookupProvider,
-                CompletableFuture.completedFuture(TagsProvider.TagLookup.empty()), BakersBounty.MODID, event.getExistingFileHelper()) {
+                blockTags.contentsGetter(), BakersBounty.MODID, event.getExistingFileHelper()) {
             @Override
             protected void addTags(HolderLookup.Provider registries) {
                 ModItems.ITEMS.getEntries().stream().map(DeferredHolder::get).filter(BreadItem.class::isInstance)
                         .forEach(tag(Tags.Items.FOODS_BREAD)::add);
+                tag(StoneOvenBlockEntity.FUEL).addTags(ItemTags.LOGS_THAT_BURN, ItemTags.COALS);
             }
         });
     }

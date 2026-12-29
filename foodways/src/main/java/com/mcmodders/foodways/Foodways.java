@@ -3,10 +3,13 @@ package com.mcmodders.foodways;
 import com.mcmodders.foodways.meal.MealEffects;
 import com.mcmodders.foodways.meal.SettingBlock;
 import com.mcmodders.foodways.meal.SettingBlockEntity;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -45,6 +48,21 @@ public class Foodways {
             DATA_COMPONENTS.registerComponentType("dish", builder -> builder
                     .persistent(Dish.CODEC)
                     .networkSynchronized(Dish.STREAM_CODEC));
+
+    /**
+     * Tells apart foods that are otherwise the same item, such as a soft and a crusty loaf. A meal counts them as
+     * different foods. Foods without it are all one plain kind.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> VARIETY =
+            DATA_COMPONENTS.registerComponentType("variety", builder -> builder
+                    .persistent(Codec.string(1, 64))
+                    .networkSynchronized(ByteBufCodecs.stringUtf8(64)));
+
+    /** On a food that is shared by the slice: how many slices one is cut into. Other foods take a few bites. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SLICES =
+            DATA_COMPONENTS.registerComponentType("slices", builder -> builder
+                    .persistent(ExtraCodecs.POSITIVE_INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
 
     /** Foods that make a meal a hot supper. */
     public static final TagKey<Item> HOT_FOODS = TagKey.create(Registries.ITEM, id("hot_foods"));

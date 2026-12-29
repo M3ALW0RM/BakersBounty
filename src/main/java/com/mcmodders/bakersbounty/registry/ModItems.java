@@ -3,7 +3,6 @@ package com.mcmodders.bakersbounty.registry;
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.dough.DoughItem;
 import com.mcmodders.bakersbounty.dough.DoughShape;
-import com.mcmodders.bakersbounty.dough.DoughShaping;
 import com.mcmodders.bakersbounty.dough.Flour;
 import com.mcmodders.bakersbounty.items.BreadItem;
 import com.mcmodders.bakersbounty.items.EinkornSeedItem;
@@ -12,6 +11,7 @@ import com.mcmodders.bakersbounty.items.GroundStoneItem;
 import com.mcmodders.bakersbounty.items.SheafItem;
 import com.mcmodders.bakersbounty.items.SickleItem;
 import com.mcmodders.bakersbounty.items.WaterBowlItem;
+import com.mcmodders.foodways.Foodways;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
@@ -53,14 +53,14 @@ public class ModItems {
     public static final DeferredItem<Item> GRITTY_TWIST_DOUGH = ITEMS.register("gritty_twist_dough",
             () -> new DoughItem(Flour.GRITTY, DoughShape.TWIST, false, new Item.Properties()));
     public static final DeferredItem<Item> SMALL_GRITTY_FLATBREAD = ITEMS.registerItem(
-            "small_gritty_flat_bread", properties -> new BreadItem(1, properties),
+            "small_gritty_flat_bread", properties -> new BreadItem(Flour.GRITTY, DoughShape.FLATBREAD, false, properties),
             new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.4F).build()));
     public static final DeferredItem<Item> GRITTY_FLATBREAD = ITEMS.registerItem(
-            "gritty_flat_bread", properties -> new BreadItem(DoughShaping.BALLS_PER_BIG_FLATBREAD, properties),
+            "gritty_flat_bread", properties -> new BreadItem(Flour.GRITTY, DoughShape.FLATBREAD, true, properties),
             new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(20).saturationModifier(0.4F).build()));
     // Feeds a little less than a small flatbread, but is eaten twice as fast. The stick comes back
     public static final DeferredItem<Item> GRITTY_TWIST = ITEMS.registerItem(
-            "gritty_twist", properties -> new BreadItem(1, properties),
+            "gritty_twist", properties -> new BreadItem(Flour.GRITTY, DoughShape.TWIST, false, properties),
             new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.5F)
                     .fast().usingConvertsTo(Items.STICK).build()));
 
@@ -73,15 +73,35 @@ public class ModItems {
     public static final DeferredItem<Item> COARSE_TWIST_DOUGH = ITEMS.register("coarse_twist_dough",
             () -> new DoughItem(Flour.COARSE, DoughShape.TWIST, false, new Item.Properties()));
     public static final DeferredItem<Item> SMALL_COARSE_FLATBREAD = ITEMS.registerItem(
-            "small_coarse_flat_bread", properties -> new BreadItem(1, properties),
+            "small_coarse_flat_bread", properties -> new BreadItem(Flour.COARSE, DoughShape.FLATBREAD, false, properties),
             new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.4F).build()));
     public static final DeferredItem<Item> COARSE_FLATBREAD = ITEMS.registerItem(
-            "coarse_flat_bread", properties -> new BreadItem(DoughShaping.BALLS_PER_BIG_FLATBREAD, properties),
+            "coarse_flat_bread", properties -> new BreadItem(Flour.COARSE, DoughShape.FLATBREAD, true, properties),
             new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(20).saturationModifier(0.48F).build()));
     public static final DeferredItem<Item> COARSE_TWIST = ITEMS.registerItem(
-            "coarse_twist", properties -> new BreadItem(1, properties),
+            "coarse_twist", properties -> new BreadItem(Flour.COARSE, DoughShape.TWIST, false, properties),
             new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.5F)
                     .fast().usingConvertsTo(Items.STICK).build()));
+
+    // A round loaf takes two balls and only bakes in an oven. It is worth more there than as two flatbreads, and is
+    // cut into slices at a meal. Stacks to 32, so a slot holds the same bread as any other shape.
+    public static final int SLICES_PER_LOAF = 6;
+    public static final DeferredItem<Item> GRITTY_LOAF_DOUGH = ITEMS.register("gritty_loaf_dough",
+            () -> new DoughItem(Flour.GRITTY, DoughShape.LOAF, false, new Item.Properties().stacksTo(32)));
+    public static final DeferredItem<Item> COARSE_LOAF_DOUGH = ITEMS.register("coarse_loaf_dough",
+            () -> new DoughItem(Flour.COARSE, DoughShape.LOAF, false, new Item.Properties().stacksTo(32)));
+    public static final DeferredItem<Item> GRITTY_LOAF = ITEMS.register("gritty_loaf",
+            () -> new BreadItem(Flour.GRITTY, DoughShape.LOAF, false, loaf(12)));
+    public static final DeferredItem<Item> COARSE_LOAF = ITEMS.register("coarse_loaf",
+            () -> new BreadItem(Flour.COARSE, DoughShape.LOAF, false, loaf(14)));
+
+    private static Item.Properties loaf(int nutrition) {
+        return new Item.Properties().stacksTo(32).component(Foodways.SLICES, SLICES_PER_LOAF)
+                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.5F).build());
+    }
+
+    public static final DeferredItem<Item> STONE_OVEN = ITEMS.register("stone_oven",
+            () -> new BlockItem(ModBlocks.STONE_OVEN.get(), new Item.Properties()));
 
     public static final DeferredItem<Item> GRITTY_FLOUR_SAC = ITEMS.registerSimpleItem(
             "gritty_flour_sac",
@@ -126,6 +146,7 @@ public class ModItems {
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.EINKORN_SEEDS.get());
                 output.accept(ModItems.QUERN.get());
+                output.accept(ModItems.STONE_OVEN.get());
                 output.accept(ModItems.GROUND_STONE.get());
                 output.accept(ModItems.GRITTY_WHEAT_FLOUR.get());
                 output.accept(ModItems.COARSE_WHEAT_FLOUR.get());
@@ -140,12 +161,16 @@ public class ModItems {
                 output.accept(ModItems.COARSE_FLAT_DOUGH.get());
                 output.accept(ModItems.GRITTY_TWIST_DOUGH.get());
                 output.accept(ModItems.COARSE_TWIST_DOUGH.get());
+                output.accept(ModItems.GRITTY_LOAF_DOUGH.get());
+                output.accept(ModItems.COARSE_LOAF_DOUGH.get());
                 output.accept(ModItems.SMALL_GRITTY_FLATBREAD.get());
                 output.accept(ModItems.SMALL_COARSE_FLATBREAD.get());
                 output.accept(ModItems.GRITTY_FLATBREAD.get());
                 output.accept(ModItems.COARSE_FLATBREAD.get());
                 output.accept(ModItems.GRITTY_TWIST.get());
                 output.accept(ModItems.COARSE_TWIST.get());
+                output.accept(ModItems.GRITTY_LOAF.get());
+                output.accept(ModItems.COARSE_LOAF.get());
                 output.accept(ModItems.SICKLE.get());
                 output.accept(ModItems.WHEAT_SHEAF.get());
                 output.accept(ModItems.EINKORN_SHEAF.get());

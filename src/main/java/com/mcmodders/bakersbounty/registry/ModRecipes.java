@@ -2,6 +2,7 @@ package com.mcmodders.bakersbounty.registry;
 
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.recipes.DoughBakingRecipe;
+import com.mcmodders.bakersbounty.recipes.OvenBakingRecipe;
 import com.mcmodders.bakersbounty.recipes.QuernRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -25,4 +26,10 @@ public class ModRecipes {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<DoughBakingRecipe>> DOUGH_BAKING_SERIALIZER =
             RECIPE_SERIALIZERS.register("dough_baking", () -> new SimpleCookingSerializer<>(DoughBakingRecipe::new, 600));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<OvenBakingRecipe>> OVEN_BAKING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("oven_baking", () -> new SimpleCookingSerializer<>(OvenBakingRecipe::new, 500));
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<OvenBakingRecipe>> OVEN_BAKING_TYPE =
+            RECIPE_TYPES.register("oven_baking", RecipeType::simple);
 }

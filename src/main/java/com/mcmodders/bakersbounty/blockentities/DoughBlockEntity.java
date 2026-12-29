@@ -175,7 +175,7 @@ public class DoughBlockEntity extends BlockEntity {
     /** All of this dough in the given shape. */
     public ItemStack getDough(DoughShape shape, boolean big) {
         return new DoughTraits(!isSmooth(), getDish())
-                .applyTo(new ItemStack(DoughItem.get(flour, shape, big), big ? 1 : balls));
+                .applyTo(new ItemStack(DoughItem.get(flour, shape, big), balls / shape.getBalls(big)));
     }
 
     public ItemInteractionResult useItem(Player player, InteractionHand hand, ItemStack stack) {
@@ -376,7 +376,7 @@ public class DoughBlockEntity extends BlockEntity {
         this.big = big;
         act(Action.SHAPE);
         play(SoundEvents.SLIME_SQUISH, 0.5F, 0.9F);
-        hint(player, "shaped");
+        player.displayClientMessage(shape.getBakingPlace(), true);
     }
 
     private void pickUp(Player player) {
@@ -410,8 +410,8 @@ public class DoughBlockEntity extends BlockEntity {
         double radius = 4 + balls;
         double height = 2 + balls * 0.5;
         if (isShaped()) {
-            radius = balls == 1 && shape != DoughShape.TWIST ? 4 : 7;
-            height = shape == DoughShape.TWIST ? 2.5 : 1.5;
+            radius = balls == shape.getBalls(false) && shape != DoughShape.TWIST ? 4 : 7;
+            height = shape == DoughShape.LOAF ? 3 : shape == DoughShape.TWIST ? 2.5 : 1.5;
         } else if (kneads > 0) {
             radius = 2.5 + balls * 0.75;
             height = 2.5 + balls * 0.5;

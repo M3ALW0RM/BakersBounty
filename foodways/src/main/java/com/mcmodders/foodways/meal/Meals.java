@@ -101,7 +101,7 @@ public final class Meals {
         Level level = player.level();
         BlockPos clicked = hit.getBlockPos();
         BlockPos pos = level.getBlockState(clicked).is(Foodways.SETTING) ? clicked : clicked.above();
-        if (pos != clicked && hit.getDirection() != Direction.UP || !player.mayUseItemAt(pos, Direction.UP, stack)) {
+        if (pos != clicked && !isOnTop(hit) || !player.mayUseItemAt(pos, Direction.UP, stack)) {
             return null;
         }
         if (level.getBlockEntity(pos) instanceof SettingBlockEntity setting) {
@@ -113,6 +113,11 @@ public final class Meals {
         return state.canBeReplaced() && state.getFluidState().isEmpty()
                 && Foodways.SETTING.get().defaultBlockState().canSurvive(level, pos)
                 && findUnlitCandle(level, pos) != null ? pos : null;
+    }
+
+    /** Whether the top of the block was clicked, and not a surface inside it, such as the floor of an oven. */
+    private static boolean isOnTop(BlockHitResult hit) {
+        return hit.getDirection() == Direction.UP && hit.getLocation().y > hit.getBlockPos().getY() + 0.99;
     }
 
     @SubscribeEvent

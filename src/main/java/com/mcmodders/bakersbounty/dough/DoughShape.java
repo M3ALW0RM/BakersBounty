@@ -8,10 +8,24 @@ import java.util.Locale;
 public enum DoughShape {
     BALL,
     FLATBREAD,
-    TWIST;
+    TWIST,
+    LOAF;
+
+    private static final int BALLS_PER_BIG_FLATBREAD = 4;
+    private static final int BALLS_PER_LOAF = 2;
+
+    /** How many balls of dough one of these takes. Only flatbread comes in big. */
+    public int getBalls(boolean big) {
+        return big ? BALLS_PER_BIG_FLATBREAD : this == LOAF ? BALLS_PER_LOAF : 1;
+    }
 
     public Component getName() {
         return Component.translatable("dough_shape.bakersbounty." + key());
+    }
+
+    /** Where this shape bakes, such as "Bakes in a stone oven". Not for a ball. */
+    public Component getBakingPlace() {
+        return Component.translatable("tooltip.bakersbounty.dough.bake." + key());
     }
 
     private String key() {

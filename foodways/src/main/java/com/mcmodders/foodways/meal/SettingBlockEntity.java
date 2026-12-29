@@ -34,8 +34,8 @@ import java.util.List;
 public class SettingBlockEntity extends BlockEntity {
 
     public static final int SPOTS = 4;
-    /** Every food takes this many bites, each by whoever wants it. */
-    public static final int BITES = 3;
+    /** How many bites a food takes, each by whoever wants it, unless it is cut into slices. */
+    private static final int BITES = 3;
     private static final double NEAR = 4.5 / 16;
     private static final double FAR = 11.5 / 16;
     /** Slower than holding use repeats, so eating keeps a steady pace. */
@@ -61,6 +61,12 @@ public class SettingBlockEntity extends BlockEntity {
         return foods.get(spot);
     }
 
+    /** How many bites or slices there are to the food here. */
+    public int getMaxBites(int spot) {
+        return foods.get(spot).getOrDefault(Foodways.SLICES, BITES);
+    }
+
+    /** How many of them have been eaten. */
     public int getBites(int spot) {
         return bites[spot];
     }
@@ -120,7 +126,7 @@ public class SettingBlockEntity extends BlockEntity {
             if (!foods.get(spot).isEmpty()) {
                 double x = getX(spot) * 16;
                 double z = getZ(spot) * 16;
-                shape = Shapes.or(shape, Block.box(x - 3, 0, z - 3, x + 3, 2, z + 3));
+                shape = Shapes.or(shape, Block.box(x - 3, 0, z - 3, x + 3, foods.get(spot).has(Foodways.SLICES) ? 4 : 2, z + 3));
             }
         }
         return shape;
@@ -160,7 +166,7 @@ public class SettingBlockEntity extends BlockEntity {
         changed();
     }
 
-    /** One bite feeds a third of the food to this player. The last one leaves the bowl, stick or bottle. */
+    /** One bite feeds its share of the food to this player. The last one leaves the bowl, stick or bottle. */
     public void bite(Player player, int spot) {
         long now = level.getGameTime();
         if (now - bittenAt[spot] < BITE_COOLDOWN) {
@@ -168,11 +174,12 @@ public class SettingBlockEntity extends BlockEntity {
         }
         ItemStack food = foods.get(spot);
         FoodProperties properties = food.getFoodProperties(player);
+        int maxBites = getMaxBites(spot);
         int before = bites[spot]++;
         bittenAt[spot] = now;
         if (properties != null) {
-            int nutrition = properties.nutrition() * bites[spot] / BITES - properties.nutrition() * before / BITES;
-            player.getFoodData().eat(new FoodProperties(nutrition, properties.saturation() / BITES, true,
+            int nutrition = properties.nutrition() * bites[spot] / maxBites - properties.nutrition() * before / maxBites;
+            player.getFoodData().eat(new FoodProperties(nutrition, properties.saturation() / maxBites, true,
                     properties.eatSeconds(), properties.usingConvertsTo(), List.of()));
         }
         if (level instanceof ServerLevel server) {
@@ -181,7 +188,7 @@ public class SettingBlockEntity extends BlockEntity {
         }
         play(food.getEatingSound(), 0.6F, 0.9F + level.random.nextFloat() * 0.3F);
 
-        boolean finished = bites[spot] >= BITES;
+        boolean finished = bites[spot] >= maxBites;
         if (finished) {
             foods.set(spot, ItemStack.EMPTY);
             bites[spot] = 0;

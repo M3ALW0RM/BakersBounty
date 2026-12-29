@@ -45,7 +45,7 @@ public record MealReading(MealKind kind, int foods, int eaters) {
                 + MINUTES_PER_COMPANION * Math.clamp(eaters - 1, 0, MAX_COMPANIONS);
     }
 
-    /** Equal for foods that count as the same. Breads differ only by what is in them, not by shape or flour. */
+    /** Equal for foods that count as the same. Breads differ by what is in them and how they were baked, not by shape or flour. */
     private static Object getSameness(ItemStack food) {
         Set<Item> additions = new HashSet<>();
         Dish dish = food.get(Foodways.DISH);
@@ -57,9 +57,9 @@ public record MealReading(MealKind kind, int foods, int eaters) {
                 }
             }
         }
-        return new Sameness(food.is(Tags.Items.FOODS_BREAD) ? "bread" : food.getItem(), additions);
+        return new Sameness(food.is(Tags.Items.FOODS_BREAD) ? "bread" : food.getItem(), food.getOrDefault(Foodways.VARIETY, ""), additions);
     }
 
-    private record Sameness(Object food, Set<Item> additions) {
+    private record Sameness(Object food, String variety, Set<Item> additions) {
     }
 }

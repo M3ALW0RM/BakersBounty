@@ -2,6 +2,7 @@ package com.mcmodders.bakersbounty.datagen;
 
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.recipes.DoughBakingRecipe;
+import com.mcmodders.bakersbounty.recipes.OvenBakingRecipe;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModItems;
 import com.mcmodders.bakersbounty.registry.ModRecipes;
@@ -9,6 +10,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.data.tags.ItemTagsProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -59,6 +61,18 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_stone_slab", has(ItemTags.WOODEN_SLABS))
                 .save(output);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.STONE_OVEN.get())
+                .pattern("SSS")
+                .pattern("SIS")
+                .pattern("BBB")
+                .define('S', Items.STONE_BRICKS)
+                .define('I', Items.IRON_INGOT)
+                .define('B', Items.BRICK)
+                .unlockedBy("has_brick", has(Items.BRICK))
+                .unlockedBy("has_dough", has(ModItems.GRITTY_LOAF_DOUGH))
+                .unlockedBy("has_coarse_dough", has(ModItems.COARSE_LOAF_DOUGH))
+                .save(output);
+
         QuernRecipeBuilder.grinding(RecipeCategory.FOOD, ModItems.COARSE_WHEAT_FLOUR.get())
                 .requires(Ingredient.of(Items.WHEAT_SEEDS, ModItems.EINKORN_SEEDS))
                 .unlockedBy("has_wheat_seeds", has(Items.WHEAT_SEEDS))
@@ -79,6 +93,9 @@ public class ModRecipeProvider extends RecipeProvider {
         campfireBaking(output, ModItems.SMALL_COARSE_FLAT_DOUGH, ModItems.SMALL_COARSE_FLATBREAD, 0.35F, 600);
         campfireBaking(output, ModItems.COARSE_FLAT_DOUGH, ModItems.COARSE_FLATBREAD, 1.4F, 1200);
         campfireBaking(output, ModItems.COARSE_TWIST_DOUGH, ModItems.COARSE_TWIST, 0.35F, 600);
+        ovenBaking(output, ModItems.SMALL_COARSE_FLAT_DOUGH, ModItems.SMALL_COARSE_FLATBREAD, 240);
+        ovenBaking(output, ModItems.COARSE_FLAT_DOUGH, ModItems.COARSE_FLATBREAD, 400);
+        ovenBaking(output, ModItems.COARSE_LOAF_DOUGH, ModItems.COARSE_LOAF, 500);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.GRITTY_FLOUR_SAC.get(), 1)
                 .requires(ModItems.GRITTY_WHEAT_FLOUR, 9)
@@ -93,6 +110,9 @@ public class ModRecipeProvider extends RecipeProvider {
         campfireBaking(output, ModItems.SMALL_GRITTY_FLAT_DOUGH, ModItems.SMALL_GRITTY_FLATBREAD, 0.35F, 600);
         campfireBaking(output, ModItems.GRITTY_FLAT_DOUGH, ModItems.GRITTY_FLATBREAD, 1.4F, 1200);
         campfireBaking(output, ModItems.GRITTY_TWIST_DOUGH, ModItems.GRITTY_TWIST, 0.35F, 600);
+        ovenBaking(output, ModItems.SMALL_GRITTY_FLAT_DOUGH, ModItems.SMALL_GRITTY_FLATBREAD, 240);
+        ovenBaking(output, ModItems.GRITTY_FLAT_DOUGH, ModItems.GRITTY_FLATBREAD, 400);
+        ovenBaking(output, ModItems.GRITTY_LOAF_DOUGH, ModItems.GRITTY_LOAF, 500);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.SICKLE.get())
                 .pattern(" I")
@@ -122,5 +142,13 @@ public class ModRecipeProvider extends RecipeProvider {
                         ModRecipes.DOUGH_BAKING_SERIALIZER.get(), DoughBakingRecipe::new)
                 .unlockedBy("has_dough", has(dough))
                 .save(output);
+    }
+
+    /** @param ticks until it is golden, by a hot fire */
+    private static void ovenBaking(RecipeOutput output, ItemLike dough, ItemLike bread, int ticks) {
+        SimpleCookingRecipeBuilder.generic(Ingredient.of(dough), RecipeCategory.FOOD, new ItemStack(bread), 0, ticks,
+                        ModRecipes.OVEN_BAKING_SERIALIZER.get(), OvenBakingRecipe::new)
+                .unlockedBy("has_dough", has(dough))
+                .save(output, ResourceLocation.fromNamespaceAndPath(BakersBounty.MODID, "oven/" + RecipeBuilder.getDefaultRecipeId(bread).getPath()));
     }
 }

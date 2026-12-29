@@ -16,6 +16,7 @@
   "overlay.foodways.meal.foods": "Different foods %s/%s | +%s:00 each",
   "overlay.foodways.meal.company": "Company | +%s:00 for each other eater",
   "overlay.foodways.meal.bites": "Bites left %s/%s",
+  "overlay.foodways.meal.slices": "Slices left %s/%s",
 
   "list.foodways.next": "%s, %s",
   "list.foodways.last": "%s and %s",

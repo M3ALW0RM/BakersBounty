@@ -15,7 +15,12 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /** Draws each food lying on a small wooden board. It drops when set down, and jolts and shrinks with every bite. */
 public class SettingRenderer implements BlockEntityRenderer<SettingBlockEntity> {
@@ -24,12 +29,27 @@ public class SettingRenderer implements BlockEntityRenderer<SettingBlockEntity> 
     private static final float BOARD_SIZE = 6.75F / 16;
     private static final float BOARD_HEIGHT = 0.75F / 16;
     private static final float FOOD_SIZE = 0.42F;
-    private static final float SHRINK_PER_BITE = 0.2F;
+    /** How much smaller it is by the last bite. */
+    private static final float SHRINK = 0.6F;
     private static final float DROP_TICKS = 4;
     private static final float DROP_HEIGHT = 0.25F;
     private static final float JOLT_TICKS = 6;
 
+    private static final Map<Item, FoodRenderer> CUSTOM = new HashMap<>();
+
     private final ItemRenderer items;
+
+    /** Draws a food standing on its board, for foods that shouldn't lie there as a flat icon. */
+    @FunctionalInterface
+    public interface FoodRenderer {
+        /** @param eaten how much of it is gone, from 0 to 1 */
+        void render(ItemStack food, float eaten, PoseStack pose, MultiBufferSource buffers, int light);
+    }
+
+    /** For food mods to call during client setup. */
+    public static void register(Item food, FoodRenderer renderer) {
+        CUSTOM.put(food, renderer);
+    }
 
     public SettingRenderer(BlockEntityRendererProvider.Context context) {
         items = context.getItemRenderer();
@@ -52,8 +72,15 @@ public class SettingRenderer implements BlockEntityRenderer<SettingBlockEntity> 
 
             pose.translate(0, BOARD_HEIGHT + 0.012F + DROP_HEIGHT * drop * drop, 0);
             pose.mulPose(Axis.ZP.rotationDegrees((float) Math.sin(jolt * Math.PI * 2) * 14 * jolt));
+            int bites = setting.getBites(spot);
+            FoodRenderer custom = CUSTOM.get(setting.getFood(spot).getItem());
+            if (custom != null) {
+                custom.render(setting.getFood(spot), (float) bites / setting.getMaxBites(spot), pose, buffers, light);
+                pose.popPose();
+                continue;
+            }
             pose.mulPose(Axis.XP.rotationDegrees(-90));
-            float size = FOOD_SIZE * (1 - SHRINK_PER_BITE * (setting.getBites(spot) - jolt * (setting.getBites(spot) > 0 ? 1 : 0)));
+            float size = FOOD_SIZE * (1 - SHRINK / setting.getMaxBites(spot) * (bites - (bites > 0 ? jolt : 0)));
             pose.scale(size, size, FOOD_SIZE);
             items.renderStatic(setting.getFood(spot), ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, setting.getLevel(), spot);
             pose.popPose();
