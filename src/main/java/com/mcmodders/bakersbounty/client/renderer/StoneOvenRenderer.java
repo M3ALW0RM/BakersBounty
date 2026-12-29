@@ -42,10 +42,14 @@ public class StoneOvenRenderer implements BlockEntityRenderer<StoneOvenBlockEnti
     public StoneOvenRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    /** Loaves stand on the table as they did in the oven, and lose a slice at a time. */
-    public static void registerLoaves() {
+    /** Loaves and flatbreads lie on the table as they did in the oven, and lose a slice at a time. */
+    public static void registerBreads() {
         SettingRenderer.register(ModItems.GRITTY_LOAF.get(), Breads::renderLoaf);
         SettingRenderer.register(ModItems.COARSE_LOAF.get(), Breads::renderLoaf);
+        SettingRenderer.register(ModItems.SMALL_GRITTY_FLATBREAD.get(), Breads::renderFlatbread);
+        SettingRenderer.register(ModItems.SMALL_COARSE_FLATBREAD.get(), Breads::renderFlatbread);
+        SettingRenderer.register(ModItems.GRITTY_FLATBREAD.get(), Breads::renderFlatbread);
+        SettingRenderer.register(ModItems.COARSE_FLATBREAD.get(), Breads::renderFlatbread);
     }
 
     @Override
@@ -97,17 +101,8 @@ public class StoneOvenRenderer implements BlockEntityRenderer<StoneOvenBlockEnti
             Breads.loaf(additions, boxes, Breads.getLoafRadius(risen, grown, traits.blend().getLift()), Breads.getLoafHeight(risen, grown, traits.blend().getLift()),
                     traits.rustic(), top, spot * 20);
         } else {
-            float radius = loaf.getDoughItem().isBig() ? 0.35F : 0.172F;
-            float height = Mth.lerp(grown, 0.05F, 0.085F) * Breads.getPuff(risen);
-            boxes.color = top;
-            Breads.flatten(boxes, 0, 0, radius, height, radius, height, 1);
-            int patches = loaf.getDoughItem().isBig() ? 4 : 1;
-            for (int i = 0; i < patches; i++) {
-                float angle = Mth.PI * 0.25F + i * Mth.HALF_PI;
-                float distance = patches == 1 ? 0 : 0.16F;
-                Breads.flecks(additions, boxes, Mth.cos(angle) * distance, Mth.sin(angle) * distance, radius * (patches == 1 ? 0.75F : 0.42F),
-                        height, (spot + i) * 20);
-            }
+            boolean big = loaf.getDoughItem().isBig();
+            Breads.flatbread(additions, boxes, Breads.FLAT_OVEN_RADIUS[big ? 1 : 0], big, risen, baked, traits.blend(), spot * 20);
         }
         boxes.color = Boxes.WHITE;
     }

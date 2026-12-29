@@ -23,10 +23,18 @@ final class Breads {
     static final float FLECK_HEIGHT = 0.007F;
 
     // Loaves by how far they had risen: not at all, fully, and spread out flat (see Rise)
-    private static final float[] LOAF_DOUGH_RADIUS = {0.145F, 0.172F, 0.185F};
-    private static final float[] LOAF_DOUGH_HEIGHT = {0.13F, 0.22F, 0.105F};
-    private static final float[] LOAF_RADIUS = {0.152F, 0.182F, 0.187F};
-    private static final float[] LOAF_HEIGHT = {0.16F, 0.32F, 0.145F};
+    private static final float[] LOAF_DOUGH_RADIUS = {0.135F, 0.15F, 0.163F};
+    private static final float[] LOAF_DOUGH_HEIGHT = {0.1F, 0.135F, 0.08F};
+    private static final float[] LOAF_RADIUS = {0.138F, 0.16F, 0.167F};
+    private static final float[] LOAF_HEIGHT = {0.115F, 0.19F, 0.1F};
+
+    // Flatbread, small and big. The sizes are for dough on a block, in the oven and on the board at a meal,
+    // where a big one has less room
+    static final float[] FLAT_DOUGH_RADIUS = {0.18F, 0.4F};
+    static final float[] FLAT_OVEN_RADIUS = {0.172F, 0.35F};
+    private static final float[] FLAT_BOARD_RADIUS = {0.15F, 0.21F};
+    private static final float[] FLAT_DOUGH_HEIGHT = {0.038F, 0.05F};
+    private static final float[] FLAT_HEIGHT = {0.042F, 0.055F};
 
     // The crust's color by how far it is baked (see Bake). It turns fastest where one kind becomes the next
     private static final float[] BAKED = {0, 0.5F, 0.65F, 0.92F, 1.05F, 1.5F, 1.65F, 2};
@@ -49,9 +57,15 @@ final class Breads {
         return lift * Mth.lerp(baked, byRise(LOAF_DOUGH_HEIGHT, risen), byRise(LOAF_HEIGHT, risen));
     }
 
-    /** How many times as thick flat dough is once it has risen. */
+    /** How many times as thick a twist is once it has risen. */
     static float getPuff(float risen) {
         return risen <= 1 ? 1 + risen : 2 - 0.35F * (risen - 1);
+    }
+
+    /** How thick flatbread is, from shaped dough at 0 to golden bread at 1. Rising only adds a little, so it stays flat. */
+    static float getFlatHeight(boolean big, float risen, float baked) {
+        int size = big ? 1 : 0;
+        return Mth.lerp(baked, FLAT_DOUGH_HEIGHT[size], FLAT_HEIGHT[size]) * (0.65F + 0.35F * getPuff(risen));
     }
 
     private static float byRise(float[] sizes, float risen) {
@@ -82,6 +96,52 @@ final class Breads {
         float radius = getLoafRadius(traits.getRisen(), 1, traits.blend().getLift());
         boxes.cutAt = radius * (1 - 2 * eaten);
         loaf(DoughTraits.getAdditions(traits.dish()), boxes, radius, getLoafHeight(traits.getRisen(), 1, traits.blend().getLift()), traits.rustic(), getCrustColor(baked, traits.blend()), 0);
+    }
+
+    /** A flatbread on the table, with the part that is eaten cut off. */
+    static void renderFlatbread(ItemStack stack, float eaten, PoseStack pose, MultiBufferSource buffers, int light) {
+        Boxes boxes = new Boxes(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS)), light);
+        BreadItem bread = (BreadItem) stack.getItem();
+        DoughTraits traits = DoughTraits.of(stack);
+        boxes.sprite = Boxes.sprite(bread.getGrind(), traits.rustic() ? "dough_shaggy" : "dough_smooth");
+        boxes.insideColor = CRUMB;
+        float radius = FLAT_BOARD_RADIUS[bread.isBig() ? 1 : 0];
+        boxes.cutAt = radius * (1 - 2 * eaten);
+        flatbread(DoughTraits.getAdditions(traits.dish()), boxes, radius, bread.isBig(), traits.getRisen(), Bake.of(stack).getTypical(), traits.blend(), 0);
+    }
+
+    /** A baking or baked flatbread. Its edge stays paler, and blisters brown on top of it. */
+    static void flatbread(List<Item> additions, Boxes boxes, float radius, boolean big, float risen, float baked, Blend blend, int seed) {
+        float grown = Mth.clamp(baked, 0, 1);
+        grown = grown * grown * (3 - 2 * grown);
+        // Drawn smaller than in the oven, it is thinner too
+        float height = getFlatHeight(big, risen, grown) * radius / FLAT_OVEN_RADIUS[big ? 1 : 0];
+        boxes.color = getCrustColor(Math.max(0, baked - 0.1F), blend);
+        boxes.round(radius, 0, height * 0.7F);
+        boxes.color = getCrustColor(baked, blend);
+        boxes.round(radius * 0.86F, height * 0.7F, height);
+
+        int blisters = big ? 14 : 8;
+        float blister = 0.005F * grown;
+        if (blister > 0) {
+            boxes.color = getCrustColor(baked + 0.18F * grown, blend);
+            for (int i = 0; i < blisters; i++) {
+                float angle = (seed + i) * 2.4F + 1;
+                float distance = radius * 0.68F * Mth.sqrt((i + 0.5F) / blisters);
+                float size = radius * (big ? 0.05F : 0.07F) * (0.6F + 1.2F * Boxes.random(seed + i + 60));
+                float x = Mth.cos(angle) * distance;
+                float z = Mth.sin(angle) * distance;
+                boxes.box(x - size, height, z - size, x + size, height + blister, z + size);
+            }
+        }
+
+        int patches = big ? 4 : 1;
+        for (int i = 0; i < patches; i++) {
+            float angle = Mth.PI * 0.25F + i * Mth.HALF_PI;
+            float distance = big ? radius * 0.46F : 0;
+            flecks(additions, boxes, Mth.cos(angle) * distance, Mth.sin(angle) * distance, radius * (big ? 0.42F : 0.75F),
+                    height + blister, seed + i * 20);
+        }
     }
 
     /** A domed loaf. The top browns first, so it has its own color. */
