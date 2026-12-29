@@ -1,0 +1,58 @@
+@font-face{font-family:Jersey;src:url(fonts/jersey-15.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next.woff2) format("woff2");font-weight:200 800;font-display:swap}
+
+/* Colors come from the game: sky, wheat, dough and spruce */
+:root{color-scheme:light dark;--sky:#aac9ff;--wheat:#e3bd57;--spruce:#38230f;--on-dark:#fbf3d0;
+--bg:light-dark(#fff,#1c1208);--ink:light-dark(#2b1a0b,#f5ecd2);--soft:light-dark(#6b5236,#cdb88f);--link:light-dark(#8a4b00,#f0c560);--panel:light-dark(#f8ecb9,#38230f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Atkinson,system-ui,sans-serif;overflow-x:clip}
+img,video{max-width:100%;height:auto;display:block}
+a{color:var(--link)}
+a:focus-visible,video:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+h1,h2,h3{font-family:Jersey,ui-monospace,monospace;font-weight:400;font-variant-ligatures:none;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(56px,9vw,96px)}
+h2{font-size:clamp(36px,5vw,48px)}
+h3{font-size:30px}
+.band{padding:clamp(32px,5vw,64px) max(5vw,20px,calc((100vw - 1120px)/2))}
+
+.hero{background:var(--sky);color:#2b1a0b}
+.hero .band{padding-bottom:0;text-align:center}
+.hero p{font-size:clamp(18px,2.2vw,22px);margin:10px auto 0;max-width:32em}
+.hero img{width:100%;image-rendering:pixelated;aspect-ratio:2/1;object-fit:cover}
+
+.steps{background:var(--spruce);color:var(--on-dark)}
+.steps ol{list-style:none;margin:28px 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.steps img{width:64px;height:64px;image-rendering:pixelated;margin-bottom:12px}
+.steps li p{margin:6px 0 0}
+.status{background:var(--wheat);color:#2b1a0b;margin:0;padding:14px 18px}
+
+.card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;margin-top:28px}
+.card h3{font-size:38px;margin:4px 0 10px}
+.card h3 a{color:inherit;text-decoration:none}
+.card p{margin:0 0 14px}
+time{color:var(--soft);font-size:15px}
+.more{display:inline-block;background:var(--wheat);color:#2b1a0b;font-weight:600;text-decoration:none;padding:11px 18px}
+.more:hover{background:#f0d078}
+.why{background:var(--panel);padding:12px 16px}
+
+.bar{background:var(--spruce);padding-block:8px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.bar a{color:var(--on-dark);padding-block:10px}
+.bar .home{font:400 30px Jersey,ui-monospace,monospace;text-decoration:none}
+.update{max-width:820px;margin:auto}
+.update h1{margin:6px 0 12px;font-size:clamp(44px,7vw,66px)}
+.lead{font-size:20px;margin:0 0 24px}
+.update .why{margin:20px 0 0}
+.text{max-width:42em}
+.text h2{margin:44px 0 12px;font-size:38px}
+.text li{margin-bottom:8px}
+.text img{margin-block:20px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);vertical-align:top}
+
+footer{background:var(--spruce);color:var(--on-dark)}
+footer p{margin:0}
+footer a{color:var(--wheat);margin-left:14px}
+footer .small{font-size:15px;margin-top:10px}
+
+@media(max-width:800px){.steps ol{grid-template-columns:repeat(2,minmax(0,1fr))}.card{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){table{font-size:15px}footer a{display:inline-block;margin:8px 16px 0 0}}

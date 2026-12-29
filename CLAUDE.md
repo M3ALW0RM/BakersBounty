@@ -99,6 +99,10 @@ Dough shaped before it is smooth carries the `rustic` data component. Dough reci
 
 Text in the game states information and never talks to the player: "Too dry to knead | Water 1/2", not "You need to add more water".
 
+## Update Page
+
+`docs/` is the public update page for players, built by GitHub Pages. When a pull request changes something players will notice, add a post to `docs/_posts/` in the same pull request, with a line or two on why. `docs/README.md` says how.
+
 ## AI-Generated Art
 
 Record every art asset (texture, model, icon, sound) that AI makes or changes in `AI_ASSETS.md`, in the same commit as the asset.

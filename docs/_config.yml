@@ -1,0 +1,12 @@
+title: Baker's Bounty
+description: A Minecraft mod that turns bread making into something you do with your hands. News on every update.
+url: https://m3alw0rm.github.io
+baseurl: /BakersBounty
+permalink: /updates/:title/
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: update }
+exclude: [README.md]
