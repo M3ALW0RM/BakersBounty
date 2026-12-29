@@ -1,0 +1,399 @@
+package com.mcmodders.bakersbounty.blockentities;
+
+import com.mcmodders.bakersbounty.dough.DoughItem;
+import com.mcmodders.bakersbounty.dough.DoughShape;
+import com.mcmodders.bakersbounty.dough.DoughShaping;
+import com.mcmodders.bakersbounty.dough.Flour;
+import com.mcmodders.bakersbounty.dough.Rustic;
+import com.mcmodders.bakersbounty.items.FlourItem;
+import com.mcmodders.bakersbounty.items.WaterBowlItem;
+import com.mcmodders.bakersbounty.registry.ModBlockEntities;
+import com.mcmodders.bakersbounty.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * Dough being made by hand: heap flour, pour water into it, knead, shape, pick it up.
+ * Everything is counted in balls, the amount that {@link Flour#PER_BALL} flour and a quarter bowl of water make.
+ */
+public class DoughBlockEntity extends BlockEntity {
+
+    /** A full bowl of water's worth, which is also what one big flatbread takes. */
+    public static final int MAX_BALLS = 4;
+    /** From here on it holds together, so it can be shaped. Shaping it before it is smooth makes rustic bread. */
+    public static final int KNEADS_TO_HOLD = 2;
+    public static final int KNEADS_TO_SMOOTH = 6;
+    /** The same as holding use repeats, so no press is lost when tapping quickly. */
+    private static final int KNEAD_COOLDOWN = 4;
+    private static final int LONG_AGO = 1000;
+
+    /** The last thing done to the dough, which the renderer animates. */
+    public enum Action { NONE, FLOUR, WATER, KNEAD, SHAPE }
+
+    private Flour flour = Flour.GRITTY;
+    private int balls = 1;
+    private int water;
+    private int kneads;
+    private DoughShape shape = DoughShape.BALL;
+    private boolean big;
+
+    private Action lastAction = Action.NONE;
+    private Direction kneadDirection = Direction.NORTH;
+    private int waterBeforePour;
+    // In this side's game time. Not saved, since it only matters for the animation
+    private long lastActionTime = -LONG_AGO;
+
+    public DoughBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.DOUGH.get(), pos, state);
+    }
+
+    public Flour getFlour() {
+        return flour;
+    }
+
+    public int getBalls() {
+        return balls;
+    }
+
+    public int getWater() {
+        return water;
+    }
+
+    /** How much water there was before the last pour. */
+    public int getWaterBeforePour() {
+        return waterBeforePour;
+    }
+
+    public int getKneads() {
+        return kneads;
+    }
+
+    public DoughShape getShape() {
+        return shape;
+    }
+
+    /** Whether this was shaped into one big flatbread rather than several small ones. */
+    public boolean isBig() {
+        return big;
+    }
+
+    public Action getLastAction() {
+        return lastAction;
+    }
+
+    public Direction getKneadDirection() {
+        return kneadDirection;
+    }
+
+    /** Ticks since the last action, as seen on this side. */
+    public float getTicksSinceAction(float partialTick) {
+        return level == null ? Float.MAX_VALUE : level.getGameTime() - lastActionTime + partialTick;
+    }
+
+    public boolean isShaped() {
+        return shape != DoughShape.BALL;
+    }
+
+    public boolean isSmooth() {
+        return kneads >= KNEADS_TO_SMOOTH;
+    }
+
+    public boolean canShape() {
+        return !isShaped() && kneads >= KNEADS_TO_HOLD;
+    }
+
+    /** What this would be as items now: flour until it is kneaded, then dough. */
+    public ItemStack getContents() {
+        if (kneads == 0) {
+            return new ItemStack(flour.getItem(), balls * Flour.PER_BALL);
+        }
+        return getDough(shape, big);
+    }
+
+    /** All of this dough in the given shape. */
+    public ItemStack getDough(DoughShape shape, boolean big) {
+        ItemStack dough = new ItemStack(DoughItem.get(flour, shape, big), big ? 1 : balls);
+        return isSmooth() ? dough : Rustic.make(dough);
+    }
+
+    public ItemInteractionResult useItem(Player player, InteractionHand hand, ItemStack stack) {
+        boolean client = player.level().isClientSide;
+        if (stack.isEmpty() || isShaped()) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+
+        if (stack.getItem() instanceof FlourItem item) {
+            if (kneads > 0) {
+                hint(player, "empty_hand");
+            } else if (item.getFlour() != flour) {
+                hint(player, "other_flour");
+            } else if (balls >= MAX_BALLS) {
+                status(player);
+            } else if (hasEnoughFlour(player, stack) && !client) {
+                balls++;
+                addFlour(player, stack, flour);
+            }
+            return ItemInteractionResult.sidedSuccess(client);
+        }
+
+        boolean bucket = stack.is(Items.WATER_BUCKET);
+        if (bucket || stack.getItem() instanceof WaterBowlItem) {
+            if (water >= balls) {
+                hint(player, "empty_hand");
+            } else if (!client) {
+                pour(player, hand, stack, bucket);
+            }
+            return ItemInteractionResult.sidedSuccess(client);
+        }
+
+        // Without this, a held block would be placed against the dough
+        if (hand == InteractionHand.MAIN_HAND) {
+            if (water < balls) {
+                status(player);
+            } else {
+                hint(player, "empty_hand");
+            }
+            return ItemInteractionResult.CONSUME;
+        }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    /** Tells the player when they hold less flour than a ball takes. */
+    public static boolean hasEnoughFlour(Player player, ItemStack stack) {
+        if (stack.getCount() >= Flour.PER_BALL || player.hasInfiniteMaterials()) {
+            return true;
+        }
+        hint(player, "more_flour", Flour.PER_BALL);
+        return false;
+    }
+
+    /** Takes one ball's flour from the stack. The ball itself is already counted. Server side. */
+    public void addFlour(Player player, ItemStack stack, Flour flour) {
+        this.flour = flour;
+        stack.consume(Flour.PER_BALL, player);
+        act(Action.FLOUR);
+        play(SoundEvents.SAND_PLACE, 0.6F, 1.3F);
+        particles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(flour.getItem())), 8, 0.3);
+        status(player);
+    }
+
+    private void pour(Player player, InteractionHand hand, ItemStack stack, boolean bucket) {
+        waterBeforePour = water;
+        if (bucket) {
+            water = balls;
+            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
+        } else {
+            // One portion at a time, so a half-empty bowl pours what it has
+            ItemStack bowl = stack;
+            while (water < balls && bowl.getItem() instanceof WaterBowlItem) {
+                water++;
+                if (player.hasInfiniteMaterials()) {
+                    continue;
+                }
+                bowl = WaterBowlItem.pour(bowl);
+            }
+            player.setItemInHand(hand, bowl);
+        }
+        act(Action.WATER);
+        play(bucket ? SoundEvents.BUCKET_EMPTY : SoundEvents.BOTTLE_EMPTY, 0.8F, 1.0F);
+        particles(ParticleTypes.SPLASH, 12, 0.2);
+        status(player);
+    }
+
+    /** Using it with nothing useful in hand: kneads the dough, or picks it up once it is shaped. */
+    public InteractionResult useHands(Player player) {
+        boolean client = player.level().isClientSide;
+        if (isShaped()) {
+            if (!client) {
+                pickUp(player);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (water < balls) {
+            hint(player, "dry", water, balls);
+            return InteractionResult.CONSUME;
+        }
+        if (lastAction == Action.KNEAD && getTicksSinceAction(0) < KNEAD_COOLDOWN) {
+            return InteractionResult.CONSUME;
+        }
+        if (!client) {
+            knead(player);
+        }
+        return InteractionResult.sidedSuccess(client);
+    }
+
+    private void knead(Player player) {
+        kneads = Math.min(kneads + 1, KNEADS_TO_SMOOTH);
+        kneadDirection = player.getDirection();
+        act(Action.KNEAD);
+        play(SoundEvents.SLIME_SQUISH_SMALL, 0.5F, 0.6F + 0.07F * kneads);
+        if (!isSmooth()) {
+            particles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(flour.getItem())), 4, 0.25);
+        }
+        hint(player, isSmooth() ? "smooth" : canShape() ? "rustic" : "kneading",
+                kneads, KNEADS_TO_SMOOTH, Component.keybind("key.use"));
+    }
+
+    /** Shapes the dough where it lies, or picks it up as balls. Server side; does nothing if it isn't possible any more. */
+    public void shapeInto(Player player, DoughShape shape, boolean big) {
+        DoughShaping.Plan plan = DoughShaping.plan(player, this, shape, big);
+        if (!plan.isPossible()) {
+            return;
+        }
+        DoughShaping.takeSticks(player, plan.sticksUsed());
+        if (shape == DoughShape.BALL) {
+            pickUp(player);
+            return;
+        }
+        this.shape = shape;
+        this.big = big;
+        act(Action.SHAPE);
+        play(SoundEvents.SLIME_SQUISH, 0.5F, 0.9F);
+        hint(player, "shaped");
+    }
+
+    private void pickUp(Player player) {
+        ItemStack dough = getContents();
+        // Cleared first, or removing the block would drop it as well
+        balls = 0;
+        level.removeBlock(worldPosition, false);
+        play(SoundEvents.ITEM_PICKUP, 0.3F, 1.2F);
+        if (player.getMainHandItem().isEmpty()) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, dough);
+        } else {
+            player.getInventory().placeItemBackInInventory(dough);
+        }
+    }
+
+    /** Drops whatever is here when the block is broken. Poured water is lost. */
+    public void dropContents() {
+        if (level != null && balls > 0) {
+            Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.1, worldPosition.getZ() + 0.5, getContents());
+        }
+    }
+
+    public VoxelShape getOutline() {
+        double radius = 4 + balls;
+        double height = 2 + balls * 0.5;
+        if (isShaped()) {
+            radius = balls == 1 && shape != DoughShape.TWIST ? 4 : 7;
+            height = shape == DoughShape.TWIST ? 2.5 : 1.5;
+        } else if (kneads > 0) {
+            radius = 2.5 + balls * 0.75;
+            height = 2.5 + balls * 0.5;
+        }
+        return Shapes.box(0.5 - radius / 16, 0, 0.5 - radius / 16, 0.5 + radius / 16, height / 16, 0.5 + radius / 16);
+    }
+
+    private void act(Action action) {
+        lastAction = action;
+        lastActionTime = level.getGameTime();
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+    }
+
+    private void play(SoundEvent sound, float volume, float pitch) {
+        level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, volume, pitch);
+    }
+
+    private void particles(ParticleOptions particle, int count, double spread) {
+        if (level instanceof ServerLevel server) {
+            server.sendParticles(particle, worldPosition.getX() + 0.5, worldPosition.getY() + 0.25, worldPosition.getZ() + 0.5,
+                    count, spread / 2, 0.05, spread / 2, 0.02);
+        }
+    }
+
+    /** Shows how much flour and water there is. */
+    private void status(Player player) {
+        hint(player, water < balls ? "status" : "status_ready", balls, MAX_BALLS, water, balls);
+    }
+
+    /** Shows the state of the dough, or why nothing happened, above the hotbar. */
+    private static void hint(Player player, String key, Object... args) {
+        if (!player.level().isClientSide) {
+            player.displayClientMessage(Component.translatable("message.bakersbounty.dough." + key, args), true);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putString("Flour", flour.name());
+        tag.putInt("Balls", balls);
+        tag.putInt("Water", water);
+        tag.putInt("Kneads", kneads);
+        tag.putString("Shape", shape.name());
+        tag.putBoolean("Big", big);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        flour = readEnum(tag, "Flour", Flour.values(), Flour.GRITTY);
+        balls = Math.clamp(tag.getInt("Balls"), 1, MAX_BALLS);
+        water = Math.clamp(tag.getInt("Water"), 0, balls);
+        kneads = Math.clamp(tag.getInt("Kneads"), 0, KNEADS_TO_SMOOTH);
+        shape = readEnum(tag, "Shape", DoughShape.values(), DoughShape.BALL);
+        big = tag.getBoolean("Big");
+
+        // Only in the tag sent to clients
+        if (tag.contains("ActionAge") && level != null) {
+            lastActionTime = level.getGameTime() - tag.getInt("ActionAge");
+            lastAction = readEnum(tag, "LastAction", Action.values(), Action.NONE);
+            waterBeforePour = tag.getInt("WaterBeforePour");
+            kneadDirection = Direction.from2DDataValue(tag.getInt("KneadDirection"));
+        }
+    }
+
+    private static <T extends Enum<T>> T readEnum(CompoundTag tag, String key, T[] values, T fallback) {
+        String name = tag.getString(key);
+        for (T value : values) {
+            if (value.name().equals(name)) {
+                return value;
+            }
+        }
+        return fallback;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = saveCustomOnly(registries);
+        // An age and not a time, so that a chunk coming into view doesn't replay what happened there before
+        tag.putInt("ActionAge", level == null ? LONG_AGO : (int) Math.min(level.getGameTime() - lastActionTime, LONG_AGO));
+        tag.putString("LastAction", lastAction.name());
+        tag.putInt("WaterBeforePour", waterBeforePour);
+        tag.putInt("KneadDirection", kneadDirection.get2DDataValue());
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+}

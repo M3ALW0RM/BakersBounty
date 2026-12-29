@@ -1,0 +1,105 @@
+package com.mcmodders.bakersbounty.dough;
+
+import com.mcmodders.bakersbounty.registry.ModItems;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+
+import java.util.List;
+
+/**
+ * Raw dough. Holding use on it opens the shaping wheel (see ShapingWheelScreen), which can also reshape
+ * dough that already has a shape.
+ */
+public class DoughItem extends Item {
+
+    /** How long use must be held before the wheel opens. A shorter tap does nothing. */
+    public static final int HOLD_TICKS = 5;
+
+    private final Flour flour;
+    private final DoughShape shape;
+    private final boolean big;
+
+    public DoughItem(Flour flour, DoughShape shape, boolean big, Properties properties) {
+        super(properties);
+        this.flour = flour;
+        this.shape = shape;
+        this.big = big;
+    }
+
+    public Flour getFlour() {
+        return flour;
+    }
+
+    public DoughShape getShape() {
+        return shape;
+    }
+
+    /** How many balls of dough one of these is. */
+    public int getBalls() {
+        return big ? DoughShaping.BALLS_PER_BIG_FLATBREAD : 1;
+    }
+
+    public boolean isBig() {
+        return big;
+    }
+
+    /** The dough with this flour, shape and size. Only flatbread comes in big. */
+    public static Item get(Flour flour, DoughShape shape, boolean big) {
+        boolean gritty = flour == Flour.GRITTY;
+        return switch (shape) {
+            case BALL -> (gritty ? ModItems.GRITTY_DOUGH_BALL : ModItems.COARSE_DOUGH_BALL).get();
+            case FLATBREAD -> big
+                    ? (gritty ? ModItems.GRITTY_FLAT_DOUGH : ModItems.COARSE_FLAT_DOUGH).get()
+                    : (gritty ? ModItems.SMALL_GRITTY_FLAT_DOUGH : ModItems.SMALL_COARSE_FLAT_DOUGH).get();
+            case TWIST -> (gritty ? ModItems.GRITTY_TWIST_DOUGH : ModItems.COARSE_TWIST_DOUGH).get();
+        };
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return Rustic.name(stack, super.getName(stack));
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        // Holding use to fill a campfire with shaped dough shouldn't end in the wheel popping up
+        if (shape != DoughShape.BALL && isLookingAtCampfire(level, player)) {
+            return InteractionResultHolder.pass(stack);
+        }
+        player.startUsingItem(hand);
+        return InteractionResultHolder.consume(stack);
+    }
+
+    private static boolean isLookingAtCampfire(Level level, Player player) {
+        BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
+        return hit.getType() == HitResult.Type.BLOCK && level.getBlockState(hit.getBlockPos()).is(BlockTags.CAMPFIRES);
+    }
+
+    @Override
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return 72000;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add((shape == DoughShape.BALL
+                ? Component.translatable("tooltip.bakersbounty.dough.shape", Component.keybind("key.use"))
+                : Component.translatable("tooltip.bakersbounty.dough.bake")).withStyle(ChatFormatting.GRAY));
+        if (Rustic.is(stack)) {
+            tooltip.add(Component.translatable("tooltip.bakersbounty.rustic").withStyle(ChatFormatting.GRAY));
+        }
+    }
+}

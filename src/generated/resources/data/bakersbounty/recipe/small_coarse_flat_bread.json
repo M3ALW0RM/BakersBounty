@@ -1,0 +1,13 @@
+{
+  "type": "bakersbounty:dough_baking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "bakersbounty:small_coarse_flat_dough"
+  },
+  "result": {
+    "count": 1,
+    "id": "bakersbounty:small_coarse_flat_bread"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bakersbounty:item/small_coarse_flat_bread"
+  }
+}

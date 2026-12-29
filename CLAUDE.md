@@ -80,10 +80,28 @@ Blocks that need state go in `blocks/`, block entities in `blockentities/`. The 
 
 `SwapLootModifier` replaces one item with another in any loot table. It is codec-based (`MapCodec`) and registered in `ModLootModifiers`. Active modifiers are listed in `data/neoforge/loot_modifiers/global_loot_modifiers.json`.
 
+### Dough Shaping
+
+`DoughShaping.plan(...)` holds all the shaping rules, for dough in the hand and on a block. `ShapingWheelScreen` uses it for the preview (through a `ShapingTarget`), and the server uses it again when the payload arrives, so never trust or repeat the rules on the client. To add a shape, add it to `DoughShape`, `DoughItem.get`, `DoughShaping.plan`, the choices in `ShapingTarget` and `DoughBlockEntityRenderer`.
+
+### Dough Made on a Block
+
+`DoughBlock` has no item: `FlourItem` places it, and it drops its own contents. `DoughBlockEntity` holds the steps (flour, water, kneads, shape) and counts in balls. It sends clients the last action and its age, which `DoughBlockEntityRenderer` animates.
+
+Dough shaped before it is smooth carries the `rustic` data component. Dough recipes must use `DoughBakingRecipe`, or the bread loses it.
+
 ### Client / Server Split
 
 - Server-only logic stays in `blocks/`, `blockentities/`, `recipes/`, `loot/`.
 - Client-only code lives under `client/` and is guarded by `@EventBusSubscriber(value = Dist.CLIENT)`.
+
+## In-Game Text
+
+Text in the game states information and never talks to the player: "Too dry to knead | Water 1/2", not "You need to add more water".
+
+## AI-Generated Art
+
+Record every art asset (texture, model, icon, sound) that AI makes or changes in `AI_ASSETS.md`, in the same commit as the asset.
 
 ## Critical NeoForge Gotchas
 
@@ -100,8 +118,10 @@ Blocks that need state go in `blocks/`, block entities in `blockentities/`. The 
 | Einkorn crop (`EinkornBlock`) | Implemented |
 | Ground Stone item (crafting remainder) | Implemented |
 | Quern block + block entity + renderer | Implemented |
-| Flour items (gritty, coarse) + flour sacs | Implemented |
-| Flatbread items + dough items | Implemented |
+| Flour items (gritty, coarse) + flour sacs (storage only, 9 flour each way) | Implemented |
+| Dough by hand on any solid block (`DoughBlock`): heap flour (3 per click, up to 4 balls), pour water, knead with an empty hand (6 presses; stopping early makes rustic bread: more filling, slower to eat), hold use to shape or take it as balls, pick up. The only way to make dough: it has no crafting recipe | Implemented |
+| Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
+| Bowl of Water (use a vanilla bowl on a water source; for dough only, 4 uses, refillable) | Implemented |
 | QuernRecipe custom recipe type | Implemented |
 | SwapLootModifier (grass → einkorn seeds) | Implemented |
 | Creative tab with all items | Implemented |

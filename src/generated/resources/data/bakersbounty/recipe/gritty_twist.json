@@ -1,0 +1,13 @@
+{
+  "type": "bakersbounty:dough_baking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "bakersbounty:gritty_twist_dough"
+  },
+  "result": {
+    "count": 1,
+    "id": "bakersbounty:gritty_twist"
+  }
+}

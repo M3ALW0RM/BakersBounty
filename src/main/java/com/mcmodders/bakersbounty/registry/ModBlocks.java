@@ -1,14 +1,17 @@
 package com.mcmodders.bakersbounty.registry;
 
 import com.mcmodders.bakersbounty.BakersBounty;
+import com.mcmodders.bakersbounty.blocks.DoughBlock;
 import com.mcmodders.bakersbounty.blocks.QuernBlock;
 import com.mcmodders.bakersbounty.blocks.StookBlock;
 import com.mcmodders.bakersbounty.world.level.block.EinkornBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -56,6 +59,18 @@ public class ModBlocks {
                     .strength(0.8f)
                     .ignitedByLava()
                     .noOcclusion()));
+
+    // Dough being made by hand. It has no item, and drops its contents itself
+    public static final DeferredBlock<DoughBlock> DOUGH = BLOCKS.register("dough",
+            () -> new DoughBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SAND)
+                    .instabreak()
+                    .noCollission()
+                    .noOcclusion()
+                    .noLootTable()
+                    .dynamicShape()
+                    .sound(SoundType.WOOL)
+                    .pushReaction(PushReaction.DESTROY)));
 
     // This method must be called during mod initialization!
     public static void register(IEventBus eventBus) {

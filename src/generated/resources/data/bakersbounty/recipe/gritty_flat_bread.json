@@ -1,16 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "bakersbounty:gritty_flour_sac"
-    },
-    {
-      "item": "minecraft:water_bucket"
-    }
-  ],
+  "type": "bakersbounty:dough_baking",
+  "category": "food",
+  "cookingtime": 1200,
+  "experience": 1.4,
+  "ingredient": {
+    "item": "bakersbounty:gritty_flat_dough"
+  },
   "result": {
-    "count": 3,
+    "count": 1,
     "id": "bakersbounty:gritty_flat_bread"
   }
 }
