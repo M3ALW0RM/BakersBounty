@@ -1,0 +1,76 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "components": {
+        "bakersbounty:grind": "gritty"
+      },
+      "items": "bakersbounty:wheat_flour"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "bakersbounty:grind": "gritty"
+      },
+      "items": "bakersbounty:wheat_flour"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "bakersbounty:grind": "gritty"
+      },
+      "items": "bakersbounty:wheat_flour"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "bakersbounty:grind": "gritty"
+      },
+      "items": "bakersbounty:wheat_flour"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "bakersbounty:grind": "gritty"
+      },
+      "items": "bakersbounty:wheat_flour"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "bakersbounty:grind": "gritty"
+      },
+      "items": "bakersbounty:wheat_flour"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "bakersbounty:grind": "gritty"
+      },
+      "items": "bakersbounty:wheat_flour"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "bakersbounty:grind": "gritty"
+      },
+      "items": "bakersbounty:wheat_flour"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "bakersbounty:grind": "gritty"
+      },
+      "items": "bakersbounty:wheat_flour"
+    }
+  ],
+  "result": {
+    "components": {
+      "bakersbounty:grind": "gritty"
+    },
+    "count": 1,
+    "id": "bakersbounty:wheat_flour_sac"
+  }
+}

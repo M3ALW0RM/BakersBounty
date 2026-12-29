@@ -18,6 +18,12 @@
         "bakersbounty:loaf_form": 2
       },
       "model": "bakersbounty:item/gritty_loaf_tangy"
+    },
+    {
+      "predicate": {
+        "bakersbounty:loaf_form": 3
+      },
+      "model": "bakersbounty:item/gritty_loaf_low"
     }
   ]
 }

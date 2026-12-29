@@ -1,7 +1,8 @@
 package com.mcmodders.bakersbounty.items;
 
 import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity;
-import com.mcmodders.bakersbounty.dough.Flour;
+import com.mcmodders.bakersbounty.dough.Grain;
+import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -17,18 +18,23 @@ import net.minecraft.world.level.block.Block;
 
 import java.util.List;
 
-/** Flour. Used on top of a solid block, it is heaped there to make dough by hand (see DoughBlockEntity). */
+/** Flour of one grain, gritty or coarse (see Grind). Used on top of a solid block, it is heaped there to make dough by hand (see DoughBlockEntity). */
 public class FlourItem extends Item {
 
-    private final Flour flour;
+    private final Grain grain;
 
-    public FlourItem(Flour flour, Properties properties) {
+    public FlourItem(Grain grain, Properties properties) {
         super(properties);
-        this.flour = flour;
+        this.grain = grain;
     }
 
-    public Flour getFlour() {
-        return flour;
+    public Grain getGrain() {
+        return grain;
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return Grind.name(stack);
     }
 
     @Override
@@ -46,7 +52,7 @@ public class FlourItem extends Item {
         if (!level.isClientSide) {
             level.setBlock(pos, ModBlocks.DOUGH.get().defaultBlockState(), Block.UPDATE_ALL);
             if (level.getBlockEntity(pos) instanceof DoughBlockEntity blockEntity) {
-                blockEntity.addFlour(player, context.getItemInHand(), flour);
+                blockEntity.addFlour(player, context.getItemInHand());
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -55,5 +61,7 @@ public class FlourItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.bakersbounty.flour").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.bakersbounty.flour." + grain.key(), grain.getKneads()).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.bakersbounty.flour." + grain.key() + ".best").withStyle(ChatFormatting.GRAY));
     }
 }

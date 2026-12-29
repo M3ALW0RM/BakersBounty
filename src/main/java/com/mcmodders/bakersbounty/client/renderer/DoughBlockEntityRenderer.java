@@ -4,6 +4,7 @@ import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity;
 import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity.Action;
 import com.mcmodders.bakersbounty.dough.DoughShape;
+import com.mcmodders.bakersbounty.dough.Grain;
 import com.mcmodders.foodways.client.IngredientColors;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -39,6 +40,10 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
     // The heap is a stack of ever smaller layers. Water opens a hole in the middle, down to the lowest one
     private static final float[] HEAP_LAYERS = {1, 0.8F, 0.58F, 0.32F};
     private static final float WELL_RADIUS = 0.55F;
+    // Kneaded dough is one too, bulging in the middle
+    private static final int LUMP_LAYERS = 4;
+    private static final float[] LUMP_LAYER_RADIUS = {0.92F, 1, 0.8F, 0.5F};
+    private static final float[] LUMP_LAYER_TOP = {0, 0.2F, 0.65F, 0.88F, 1};
 
     private static final float POUR_TICKS = 7;
     private static final float STARTER_TICKS = 14;
@@ -94,8 +99,10 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
         float well = radius * WELL_RADIUS * opened;
         layer *= 1 + 0.5F * opened;
 
-        boxes.sprite = Boxes.sprite(dough.getFlour(), "flour");
+        boxes.sprite = Boxes.sprite(dough.getGrind(), "flour");
         for (int i = 0; i < HEAP_LAYERS.length; i++) {
+            // The well takes away the upper layers, so what is left shows the whole blend
+            boxes.color = FastColor.ARGB32.lerp(opened, getHeapedColor(dough, i, HEAP_LAYERS.length), dough.getBlend().getColor());
             float outer = radius * HEAP_LAYERS[i];
             if (i == 0 || well == 0) {
                 boxes.round(outer, i * layer, (i + 1) * layer);
@@ -104,6 +111,8 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
             }
         }
 
+        boxes.color = Boxes.WHITE;
+
         if (well > 0) {
             boxes.sprite = Boxes.sprite(ResourceLocation.withDefaultNamespace("block/water_still"));
             // Lightened, since it is drawn solid and real water lets light through
@@ -111,13 +120,33 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
                     0xFF000000 | BiomeColors.getAverageWaterColor(dough.getLevel(), dough.getBlockPos()), Boxes.WHITE);
             float depth = layer * (0.15F + 0.65F * water);
             if (dough.hasStarter()) {
-                boxes.sprite = Boxes.sprite(dough.getFlour(), "dough_smooth");
+                boxes.sprite = Boxes.sprite(dough.getGrind(), "dough_smooth");
                 boxes.color = FastColor.ARGB32.lerp(smooth(progress(dough, Action.STARTER, ticks, STARTER_TICKS)), boxes.color, Boxes.WHITE);
             }
             boxes.box(-well, layer, -well, well, layer + depth, well);
             boxes.color = Boxes.WHITE;
             renderPieces(dough, boxes, well, layer + depth, ticks);
         }
+    }
+
+    /** The color of one of so many layers, lowest first, by what was heaped up first. */
+    private static int getHeapedColor(DoughBlockEntity dough, int layer, int layers) {
+        List<Grain> heaped = dough.getHeaped();
+        return heaped.isEmpty() ? dough.getBlend().getColor() : heaped.get(layer * heaped.size() / layers).getColor();
+    }
+
+    /** The same in dough, where kneading works the flours into one. */
+    private static int getKneadedColor(DoughBlockEntity dough, int layer, float rough) {
+        return FastColor.ARGB32.lerp(1 - rough, getHeapedColor(dough, layer, LUMP_LAYERS), dough.getBlend().getColor());
+    }
+
+    /** Soft dough sags, so it is wider and lower. */
+    private static float getLumpRadius(DoughBlockEntity dough, int balls) {
+        return DOUGH_RADIUS[balls] * (1 + 0.14F * dough.getBlend().getSoftness());
+    }
+
+    private static float getLumpHeight(DoughBlockEntity dough, int balls) {
+        return DOUGH_HEIGHT[balls] * (1 - 0.24F * dough.getBlend().getSoftness());
     }
 
     /** Ingredients floating in the well. The newest one drops in, piece by piece. */
@@ -141,14 +170,15 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
 
     private static void renderKneaded(DoughBlockEntity dough, Boxes boxes, float progress) {
         int balls = dough.getBalls();
-        float radius = DOUGH_RADIUS[balls];
-        float height = DOUGH_HEIGHT[balls];
-        float rough = 1 - (float) dough.getKneads() / DoughBlockEntity.KNEADS_TO_SMOOTH;
+        float radius = getLumpRadius(dough, balls);
+        float height = getLumpHeight(dough, balls);
+        float rough = 1 - (float) dough.getKneads() / dough.getBlend().getKneads();
 
         // Flour that isn't worked in yet
         if (rough > 0.3F) {
-            boxes.sprite = Boxes.sprite(dough.getFlour(), "flour");
+            boxes.sprite = Boxes.sprite(dough.getGrind(), "flour");
             for (int i = 0; i < 9; i++) {
+                boxes.color = getHeapedColor(dough, i % LUMP_LAYERS, LUMP_LAYERS);
                 float angle = i * 2.4F;
                 float distance = radius * (1.15F + 0.35F * Boxes.random(i));
                 float size = 0.05F * rough * (0.6F + Boxes.random(i + 20));
@@ -158,7 +188,7 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
             }
         }
 
-        boxes.sprite = Boxes.sprite(dough.getFlour(), dough.getKneads() <= 3 ? "dough_shaggy" : "dough_smooth");
+        boxes.sprite = Boxes.sprite(dough.getGrind(), rough >= 0.5F ? "dough_shaggy" : "dough_smooth");
         PoseStack pose = boxes.pose;
         pose.pushPose();
         // Away from the player who pressed it is +z from here on
@@ -166,7 +196,8 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
 
         // The far half ends up on top of the near one, so the hinge starts ahead of the middle
         float hinge = radius * 0.35F;
-        float stretch = 1.5F;
+        // Soft dough smears where stretchy dough stretches
+        float stretch = 1.5F - 0.22F * dough.getBlend().getSoftness();
         if (progress < 0.35F) {
             float press = smooth(progress / 0.35F);
             pose.translate(0, 0, hinge * press);
@@ -176,10 +207,12 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
             float fold = smooth((progress - 0.35F) / 0.45F);
             float half = radius * stretch;
             pose.translate(0, 0, hinge);
+            boxes.color = getKneadedColor(dough, 0, rough);
             boxes.box(-radius * 1.1F, 0, -half, radius * 1.1F, height * 0.5F, 0);
             Breads.flecks(dough.getAdditions(), boxes, 0, -half / 2, half * 0.45F, height * 0.5F, 0);
             pose.translate(0, height * 0.5F, 0);
             pose.mulPose(Axis.XP.rotationDegrees(-180 * fold));
+            boxes.color = getKneadedColor(dough, LUMP_LAYERS - 1, rough);
             boxes.box(-radius * 1.09F, -height * 0.5F, 0, radius * 1.09F, 0, half * 0.98F);
             // The underside, which comes out on top
             Breads.flecks(dough.getAdditions(), boxes, 0, half / 2, half * 0.45F, -height * 0.5F - Breads.FLECK_HEIGHT, 10);
@@ -194,10 +227,10 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
 
     /** A rounded lump, with bits sticking out as long as it is rough. */
     private static void lump(DoughBlockEntity dough, Boxes boxes, float radius, float height, float rough) {
-        boxes.round(radius * 0.92F, 0, height * 0.2F);
-        boxes.round(radius, height * 0.2F, height * 0.65F);
-        boxes.round(radius * 0.8F, height * 0.65F, height * 0.88F);
-        boxes.round(radius * 0.5F, height * 0.88F, height);
+        for (int i = 0; i < LUMP_LAYERS; i++) {
+            boxes.color = getKneadedColor(dough, i, rough);
+            boxes.round(radius * LUMP_LAYER_RADIUS[i], height * LUMP_LAYER_TOP[i], height * LUMP_LAYER_TOP[i + 1]);
+        }
         if (rough > 0) {
             for (int i = 0; i < 12; i++) {
                 float angle = i * 2.4F;
@@ -206,6 +239,7 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
                 float x = Mth.cos(angle) * distance;
                 float z = Mth.sin(angle) * distance;
                 float y = height * (1.05F - 0.6F * distance / radius);
+                boxes.color = getKneadedColor(dough, i % LUMP_LAYERS, rough);
                 boxes.box(x - size, y - size, z - size, x + size, y + size * 0.6F, z + size);
             }
         }
@@ -228,18 +262,21 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
     private static void renderShaped(DoughBlockEntity dough, Boxes boxes, float progress) {
         float spread = smooth(progress);
         int balls = dough.getBalls();
-        TextureAtlasSprite texture = Boxes.sprite(dough.getFlour(), dough.isSmooth() ? "dough_smooth" : "dough_shaggy");
+        TextureAtlasSprite texture = Boxes.sprite(dough.getGrind(), dough.isSmooth() ? "dough_smooth" : "dough_shaggy");
         boxes.sprite = texture;
+        int color = dough.getBlend().getColor();
+        float lift = dough.getBlend().getLift();
+        boxes.color = color;
         float risen = dough.getRisen();
         float puff = Breads.getPuff(risen);
 
         if (dough.isBig()) {
-            Breads.flatten(boxes, 0, 0, DOUGH_RADIUS[balls], DOUGH_HEIGHT[balls], 0.4F, 0.08F * puff, spread);
+            Breads.flatten(boxes, 0, 0, getLumpRadius(dough, balls), getLumpHeight(dough, balls), 0.4F, 0.08F * puff, spread);
             // The same pieces as on the small ones, over four times the room
             for (int i = 0; i < 4; i++) {
                 float angle = Mth.PI * 0.25F + i * Mth.HALF_PI;
                 Breads.flecks(dough.getAdditions(), boxes, Mth.cos(angle) * 0.18F * spread, Mth.sin(angle) * 0.18F * spread,
-                        Mth.lerp(spread, 0.08F, 0.17F), Mth.lerp(spread, DOUGH_HEIGHT[balls], 0.08F * puff), i * 20);
+                        Mth.lerp(spread, 0.08F, 0.17F), Mth.lerp(spread, getLumpHeight(dough, balls), 0.08F * puff), i * 20);
             }
             return;
         }
@@ -249,16 +286,16 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
             for (int i = 0; i < loaves; i++) {
                 boxes.pose.pushPose();
                 boxes.pose.translate((i - (loaves - 1) / 2F) * 0.42F * spread, 0, 0);
-                Breads.loaf(dough.getAdditions(), boxes, Mth.lerp(spread, DOUGH_RADIUS[2], Breads.getLoafRadius(risen, 0)),
-                        Mth.lerp(spread, DOUGH_HEIGHT[2], Breads.getLoafHeight(risen, 0)), !dough.isSmooth(), boxes.color, i * 20);
+                Breads.loaf(dough.getAdditions(), boxes, Mth.lerp(spread, getLumpRadius(dough, 2), Breads.getLoafRadius(risen, 0, lift)),
+                        Mth.lerp(spread, getLumpHeight(dough, 2), Breads.getLoafHeight(risen, 0, lift)), !dough.isSmooth(), boxes.color, i * 20);
                 boxes.pose.popPose();
             }
             return;
         }
 
         // Each piece starts as its share of the lump, near the middle
-        float startRadius = DOUGH_RADIUS[1];
-        float startHeight = DOUGH_HEIGHT[1];
+        float startRadius = getLumpRadius(dough, 1);
+        float startHeight = getLumpHeight(dough, 1);
         for (int i = 0; i < balls; i++) {
             if (dough.getShape() == DoughShape.TWIST) {
                 float x = (i - (balls - 1) / 2F) * 0.2F * spread;
@@ -268,8 +305,10 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
                 twist(dough, boxes, startRadius, startHeight, spread, i * 20);
                 // The stick slides in from the near end
                 boxes.sprite = Boxes.sprite(ResourceLocation.withDefaultNamespace("block/spruce_planks"));
+                boxes.color = Boxes.WHITE;
                 float slide = (1 - spread) * 0.2F;
                 boxes.box(-0.022F, 0.04F, -0.1F, 0.022F, 0.084F, 0.44F - slide);
+                boxes.color = color;
                 boxes.pose.popPose();
             } else {
                 float angle = Mth.PI * (balls == 4 ? 0.25F : 0) + i * Mth.TWO_PI / balls;

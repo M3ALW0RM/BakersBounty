@@ -1,7 +1,7 @@
 package com.mcmodders.bakersbounty.client.renderer;
 
 import com.mcmodders.bakersbounty.blockentities.StarterBlockEntity;
-import com.mcmodders.bakersbounty.dough.Flour;
+import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.dough.Starter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.BiomeColors;
@@ -47,7 +47,7 @@ public class StarterRenderer implements BlockEntityRenderer<StarterBlockEntity> 
                     0xFF000000 | BiomeColors.getAverageWaterColor(bowl.getLevel(), bowl.getBlockPos()), Boxes.WHITE);
             fill(boxes, 0.1F + 0.07F * bowl.getWater());
         } else {
-            boxes.sprite = Boxes.sprite(Flour.GRITTY, "dough_smooth");
+            boxes.sprite = Boxes.sprite(Grind.GRITTY, "dough_smooth");
             boolean quiet = starter.getStage() == Starter.Stage.QUIET;
             float lively = bowl.getLiveliness();
             float surface = starter.catching() > 0 ? 0.14F : quiet ? 0.125F : 0.13F + 0.055F * starter.getFullness();

@@ -35,19 +35,19 @@ public class DoughItem extends Item {
     /** How long use must be held before the wheel opens. A shorter tap does nothing. */
     public static final int HOLD_TICKS = 5;
 
-    private final Flour flour;
+    private final Grind grind;
     private final DoughShape shape;
     private final boolean big;
 
-    public DoughItem(Flour flour, DoughShape shape, boolean big, Properties properties) {
+    public DoughItem(Grind grind, DoughShape shape, boolean big, Properties properties) {
         super(properties);
-        this.flour = flour;
+        this.grind = grind;
         this.shape = shape;
         this.big = big;
     }
 
-    public Flour getFlour() {
-        return flour;
+    public Grind getGrind() {
+        return grind;
     }
 
     public DoughShape getShape() {
@@ -63,9 +63,9 @@ public class DoughItem extends Item {
         return big;
     }
 
-    /** The dough with this flour, shape and size. Only flatbread comes in big. */
-    public static Item get(Flour flour, DoughShape shape, boolean big) {
-        boolean gritty = flour == Flour.GRITTY;
+    /** The dough with this grind, shape and size. Only flatbread comes in big. */
+    public static Item get(Grind grind, DoughShape shape, boolean big) {
+        boolean gritty = grind == Grind.GRITTY;
         return switch (shape) {
             case BALL -> (gritty ? ModItems.GRITTY_DOUGH_BALL : ModItems.COARSE_DOUGH_BALL).get();
             case FLATBREAD -> big
@@ -78,7 +78,7 @@ public class DoughItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        return DoughTraits.name(stack, super.getName(stack));
+        return DoughTraits.name(stack);
     }
 
     /** Sets shaped dough down to rise, as much of it as fits. */
@@ -126,6 +126,7 @@ public class DoughItem extends Item {
         tooltip.add((shape == DoughShape.BALL
                 ? Component.translatable("tooltip.bakersbounty.dough.shape", Component.keybind("key.use"))
                 : shape.getBakingPlace().copy()).withStyle(ChatFormatting.GRAY));
+        tooltip.add(DoughTraits.describeFlour(grind, Blend.of(stack)).copy().withStyle(ChatFormatting.GRAY));
         Rise rise = Rise.of(stack);
         if (rise != null) {
             String key = shape == DoughShape.BALL ? "ball" : rise == Rise.DENSE && stack.get(ModDataComponents.RISEN.get()) > 0

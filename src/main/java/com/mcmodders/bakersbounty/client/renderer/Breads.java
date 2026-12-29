@@ -1,6 +1,7 @@
 package com.mcmodders.bakersbounty.client.renderer;
 
 import com.mcmodders.bakersbounty.dough.Bake;
+import com.mcmodders.bakersbounty.dough.Blend;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.items.BreadItem;
 import com.mcmodders.foodways.Foodways;
@@ -35,13 +36,17 @@ final class Breads {
     private Breads() {
     }
 
-    /** How big the loaf is, from shaped dough at 0 to golden bread at 1. */
-    static float getLoafRadius(float risen, float baked) {
-        return Mth.lerp(baked, byRise(LOAF_DOUGH_RADIUS, risen), byRise(LOAF_RADIUS, risen));
+    /**
+     * How big the loaf is, from shaped dough at 0 to golden bread at 1.
+     *
+     * @param lift how well its grain climbs (see Grain). What doesn't climb spreads, though in an oven there is little room
+     */
+    static float getLoafRadius(float risen, float baked, float lift) {
+        return (1 + (1 - lift) * Mth.lerp(baked, 0.4F, 0.12F)) * Mth.lerp(baked, byRise(LOAF_DOUGH_RADIUS, risen), byRise(LOAF_RADIUS, risen));
     }
 
-    static float getLoafHeight(float risen, float baked) {
-        return Mth.lerp(baked, byRise(LOAF_DOUGH_HEIGHT, risen), byRise(LOAF_HEIGHT, risen));
+    static float getLoafHeight(float risen, float baked, float lift) {
+        return lift * Mth.lerp(baked, byRise(LOAF_DOUGH_HEIGHT, risen), byRise(LOAF_HEIGHT, risen));
     }
 
     /** How many times as thick flat dough is once it has risen. */
@@ -53,7 +58,11 @@ final class Breads {
         return risen <= 1 ? Mth.lerp(risen, sizes[0], sizes[1]) : Mth.lerp((risen - 1) / 2, sizes[1], sizes[2]);
     }
 
-    static int getCrustColor(float baked) {
+    static int getCrustColor(float baked, Blend blend) {
+        return FastColor.ARGB32.multiply(getCrustColor(baked), blend.getColor());
+    }
+
+    private static int getCrustColor(float baked) {
         for (int i = 1; i < BAKED.length; i++) {
             if (baked < BAKED[i]) {
                 return FastColor.ARGB32.lerp((baked - BAKED[i - 1]) / (BAKED[i] - BAKED[i - 1]), CRUST[i - 1], CRUST[i]);
@@ -66,13 +75,13 @@ final class Breads {
     static void renderLoaf(ItemStack stack, float eaten, PoseStack pose, MultiBufferSource buffers, int light) {
         Boxes boxes = new Boxes(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS)), light);
         DoughTraits traits = DoughTraits.of(stack);
-        boxes.sprite = Boxes.sprite(((BreadItem) stack.getItem()).getFlour(), traits.rustic() ? "dough_shaggy" : "dough_smooth");
+        boxes.sprite = Boxes.sprite(((BreadItem) stack.getItem()).getGrind(), traits.rustic() ? "dough_shaggy" : "dough_smooth");
         float baked = Bake.of(stack).getTypical();
-        boxes.color = getCrustColor(baked - 0.1F);
+        boxes.color = getCrustColor(baked - 0.1F, traits.blend());
         boxes.insideColor = CRUMB;
-        float radius = getLoafRadius(traits.getRisen(), 1);
+        float radius = getLoafRadius(traits.getRisen(), 1, traits.blend().getLift());
         boxes.cutAt = radius * (1 - 2 * eaten);
-        loaf(DoughTraits.getAdditions(traits.dish()), boxes, radius, getLoafHeight(traits.getRisen(), 1), traits.rustic(), getCrustColor(baked), 0);
+        loaf(DoughTraits.getAdditions(traits.dish()), boxes, radius, getLoafHeight(traits.getRisen(), 1, traits.blend().getLift()), traits.rustic(), getCrustColor(baked, traits.blend()), 0);
     }
 
     /** A domed loaf. The top browns first, so it has its own color. */

@@ -87,6 +87,6 @@ public class DoughBlock extends TabletopBlock {
     @Override
     public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
         return level.getBlockEntity(pos) instanceof DoughBlockEntity dough
-                ? new ItemStack(dough.getFlour().getItem()) : ItemStack.EMPTY;
+                ? dough.getFlour() : ItemStack.EMPTY;
     }
 }

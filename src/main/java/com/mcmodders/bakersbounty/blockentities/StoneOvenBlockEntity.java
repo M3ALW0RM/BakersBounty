@@ -326,7 +326,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
         ItemStack dough = stack.copyWithCount(1);
         boolean isBread = stack.getItem() instanceof BreadItem;
         if (stack.getItem() instanceof BreadItem item) {
-            dough = DoughTraits.of(stack).applyTo(new ItemStack(DoughItem.get(item.getFlour(), item.getShape(), item.isBig())));
+            dough = DoughTraits.of(stack).applyTo(new ItemStack(DoughItem.get(item.getGrind(), item.getShape(), item.isBig())));
         }
         SingleRecipeInput input = new SingleRecipeInput(dough);
         RecipeHolder<OvenBakingRecipe> recipe = dough.getItem() instanceof DoughItem

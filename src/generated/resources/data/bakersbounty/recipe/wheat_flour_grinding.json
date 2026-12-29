@@ -5,17 +5,15 @@
     {
       "item": "bakersbounty:ground_stone"
     },
-    [
-      {
-        "item": "minecraft:wheat_seeds"
-      },
-      {
-        "item": "bakersbounty:einkorn_seeds"
-      }
-    ]
+    {
+      "item": "minecraft:wheat_seeds"
+    }
   ],
   "result": {
+    "components": {
+      "bakersbounty:grind": "gritty"
+    },
     "count": 1,
-    "id": "bakersbounty:gritty_wheat_flour"
+    "id": "bakersbounty:wheat_flour"
   }
 }
