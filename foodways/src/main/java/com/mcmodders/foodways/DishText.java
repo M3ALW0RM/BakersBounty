@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,6 +50,22 @@ public final class DishText {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         return Component.translatableWithFallback("ingredient." + id.getNamespace() + "." + id.getPath(),
                 item.getDescription().getString());
+    }
+
+    /** One line for each ingredient, such as "Ember (Chili) Spicy ■■■". */
+    public static List<Component> listIngredients(Dish dish) {
+        List<Component> lines = new ArrayList<>();
+        for (Dish.Ingredient ingredient : dish.ingredients()) {
+            ingredient.item().ifPresent(item -> {
+                Component kind = nameInDish(item);
+                MutableComponent line = Component.empty().append(ingredient.variety()
+                        .map(variety -> Component.translatable("ingredient.foodways.variety", variety, kind))
+                        .orElseGet(kind::copy).withStyle(ChatFormatting.GRAY));
+                Dish alone = new Dish(List.of(ingredient));
+                lines.add(alone.flavors().isEmpty() ? line : line.append(" ").append(describe(alone)));
+            });
+        }
+        return lines;
     }
 
     /** "Honey", "Honey and Apple", "Honey, Apple and Egg". */

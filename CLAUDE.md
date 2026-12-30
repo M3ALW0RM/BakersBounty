@@ -40,7 +40,7 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - It owns flavors, the counting of them (`Dish`), how they are described (`DishText`) and the ingredient data for vanilla items (`FoodwaysData`).
 - Food mods describe ingredients in the data map `foodways:ingredient` (ours: `ModDataMapProvider`) and put the `foodways:dish` component on food.
 - Ingredients are weighed. `Part` says how many grams one ball of dough (a portion) takes, the data map says what an item weighs, and the component `foodways:weight` overrides that. Every weight is a multiple of `Weight.STEP`, 5 g. `Weight.take` uses chopped pieces first and gives back what is left of the last whole item as `ChoppedItem`: one item for every ingredient, in pieces of 5 g that stack by variety. New recipes that use ingredients should go through it.
-- `InDish` (component `foodways:in_dish`) is how one ingredient differs from its kind in a dish: strength, an extra flavor and color. `Dish.Ingredient` keeps it, so bread remembers it.
+- `InDish` (component `foodways:in_dish`) is how one ingredient differs from its kind in a dish: strength, an extra flavor and color. `Dish.Ingredient` keeps it, so bread remembers it. It also keeps the name of the variety, which shows only in the list of ingredients when holding Shift, never in the food's name (Benji's call).
 - Flavors are taste only. No flavor, ingredient or single food gives an effect, because that turns cooking into potion making (Benji's call). Effects come from the whole meal, and `MealKind` is the only place that ties one to food.
 - `./gradlew runData` generates data for all the mods. Launch the game from the root project.
 

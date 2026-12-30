@@ -1,7 +1,6 @@
 package com.mcmodders.foodways;
 
 import com.mcmodders.foodways.breeding.Strain;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -29,11 +28,7 @@ public class ChoppedItem extends Item {
         ItemStack chopped = new ItemStack(Foodways.CHOPPED.get(), grams / Weight.STEP);
         chopped.set(Foodways.CHOPPED_FROM, BuiltInRegistries.ITEM.getKey(ingredient.getItem()));
         chopped.set(Foodways.IN_DISH, ingredient.get(Foodways.IN_DISH));
-        Strain strain = ingredient.get(Foodways.STRAIN);
-        if (strain != null) {
-            Component name = ingredient.get(DataComponents.CUSTOM_NAME);
-            chopped.set(Foodways.STRAIN, name == null ? strain : strain.named(name.getString()));
-        }
+        chopped.set(Foodways.STRAIN, Strain.of(ingredient));
         return chopped;
     }
 

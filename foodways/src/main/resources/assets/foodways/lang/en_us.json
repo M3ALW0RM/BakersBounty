@@ -40,6 +40,9 @@
   "climate.foodways.suits": "Suits: %s",
   "climate.foodways.here": "Climate here: %s",
 
+  "tooltip.foodways.ingredients": "[Shift] Ingredients",
+  "ingredient.foodways.variety": "%s (%s)",
+
   "list.foodways.next": "%s, %s",
   "list.foodways.last": "%s and %s",
 

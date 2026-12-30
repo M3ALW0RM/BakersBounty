@@ -35,10 +35,12 @@ Dough takes a certain weight: for each ball, 5 g of something strong, such as ch
 
 **Nothing goes to waste.** What is left of a chili, an apple or a pumpkin comes back to you chopped. Chopped pieces of the same kind stack, and go into the next dough first.
 
-The bread remembers which chili went in, so a purple one leaves purple bits.
+The bread remembers which chili went in, so a purple one leaves purple bits. **Hold Shift** over bread or dough to see what is in it, with the name of the chili if you gave it one.
 
 ## In an existing world
 
 Plants that are already growing give seeds of their own at any age.
 
 Chilies and seeds you already have keep working and stack with new ones. They are red and hot, and large ones taste a little milder than small ones.
+
+Bread and dough from before this list their chili without a variety name.

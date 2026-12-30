@@ -1,5 +1,6 @@
 package com.mcmodders.foodways;
 
+import com.mcmodders.foodways.breeding.Strain;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -27,33 +28,42 @@ public record Dish(List<Ingredient> ingredients) {
     /**
      * Kept as an id, so that food survives the removal of the mod an ingredient came from.
      *
-     * @param inDish how it differs from others of its kind, if it does
+     * @param inDish  how it differs from others of its kind, if it does
+     * @param variety the name of its variety, if a player gave it one
      */
-    public record Ingredient(ResourceLocation id, Optional<InDish> inDish) {
+    public record Ingredient(ResourceLocation id, Optional<InDish> inDish, Optional<String> variety) {
 
         private static final Codec<Ingredient> FULL_CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ResourceLocation.CODEC.fieldOf("id").forGetter(Ingredient::id),
-                InDish.CODEC.optionalFieldOf("in_dish").forGetter(Ingredient::inDish)
+                InDish.CODEC.optionalFieldOf("in_dish").forGetter(Ingredient::inDish),
+                Codec.STRING.optionalFieldOf("variety").forGetter(Ingredient::variety)
         ).apply(instance, Ingredient::new));
 
         /** Usually just the id. */
         public static final Codec<Ingredient> CODEC = Codec.either(ResourceLocation.CODEC, FULL_CODEC).xmap(
-                either -> either.map(id -> new Ingredient(id, Optional.empty()), ingredient -> ingredient),
-                ingredient -> ingredient.inDish.isEmpty() ? Either.left(ingredient.id) : Either.right(ingredient));
+                either -> either.map(Ingredient::new, ingredient -> ingredient),
+                ingredient -> ingredient.inDish.isEmpty() && ingredient.variety.isEmpty() ? Either.left(ingredient.id) : Either.right(ingredient));
 
         public static final StreamCodec<ByteBuf, Ingredient> STREAM_CODEC = StreamCodec.composite(
                 ResourceLocation.STREAM_CODEC, Ingredient::id,
                 ByteBufCodecs.optional(InDish.STREAM_CODEC), Ingredient::inDish,
+                ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), Ingredient::variety,
                 Ingredient::new);
 
+        /** One like any other of its kind. */
+        public Ingredient(ResourceLocation id) {
+            this(id, Optional.empty(), Optional.empty());
+        }
+
         public static Ingredient of(Item item) {
-            return new Ingredient(BuiltInRegistries.ITEM.getKey(item), Optional.empty());
+            return new Ingredient(BuiltInRegistries.ITEM.getKey(item));
         }
 
         /** Chopped or whole, it is the same in a dish. */
         public static Ingredient of(ItemStack stack) {
             return new Ingredient(BuiltInRegistries.ITEM.getKey(ChoppedItem.getWhole(stack)),
-                    Optional.ofNullable(stack.get(Foodways.IN_DISH)));
+                    Optional.ofNullable(stack.get(Foodways.IN_DISH)),
+                    Optional.ofNullable(Strain.of(stack)).map(strain -> strain.looks().name()).filter(name -> !name.isEmpty()));
         }
 
         /** Empty if its mod is gone. */

@@ -1,11 +1,16 @@
 package com.mcmodders.foodways.breeding;
 
+import com.mcmodders.foodways.Foodways;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,6 +40,14 @@ public record Strain(Climate suits, Looks looks) {
             Climate.STREAM_CODEC, Strain::suits,
             Looks.STREAM_CODEC, Strain::looks,
             Strain::new);
+
+    /** The strain of a harvest or seeds, by the name they were given on an anvil if they were. Null if they have none. */
+    @Nullable
+    public static Strain of(ItemStack stack) {
+        Strain strain = stack.get(Foodways.STRAIN);
+        Component name = stack.get(DataComponents.CUSTOM_NAME);
+        return strain == null || name == null ? strain : strain.named(name.getString());
+    }
 
     public Strain named(String name) {
         return new Strain(suits, looks.named(name));

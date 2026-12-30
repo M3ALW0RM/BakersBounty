@@ -9,6 +9,7 @@ import com.mcmodders.foodways.Weight;
 import com.mcmodders.foodways.breeding.Climate;
 import com.mcmodders.foodways.breeding.Strain;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Shows the flavors and the weight of any ingredient, the flavors of any dish, and the climate that seeds suit. */
+/** Shows the flavors and the weight of any ingredient, the flavors and ingredients of any dish, and the climate that seeds suit. */
 @EventBusSubscriber(modid = Foodways.MODID, value = Dist.CLIENT)
 public class FoodTooltips {
 
@@ -35,6 +36,11 @@ public class FoodTooltips {
         Dish dish = stack.get(Foodways.DISH);
         if (dish != null) {
             lines.add(DishText.describe(dish));
+            if (Screen.hasShiftDown()) {
+                lines.addAll(DishText.listIngredients(dish));
+            } else {
+                lines.add(Component.translatable("tooltip.foodways.ingredients").withStyle(ChatFormatting.DARK_GRAY));
+            }
         }
         int weight = Weight.of(stack);
         if (weight > 0) {
