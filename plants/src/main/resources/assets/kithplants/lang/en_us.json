@@ -4,5 +4,22 @@
   "item.kithplants.chili": "Chili",
   "item.kithplants.chili_seeds": "Chili Seeds",
   "item.kithplants.named_seeds": "%s Seeds",
-  "overlay.kithplants.harvests": "Harvests left %s/%s"
+  "overlay.kithplants.harvests": "Harvests left %s/%s",
+  "chili.kithplants": "%s, %s, %s, %s",
+  "chili.kithplants.size.small": "Small",
+  "chili.kithplants.size.medium": "Medium",
+  "chili.kithplants.size.large": "Large",
+  "chili.kithplants.form.long": "long",
+  "chili.kithplants.form.round": "round",
+  "chili.kithplants.form.horn": "curved",
+  "chili.kithplants.color.red": "red",
+  "chili.kithplants.color.gold": "golden",
+  "chili.kithplants.color.purple": "purple",
+  "chili.kithplants.color.black": "black",
+  "chili.kithplants.color.cream": "cream",
+  "chili.kithplants.heat.none": "not spicy",
+  "chili.kithplants.heat.mild": "mild",
+  "chili.kithplants.heat.medium": "medium hot",
+  "chili.kithplants.heat.hot": "hot",
+  "chili.kithplants.heat.fiery": "fiery"
 }

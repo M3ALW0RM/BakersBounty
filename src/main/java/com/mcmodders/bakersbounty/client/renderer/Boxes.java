@@ -2,6 +2,7 @@ package com.mcmodders.bakersbounty.client.renderer;
 
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.dough.Grind;
+import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.client.IngredientColors;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -11,7 +12,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.Item;
 import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
@@ -55,7 +55,7 @@ class Boxes {
     }
 
     /** A bit of an ingredient, standing on y. */
-    void fleck(Item ingredient, int seed, float x, float y, float z, float size, float height) {
+    void fleck(Dish.Ingredient ingredient, int seed, float x, float y, float z, float size, float height) {
         if (x > cutAt) {
             return;
         }

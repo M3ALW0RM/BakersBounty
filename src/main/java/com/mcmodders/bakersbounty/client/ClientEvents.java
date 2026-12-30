@@ -17,6 +17,7 @@ import com.mcmodders.bakersbounty.registry.ModMenus;
 import com.mcmodders.bakersbounty.client.screen.ScoringScreen;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModItems;
+import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.client.IngredientColors;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -111,7 +112,7 @@ public class ClientEvents {
             return scoring == null || layer != BAKE_LAYER + 1 + scoring.ordinal() ? 0
                     : stack.getItem() instanceof BreadItem ? CUT_IN_BREAD : CUT_IN_DOUGH;
         }
-        List<Item> additions = DoughTraits.getAdditions(stack.get(Foodways.DISH));
+        List<Dish.Ingredient> additions = DoughTraits.getAdditions(stack.get(Foodways.DISH));
         // Without that ingredient the layer is see-through
         return layer <= additions.size() ? IngredientColors.get(additions.get(layer - 1), 0) : 0;
     }

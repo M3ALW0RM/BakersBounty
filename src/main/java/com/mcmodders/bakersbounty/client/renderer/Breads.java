@@ -9,6 +9,7 @@ import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.dough.Scoring;
 import com.mcmodders.bakersbounty.items.BreadItem;
 import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.Dish;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -18,7 +19,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector2f;
 
@@ -66,7 +66,7 @@ final class Breads {
      *
      * @param risen as in Rise
      */
-    record Look(DoughShape shape, Blend blend, boolean rustic, List<Item> additions, float risen, @Nullable Scoring scoring) {
+    record Look(DoughShape shape, Blend blend, boolean rustic, List<Dish.Ingredient> additions, float risen, @Nullable Scoring scoring) {
 
         static Look of(DoughShape shape, DoughTraits traits) {
             return new Look(shape, traits.blend(), traits.rustic(), DoughTraits.getAdditions(traits.dish()), traits.getRisen(), traits.scoring());
@@ -156,7 +156,7 @@ final class Breads {
     }
 
     /** A baking or baked flatbread. Its edge stays paler, and blisters brown on top of it. */
-    static void flatbread(List<Item> additions, Boxes boxes, float radius, boolean big, float risen, float baked, Blend blend, int seed) {
+    static void flatbread(List<Dish.Ingredient> additions, Boxes boxes, float radius, boolean big, float risen, float baked, Blend blend, int seed) {
         float grown = getGrown(baked);
         // Drawn smaller than in the oven, it is thinner too
         float height = getFlatHeight(big, risen, grown) * radius / FLAT_OVEN_RADIUS[big ? 1 : 0];
@@ -207,7 +207,7 @@ final class Breads {
      *
      * @param firstTurn how many turns are gone, from the far end
      */
-    static void twist(List<Item> additions, Boxes boxes, float fromRadius, float fromHeight, float spread, float risen, int firstTurn, int seed) {
+    static void twist(List<Dish.Ingredient> additions, Boxes boxes, float fromRadius, float fromHeight, float spread, float risen, int firstTurn, int seed) {
         float fat = 0.7F + 0.3F * getPuff(risen);
         float width = Mth.lerp(spread, fromRadius, 0.07F * fat);
         float height = Mth.lerp(spread, fromHeight, 0.125F * fat);
@@ -315,7 +315,7 @@ final class Breads {
     }
 
     /** Bits of each ingredient on a round, flat piece of dough. */
-    static void flecks(List<Item> additions, Boxes boxes, float x, float z, float radius, float y, int seed) {
+    static void flecks(List<Dish.Ingredient> additions, Boxes boxes, float x, float z, float radius, float y, int seed) {
         int count = additions.size() * FLECKS;
         for (int i = 0; i < count; i++) {
             float angle = (seed + i) * 2.4F;

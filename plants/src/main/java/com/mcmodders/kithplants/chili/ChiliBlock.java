@@ -155,6 +155,11 @@ public class ChiliBlock extends CropBlock implements EntityBlock {
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        // Bigger chilies take longer to fill out
+        if (getAge(state) >= BUDDING && level.getBlockEntity(pos) instanceof ChiliBlockEntity plant
+                && random.nextFloat() * ChiliLooks.fillingTime(plant.getStrain().looks()) >= 1) {
+            return;
+        }
         if (level.isAreaLoaded(pos, 1) && level.getRawBrightness(pos, 0) >= 9 && !isMaxAge(state)
                 && CommonHooks.canCropGrow(level, pos, state, random.nextInt((int) (25 / getGrowthSpeed(state, level, pos)) + 1) == 0)) {
             growCrops(level, pos, state);
@@ -209,9 +214,7 @@ public class ChiliBlock extends CropBlock implements EntityBlock {
 
     /** They keep only what they pass on, so that all chilies of a strain stack, wherever they grew. */
     private static ItemStack getChilies(ChiliBlockEntity plant) {
-        ItemStack chilies = new ItemStack(KithPlants.CHILI.get(), plant.getShape().chilies());
-        chilies.set(Foodways.STRAIN, plant.getStrain());
-        return chilies;
+        return ChiliItem.of(plant.getStrain(), plant.getShape().chilies());
     }
 
     private static ItemStack getSeed(ChiliBlockEntity plant) {

@@ -85,7 +85,7 @@ public class ChiliBlockEntity extends BlockEntity {
 
     /** Settles what this plant turns out to be. */
     void vary(RandomSource random) {
-        strain = strain.vary(random, getClimate(), ChiliLooks.SIZES.length, ChiliLooks.FORMS.length);
+        strain = strain.vary(random, getClimate(), ChiliLooks.KINDS);
         picked = 0;
         setChanged();
     }

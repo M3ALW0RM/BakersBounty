@@ -17,8 +17,13 @@ public final class DishText {
 
     /** What an ingredient tastes of, such as "Sour ■■ Bitter ■". */
     public static Component describe(FoodIngredient ingredient) {
-        MutableComponent flavors = ingredient.flavor()
-                .map(flavor -> flavor.describe(ingredient.dots()))
+        return describe(ingredient, ingredient.dots());
+    }
+
+    /** The same, but with its main flavor this strong. */
+    public static Component describe(FoodIngredient ingredient, int dots) {
+        MutableComponent flavors = ingredient.flavor().filter(flavor -> dots > 0)
+                .map(flavor -> flavor.describe(dots))
                 .orElseGet(() -> Component.translatable("flavor.foodways.none").withStyle(ChatFormatting.GRAY));
         ingredient.secondFlavor().ifPresent(flavor -> flavors.append(" ").append(flavor.describe(1)));
         return flavors;

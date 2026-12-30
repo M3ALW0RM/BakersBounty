@@ -8,6 +8,13 @@
 
   "block.foodways.setting": "Place Setting",
 
+  "item.foodways.chopped": "Chopped Food",
+  "item.foodways.chopped.of": "Chopped %s",
+  "item.foodways.leftover.of": "Leftover %s",
+  "weight.foodways": "%s g",
+  "weight.foodways.one": "Weight: %s",
+  "weight.foodways.stack": "Weight: %s | Stack: %s",
+
   "effect.foodways.hot_supper": "Hot Supper",
   "effect.foodways.hot_supper.description": "no freezing, slow healing",
   "effect.foodways.cold_meal": "Cold Meal",

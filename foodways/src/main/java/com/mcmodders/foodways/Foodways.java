@@ -20,6 +20,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
@@ -71,6 +72,32 @@ public class Foodways {
                     .persistent(Strain.CODEC)
                     .networkSynchronized(Strain.STREAM_CODEC));
 
+    /** Grams of one item. Without it, an ingredient weighs what its data says. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> WEIGHT =
+            DATA_COMPONENTS.registerComponentType("weight", builder -> builder
+                    .persistent(Weight.CODEC)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** On an ingredient that differs from others of its kind. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<InDish>> IN_DISH =
+            DATA_COMPONENTS.registerComponentType("in_dish", builder -> builder
+                    .persistent(InDish.CODEC)
+                    .networkSynchronized(InDish.STREAM_CODEC));
+
+    /** The item that a chopped ingredient was. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> CHOPPED_FROM =
+            DATA_COMPONENTS.registerComponentType("chopped_from", builder -> builder
+                    .persistent(ResourceLocation.CODEC)
+                    .networkSynchronized(ResourceLocation.STREAM_CODEC));
+
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+
+    public static final DeferredItem<ChoppedItem> CHOPPED = ITEMS.register("chopped",
+            () -> new ChoppedItem(new Item.Properties().component(WEIGHT, Weight.STEP)));
+
+    /** Ingredients that nobody would call chopped, such as honey. */
+    public static final TagKey<Item> NOT_CHOPPED = TagKey.create(Registries.ITEM, id("not_chopped"));
+
     /** Foods that make a meal a hot supper. */
     public static final TagKey<Item> HOT_FOODS = TagKey.create(Registries.ITEM, id("hot_foods"));
 
@@ -87,6 +114,7 @@ public class Foodways {
 
     public Foodways(IEventBus modEventBus) {
         DATA_COMPONENTS.register(modEventBus);
+        ITEMS.register(modEventBus);
         BLOCKS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
         MealEffects.EFFECTS.register(modEventBus);

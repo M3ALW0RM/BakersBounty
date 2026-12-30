@@ -112,7 +112,7 @@ public record DoughTraits(Blend blend, boolean rustic, @Nullable Dish dish, @Nul
                 * (flat ? blend.average(Grain::getFlatbreadSaturation) : 1);
         // Hunger comes in whole points, so half a point in a bun is saturation instead
         saturation += added - (int) added;
-        for (Item item : getAdditions(dish)) {
+        for (Item item : getAddedItems(dish)) {
             FoodIngredient ingredient = FoodIngredient.get(item);
             if (ingredient != null) {
                 saturation += ingredient.saturation(item) * balls;
@@ -124,15 +124,20 @@ public record DoughTraits(Blend blend, boolean rustic, @Nullable Dish dish, @Nul
 
     /** Hunger that one ball's worth of these adds to bread. */
     private static int getAddedHunger(Dish dish) {
-        return getAdditions(dish).stream().mapToInt(item -> {
+        return getAddedItems(dish).stream().mapToInt(item -> {
             FoodIngredient ingredient = FoodIngredient.get(item);
             return ingredient == null ? 0 : ingredient.nutrition(item);
         }).sum();
     }
 
     /** What was added to the flour, other than starter. */
-    public static List<Item> getAdditions(@Nullable Dish dish) {
-        return dish == null ? List.of() : dish.items().stream().filter(item -> !(item instanceof FlourItem || item instanceof StarterItem)).toList();
+    public static List<Dish.Ingredient> getAdditions(@Nullable Dish dish) {
+        return dish == null ? List.of() : dish.ingredients().stream().filter(ingredient -> ingredient.item()
+                .filter(item -> !(item instanceof FlourItem || item instanceof StarterItem)).isPresent()).toList();
+    }
+
+    public static List<Item> getAddedItems(@Nullable Dish dish) {
+        return getAdditions(dish).stream().flatMap(ingredient -> ingredient.item().stream()).toList();
     }
 
     /** What flour it is made of, such as "Gritty flour | Wheat 3/4, Einkorn 1/4". */
@@ -142,7 +147,7 @@ public record DoughTraits(Blend blend, boolean rustic, @Nullable Dish dish, @Nul
 
     /** The full name, such as "Rustic Small Einkorn Flatbread with Honey and Apple". */
     public static Component name(ItemStack stack) {
-        List<Item> additions = getAdditions(stack.get(Foodways.DISH));
+        List<Item> additions = getAddedItems(stack.get(Foodways.DISH));
         Component name = Component.translatable(stack.getDescriptionId() + ".of", Blend.of(stack).getName());
         if (!additions.isEmpty()) {
             name = Component.translatable("item.bakersbounty.with", name, DishText.list(additions));

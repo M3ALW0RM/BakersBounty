@@ -3,8 +3,8 @@
     "kithplants:chili": {
       "flavor": "spicy",
       "part": "accent",
-      "servings": 2,
-      "strength": 2
+      "strength": 2,
+      "weight": 10
     }
   }
 }

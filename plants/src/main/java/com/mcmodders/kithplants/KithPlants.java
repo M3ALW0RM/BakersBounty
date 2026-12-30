@@ -1,9 +1,11 @@
 package com.mcmodders.kithplants;
 
 import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliBlockEntity;
 import com.mcmodders.kithplants.chili.ChiliItem;
+import com.mcmodders.kithplants.chili.ChiliLooks;
 import com.mcmodders.kithplants.chili.ChiliSeedItem;
 import com.mcmodders.kithplants.chili.SeedsFromChiliRecipe;
 import net.minecraft.core.registries.Registries;
@@ -51,7 +53,9 @@ public class KithPlants {
 
     public static final DeferredItem<Item> CHILI = ITEMS.register("chili", () -> new ChiliItem(new Item.Properties()
             .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.3F).build())
-            .component(Foodways.STRAIN, ChiliBlock.WILD)));
+            .component(Foodways.STRAIN, ChiliBlock.WILD)
+            .component(Foodways.WEIGHT, ChiliLooks.weight(Looks.WILD))
+            .component(Foodways.IN_DISH, ChiliLooks.inDish(Looks.WILD))));
     public static final DeferredItem<Item> CHILI_SEEDS = ITEMS.register("chili_seeds", () -> new ChiliSeedItem(
             CHILI_PLANT.get(), new Item.Properties().component(Foodways.STRAIN, ChiliBlock.WILD)));
 
