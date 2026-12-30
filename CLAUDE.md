@@ -66,8 +66,8 @@ Each registry class has a `register(IEventBus)` method called from `BakersBounty
 Blocks that need state go in `blocks/`, block entities in `blockentities/`. The Quern is the reference implementation:
 
 - `QuernBlock` extends `BaseEntityBlock`, implements `MapCodec`, holds a `FACING` `DirectionProperty`, and handles `useWithoutItem` interaction to drive the block entity.
-- `QuernBlockEntity` stores `inputItem` and `grindingProgress`. It uses `HolderLookup.Provider` in `saveAdditional`/`loadAdditional` and sends client updates via `ClientboundBlockEntityDataPacket`.
-- `QuernBlockEntityRenderer` renders the floating item above the block. Registered in `ClientEvents.registerRenderers`.
+- `QuernBlockEntity` stores `inputItem` (up to 12 of one kind of seed) and `grindingProgress`; three turns grind the whole load. It uses `HolderLookup.Provider` in `saveAdditional`/`loadAdditional` and sends client updates via `ClientboundBlockEntityDataPacket`.
+- `QuernBlockEntityRenderer` renders the top stone, which turns, and the seeds in its hole. Registered in `ClientEvents.registerRenderers`.
 
 ### Custom Recipe Type Pattern
 
@@ -162,7 +162,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 |---|---|
 | Einkorn crop (`EinkornBlock`): 10% chance of a wheat seed from each ripe plant, by hand or when its dried sheaf is made into seeds | Implemented |
 | Ground Stone item (crafting remainder) | Implemented |
-| Quern block + block entity + renderer | Implemented |
+| Quern: up to 12 seeds of one grain, ground together in 3 turns | Implemented |
 | Einkorn and wheat flour, each gritty or coarse, + flour sacs (storage only, 9 flour each way) | Implemented |
 | Einkorn and wheat dough differ: kneading, rising, loaf height and slices, filling flatbread. Grains blend in the pile | First version, to be judged by playing |
 | Dough by hand on any solid block (`DoughBlock`): heap flour (3 per click, up to 4 balls), pour water, knead with an empty hand (3 to 6 presses, by grain; stopping early makes rustic bread: more filling, slower to eat), hold use to shape or take it as balls, pick up. The only way to make dough: it has no crafting recipe | Implemented |
