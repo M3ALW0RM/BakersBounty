@@ -2,12 +2,14 @@ package com.mcmodders.foodways.client;
 
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.stew.StewItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,6 +32,9 @@ public class IngredientColors {
 
     /** For an ingredient with a color of its own. */
     private static final int[] OWN_SHADES = {0xFFFFFFFF, 0xFFE4E4E4, 0xFFC8C8C8, 0xFFF0F0F0};
+
+    private static final int PLAIN_STEW = 0xFFCD8C6F;
+    private static final float OWN_COLOR_SHARE = 3;
 
     private static final Map<Item, int[]> CACHE = new ConcurrentHashMap<>();
 
@@ -54,6 +59,38 @@ public class IngredientColors {
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, layer) -> get(Dish.Ingredient.of(stack), layer * 2), Foodways.CHOPPED);
+        event.register(IngredientColors::getStewColor, Foodways.STEW);
+    }
+
+    /** A bowl, the liquid in it, and pieces of the first and the last ingredient. */
+    private static int getStewColor(ItemStack stack, int layer) {
+        Dish dish = stack.get(Foodways.DISH);
+        Level level = Minecraft.getInstance().level;
+        if (layer == 0 || level == null) {
+            return 0xFFFFFFFF;
+        }
+        if (dish == null || dish.ingredients().isEmpty()) {
+            return PLAIN_STEW;
+        }
+        List<Dish.Ingredient> cooked = dish.ingredients().stream().map(ingredient -> StewItem.cook(level, ingredient)).toList();
+        return layer == 1 ? blend(cooked) : get(layer == 2 ? cooked.getFirst() : cooked.getLast(), 0);
+    }
+
+    /** The color of all of these cooked together. Ones with a color of their own show the most, such as a purple chili. */
+    public static int blend(List<Dish.Ingredient> ingredients) {
+        float red = 0;
+        float green = 0;
+        float blue = 0;
+        float total = 0;
+        for (Dish.Ingredient ingredient : ingredients) {
+            int color = get(ingredient, 0);
+            float share = ingredient.inDish().isPresent() ? OWN_COLOR_SHARE : 1;
+            red += FastColor.ARGB32.red(color) * share;
+            green += FastColor.ARGB32.green(color) * share;
+            blue += FastColor.ARGB32.blue(color) * share;
+            total += share;
+        }
+        return total == 0 ? PLAIN_STEW : FastColor.ARGB32.color(Math.round(red / total), Math.round(green / total), Math.round(blue / total));
     }
 
     /** Takes shades from the more colorful half of the icon, which leaves out outlines, glass and stems. */

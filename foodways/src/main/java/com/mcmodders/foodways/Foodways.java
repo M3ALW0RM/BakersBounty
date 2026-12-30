@@ -4,6 +4,9 @@ import com.mcmodders.foodways.breeding.Strain;
 import com.mcmodders.foodways.meal.MealEffects;
 import com.mcmodders.foodways.meal.SettingBlock;
 import com.mcmodders.foodways.meal.SettingBlockEntity;
+import com.mcmodders.foodways.stew.StewItem;
+import com.mcmodders.foodways.stew.StewPotBlock;
+import com.mcmodders.foodways.stew.StewPotBlockEntity;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -12,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -95,6 +99,10 @@ public class Foodways {
     public static final DeferredItem<ChoppedItem> CHOPPED = ITEMS.register("chopped",
             () -> new ChoppedItem(new Item.Properties().component(WEIGHT, Weight.STEP)));
 
+    /** The one dish Foodways has itself, so that every food mod's ingredients can be cooked. */
+    public static final DeferredItem<StewItem> STEW = ITEMS.register("stew",
+            () -> new StewItem(new Item.Properties().stacksTo(1).food(StewItem.PLAIN)));
+
     /** Ingredients that nobody would call chopped, such as honey. */
     public static final TagKey<Item> NOT_CHOPPED = TagKey.create(Registries.ITEM, id("not_chopped"));
 
@@ -111,6 +119,14 @@ public class Foodways {
                     .noLootTable().pushReaction(PushReaction.DESTROY));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SettingBlockEntity>> SETTING_ENTITY =
             BLOCK_ENTITIES.register("setting", () -> BlockEntityType.Builder.of(SettingBlockEntity::new, SETTING.get()).build(null));
+
+    /** A cauldron on a campfire, for stew. */
+    public static final DeferredBlock<StewPotBlock> STEW_POT = BLOCKS.registerBlock("stew_pot",
+            properties -> new StewPotBlock(Blocks.CAMPFIRE, properties), BlockBehaviour.Properties.ofFullCopy(Blocks.CAMPFIRE));
+    public static final DeferredBlock<StewPotBlock> SOUL_STEW_POT = BLOCKS.registerBlock("soul_stew_pot",
+            properties -> new StewPotBlock(Blocks.SOUL_CAMPFIRE, properties), BlockBehaviour.Properties.ofFullCopy(Blocks.SOUL_CAMPFIRE));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StewPotBlockEntity>> STEW_POT_ENTITY =
+            BLOCK_ENTITIES.register("stew_pot", () -> BlockEntityType.Builder.of(StewPotBlockEntity::new, STEW_POT.get(), SOUL_STEW_POT.get()).build(null));
 
     public Foodways(IEventBus modEventBus) {
         DATA_COMPONENTS.register(modEventBus);

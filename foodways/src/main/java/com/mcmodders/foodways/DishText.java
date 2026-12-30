@@ -9,7 +9,10 @@ import net.minecraft.world.item.Item;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** How dishes and ingredients are described, the same way in every food mod. */
@@ -52,19 +55,24 @@ public final class DishText {
                 item.getDescription().getString());
     }
 
-    /** One line for each ingredient, such as "Ember (Chili) Spicy ■■■". */
+    /** One line for each different ingredient, such as "Ember (Chili) Spicy ■■■" or "Carrot ×2 Sweet ■■". */
     public static List<Component> listIngredients(Dish dish) {
         List<Component> lines = new ArrayList<>();
-        for (Dish.Ingredient ingredient : dish.ingredients()) {
+        Map<Dish.Ingredient, Integer> portions = new LinkedHashMap<>();
+        dish.ingredients().forEach(ingredient -> portions.merge(ingredient, 1, Integer::sum));
+        portions.forEach((ingredient, count) -> {
             ingredient.item().ifPresent(item -> {
                 Component kind = nameInDish(item);
                 MutableComponent line = Component.empty().append(ingredient.variety()
                         .map(variety -> Component.translatable("ingredient.foodways.variety", variety, kind))
                         .orElseGet(kind::copy).withStyle(ChatFormatting.GRAY));
-                Dish alone = new Dish(List.of(ingredient));
+                if (count > 1) {
+                    line.append(Component.literal(" ×" + count).withStyle(ChatFormatting.GRAY));
+                }
+                Dish alone = new Dish(Collections.nCopies(count, ingredient));
                 lines.add(alone.flavors().isEmpty() ? line : line.append(" ").append(describe(alone)));
             });
-        }
+        });
         return lines;
     }
 
