@@ -44,14 +44,6 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - Flavors are taste only. No flavor, ingredient or single food gives an effect, because that turns cooking into potion making (Benji's call). Effects come from the whole meal, and `MealKind` is the only place that ties one to food.
 - `./gradlew runData` generates data for all the mods. Launch the game from the root project.
 
-### Stew
-
-The `stew/` package of Foodways, the only dish Foodways has itself (Benji's call: it belongs there and not in Baker's Bounty). It must work without the other mods.
-
-- `Stewing` turns a campfire and a cauldron used on it into `StewPotBlock`, one block, because a cauldron standing above a campfire is too high to look into. It extends `CampfireBlock` and is in `minecraft:campfires`, so lighting, dousing and meals work as at any campfire. An empty hand stirs as long as the stew needs it, and only then starts a meal.
-- `StewPotBlockEntity` holds water, up to 6 additions (each one portion for every bowl, the same one again is allowed) and stirs. `getProblemAdding` has the rules, for `StewClient`'s preview and the server both.
-- `StewItem.of` makes a bowl from a `Dish`: food values, name and look all follow from it. Anything a campfire can cook counts as cooked. A stew gives no effect.
-
 ### Breeding and the Plants Mod
 
 `plants/` is a third mod (`kithplants`, a working name), for plants that any food mod can use. It is optional: it runs with `runClient`, but Baker's Bounty must work without it and never use its code, and its jar is separate (`plants/build/libs`). It builds on Foodways.
@@ -158,6 +150,14 @@ A loaf needs starter (`DoughShaping.needsStarter`), so loaf dough has the `risen
 
 The `meal/` package of Foodways. A meal has a host, which is Minecraft's own candle or campfire. `Meals` handles the clicks, starts a meal when a candle is lit with food in reach or a campfire is used with an empty hand, and ends it. The candle goes out at the end; the campfire burns on, because it also bakes, and never starts a meal by being lit. `SettingBlock` is the food on one block, in four spots; it has no item and drops what nobody has bitten. `MealReading` holds the rules for kind and length, for the preview and the meal both. Food on the table follows Minecraft's own hunger check (`SettingBlockEntity.canFeed`). A full player can snack: one bite of each different food, for half the effect time (`MealReading.snack`), and the meal counts foods tasted, not finished. Running meals are not saved: after a restart the food is still there and the meal is started again by hand. Hot foods are the item tag `foodways:hot_foods`, and breads are `c:foods/bread`.
 
+### Stew
+
+The `stew/` package of Foodways, the only dish Foodways has itself (Benji's call: it belongs there and not in Baker's Bounty). It must work without the other mods.
+
+- `Stewing` turns a campfire and a cauldron used on it into `StewPotBlock`, one block, because a cauldron standing above a campfire is too high to look into. It extends `CampfireBlock` and is in `minecraft:campfires`, so lighting, dousing and meals work as at any campfire. An empty hand stirs as long as the stew needs it, and only then starts a meal.
+- `StewPotBlockEntity` holds water, up to 6 additions (each one portion for every bowl, the same one again is allowed) and stirs. `getProblemAdding` has the rules, for `StewClient`'s preview and the server both.
+- `StewItem.of` makes a bowl from a `Dish`: food values, name and look all follow from it. Anything a campfire can cook counts as cooked. A stew gives no effect.
+
 ### Client / Server Split
 
 - Server-only logic stays in `blocks/`, `blockentities/`, `recipes/`, `loot/`.
@@ -200,8 +200,8 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Ingredients in dough: up to 2, dropped into the well before kneading, vanilla items only. Starter doesn't count as one. No meat or fish. New plants wait for Benji | Implemented |
 | Foodways: ingredient data and flavors as taste | Implemented |
 | Weights: ingredients in grams, dough takes a weight, the rest is given back chopped | First version, to be judged by playing |
-| Meals: set food around an unlit candle and light it, or around a campfire and use it with an empty hand, eat in bites (when full, one bite of each food for half the effect time), effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
 | Stew in Foodways: cauldron on a campfire, water, up to 6 ingredients by weight, stirred by hand, served in bowls | First version, to be judged by playing |
+| Meals: set food around an unlit candle and light it, or around a campfire and use it with an empty hand, eat in bites (when full, one bite of each food for half the effect time), effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
 | Chili in the plants mod: wild in savannas, bred toward your climate by planting the seeds of the best plants, picked 2 to 6 times. Size, form, color and spice are bred as well. Can be picked green | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
