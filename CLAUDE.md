@@ -40,7 +40,16 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - It owns flavors, the counting of them (`Dish`), how they are described (`DishText`) and the ingredient data for vanilla items (`FoodwaysData`).
 - Food mods describe ingredients in the data map `foodways:ingredient` (ours: `ModDataMapProvider`) and put the `foodways:dish` component on food.
 - Flavors are taste only. No flavor, ingredient or single food gives an effect, because that turns cooking into potion making (Benji's call). Effects come from the whole meal, and `MealKind` is the only place that ties one to food.
-- `./gradlew runData` generates data for both mods. Launch the game from the root project.
+- `./gradlew runData` generates data for all the mods. Launch the game from the root project.
+
+### Breeding and the Plants Mod
+
+`plants/` is a third mod (`kithplants`, a working name), for plants that any food mod can use. It is optional: it runs with `runClient`, but Baker's Bounty must work without it and never use its code, and its jar is separate (`plants/build/libs`). It builds on Foodways.
+
+- `foodways/breeding/` is shared by anything that can be bred. `Climate` is a biome's temperature and downfall in coarse steps, `Strain` is what a plant passes on (component `foodways:strain`, on harvest and seeds), and `Strain.vary` is the only place where a generation changes. No trait may be simply better: suiting one climate means suiting another less.
+- The chili (`chili/`) is Benji's design: a base, 1 to 3 sections with 0, 1 or 2 fruit stems, and a top, at most two blocks tall. `ChiliShape` decides sections, chilies and harvests from how many steps the climate is off. The model and the harvest both use it, so what you see is what you pick.
+- `ChiliBlockEntity` is in the lower block only and never ticks. It hands the model what it needs (`ChiliModel`, part of the chunk, not a renderer). The parts are plain models in `models/block/chili/`.
+- Color shows how well a chili suits the place, green to deep red. Pointing up means growing, hanging down means ripe. Leaves and stems use the grass color. Picked chilies and seeds hold only their strain, so that they stack (Benji's call): never save anything about the place or the harvest on them.
 
 ### Entry Points
 
@@ -169,6 +178,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Ingredients in dough: up to 2, dropped into the well before kneading, vanilla items only. Starter doesn't count as one. No meat or fish. New plants wait for Benji | Implemented |
 | Foodways: ingredient data and flavors as taste | Implemented |
 | Meals: set food around an unlit candle and light it, or around a campfire and use it with an empty hand, eat in bites (when full, one bite of each food for half the effect time), effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
+| Chili in the plants mod: wild in savannas, bred toward your climate by planting the seeds of the best plants, picked 2 to 6 times. Size and form are looks only for now | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |

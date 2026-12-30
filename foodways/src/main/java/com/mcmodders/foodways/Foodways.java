@@ -1,5 +1,6 @@
 package com.mcmodders.foodways;
 
+import com.mcmodders.foodways.breeding.Strain;
 import com.mcmodders.foodways.meal.MealEffects;
 import com.mcmodders.foodways.meal.SettingBlock;
 import com.mcmodders.foodways.meal.SettingBlockEntity;
@@ -63,6 +64,12 @@ public class Foodways {
             DATA_COMPONENTS.registerComponentType("slices", builder -> builder
                     .persistent(ExtraCodecs.POSITIVE_INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** On seeds and on the harvest they are taken from: what the plant passes on. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Strain>> STRAIN =
+            DATA_COMPONENTS.registerComponentType("strain", builder -> builder
+                    .persistent(Strain.CODEC)
+                    .networkSynchronized(Strain.STREAM_CODEC));
 
     /** Foods that make a meal a hot supper. */
     public static final TagKey<Item> HOT_FOODS = TagKey.create(Registries.ITEM, id("hot_foods"));

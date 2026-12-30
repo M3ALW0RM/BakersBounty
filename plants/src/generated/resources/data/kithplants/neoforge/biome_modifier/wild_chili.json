@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#kithplants:has_wild_chili",
+  "features": "kithplants:wild_chili",
+  "step": "vegetal_decoration"
+}

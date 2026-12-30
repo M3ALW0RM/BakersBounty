@@ -1,0 +1,79 @@
+package com.mcmodders.kithplants;
+
+import com.mcmodders.foodways.Foodways;
+import com.mcmodders.kithplants.chili.ChiliBlock;
+import com.mcmodders.kithplants.chili.ChiliBlockEntity;
+import com.mcmodders.kithplants.chili.ChiliItem;
+import com.mcmodders.kithplants.chili.ChiliSeedItem;
+import com.mcmodders.kithplants.chili.SeedsFromChiliRecipe;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** The plants of Kith & Kitchen. How they are bred is in Foodways, so that the grains of a food mod can use it too. */
+@Mod(KithPlants.MODID)
+public class KithPlants {
+
+    public static final String MODID = "kithplants";
+
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+
+    private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, MODID);
+
+    public static final DeferredHolder<RecipeSerializer<?>, SeedsFromChiliRecipe.Serializer> SEEDS_FROM_CHILI =
+            RECIPE_SERIALIZERS.register("seeds_from_chili", SeedsFromChiliRecipe.Serializer::new);
+
+    public static final DeferredBlock<ChiliBlock> CHILI_PLANT = BLOCKS.registerBlock("chili_plant", ChiliBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak()
+                    .sound(SoundType.CROP).pushReaction(PushReaction.DESTROY));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChiliBlockEntity>> CHILI_PLANT_ENTITY =
+            BLOCK_ENTITIES.register("chili_plant", () -> BlockEntityType.Builder.of(ChiliBlockEntity::new, CHILI_PLANT.get()).build(null));
+
+    public static final DeferredItem<Item> CHILI = ITEMS.register("chili", () -> new ChiliItem(new Item.Properties()
+            .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.3F).build())
+            .component(Foodways.STRAIN, ChiliBlock.WILD)));
+    public static final DeferredItem<Item> CHILI_SEEDS = ITEMS.register("chili_seeds", () -> new ChiliSeedItem(
+            CHILI_PLANT.get(), new Item.Properties().component(Foodways.STRAIN, ChiliBlock.WILD)));
+
+    static {
+        TABS.register("plants", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.kithplants"))
+                .icon(() -> CHILI.get().getDefaultInstance())
+                .displayItems((parameters, output) -> {
+                    output.accept(CHILI);
+                    output.accept(CHILI_SEEDS);
+                }).build());
+    }
+
+    public KithPlants(IEventBus modEventBus) {
+        BLOCKS.register(modEventBus);
+        ITEMS.register(modEventBus);
+        BLOCK_ENTITIES.register(modEventBus);
+        TABS.register(modEventBus);
+        RECIPE_SERIALIZERS.register(modEventBus);
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
+}

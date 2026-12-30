@@ -1,0 +1,100 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#leaf",
+    "stem": "kithplants:block/chili_stem",
+    "leaf": "kithplants:block/chili_leaf",
+    "foliage": "kithplants:block/chili_foliage"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        1.5,
+        8
+      ],
+      "to": [
+        14.5,
+        8.5,
+        8
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8,
+          1.5,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "texture": "#foliage",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "texture": "#foliage",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        1.5,
+        1.5
+      ],
+      "to": [
+        8,
+        8.5,
+        14.5
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8,
+          1.5,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "texture": "#foliage",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "texture": "#foliage",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}
