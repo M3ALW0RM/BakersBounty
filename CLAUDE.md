@@ -100,7 +100,9 @@ For a crafting recipe with a chance of something extra, use `BonusShapelessRecip
 
 `Scoring` is the pattern cut into dough or bread, as the component `bakersbounty:scoring`. It is only for looks and must never change food values (Benji's rule). Using a sickle on loaf dough on a block opens `ScoringMenu`, whose one slot cuts the moment a pattern goes in and gives the pattern back. `DoughShape.isLoaf` says what can be scored: round loaves, long loaves and buns, which also all need starter and a stone oven.
 
-To add a pattern, add it to `Scoring`, its lines to `Cuts` (3D), a recipe, its text, a pattern icon, a `score_<bread>_<pattern>.png` for each bread, and a layer with that texture in the loaf, long loaf and bun models. `ClientEvents` colors those layers. These models have `many_layers` as their parent, because Minecraft's own `item/generated` stops at five layers.
+To add a pattern, add it to `Scoring`, two textures in `textures/block/scoring/` (seen from above, for round and `_long` loaves), a recipe, its text, a pattern icon, a `score_<bread>_<pattern>.png` for each bread, and a layer with that texture in the loaf, long loaf and bun models. `ClientEvents` colors those layers. These models have `many_layers` as their parent, because Minecraft's own `item/generated` stops at five layers.
+
+On the 3D bread, `Breads.cuts` lays the texture flat over the steps of the loaf. It has no thickness and no animation (Benji's call), and only its color changes while baking, separately from the crust.
 
 ### Dough Made on a Block
 

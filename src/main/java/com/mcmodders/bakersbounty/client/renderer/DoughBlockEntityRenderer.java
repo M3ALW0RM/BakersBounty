@@ -52,7 +52,6 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
     private static final int PIECES_IN_WELL = 7;
     private static final float KNEAD_TICKS = 10;
     private static final float SHAPE_TICKS = 12;
-    private static final float SCORE_TICKS = 16;
 
     // Bits of ingredients in the dough, for each ingredient
     private static final int FLECKS_ON_LUMP = 9;
@@ -283,7 +282,7 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
         }
 
         if (dough.getShape().isLoaf()) {
-            renderLoaves(dough, boxes, spread, progress(dough, Action.SCORE, ticks, SCORE_TICKS));
+            renderLoaves(dough, boxes, spread);
             return;
         }
 
@@ -313,7 +312,7 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
         }
     }
 
-    private static void renderLoaves(DoughBlockEntity dough, Boxes boxes, float spread, float scored) {
+    private static void renderLoaves(DoughBlockEntity dough, Boxes boxes, float spread) {
         DoughShape shape = dough.getShape();
         int pieces = dough.getPieces();
         Breads.Look look = new Breads.Look(shape, dough.getBlend(), !dough.isSmooth(), dough.getAdditions(), dough.getRisen(), dough.getScoring());
@@ -329,7 +328,7 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
         for (int i = 0; i < pieces; i++) {
             boxes.pose.pushPose();
             boxes.pose.translate((i / rows - (columns - 1) / 2F) * distance * spread, 0, (i % rows - (rows - 1) / 2F) * distance * spread);
-            Breads.loaf(look, boxes, size, 0, scored, i * 20);
+            Breads.loaf(look, boxes, size, 0, i * 20);
             boxes.pose.popPose();
         }
     }

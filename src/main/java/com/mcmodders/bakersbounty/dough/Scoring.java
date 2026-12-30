@@ -13,7 +13,7 @@ import java.util.Locale;
 
 /**
  * The pattern cut into a loaf before it bakes. It is only for looks and never changes what the bread does, so that no
- * pattern is the best one. How each is drawn is in Cuts.
+ * pattern is the best one. Each has a texture for round loaves and one for long ones.
  */
 public enum Scoring implements StringRepresentable {
     CROSS,

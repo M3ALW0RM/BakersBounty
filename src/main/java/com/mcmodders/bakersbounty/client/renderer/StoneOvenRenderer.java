@@ -110,7 +110,7 @@ public class StoneOvenRenderer implements BlockEntityRenderer<StoneOvenBlockEnti
                     // There is more room from the mouth to the fire than across
                     boxes.pose.mulPose(Axis.YP.rotationDegrees(90));
                 }
-                Breads.loaf(look, boxes, size, baked, 1, (spot * 4 + i) * 20);
+                Breads.loaf(look, boxes, size, baked, (spot * 4 + i) * 20);
                 boxes.pose.popPose();
             }
         } else {

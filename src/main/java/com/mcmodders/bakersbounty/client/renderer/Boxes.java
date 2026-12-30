@@ -12,17 +12,24 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.Item;
+import org.joml.Vector2f;
+
+import javax.annotation.Nullable;
 
 /** Draws boxes centered on the block. The texture follows the position, so boxes that overlap still match. */
 class Boxes {
 
     static final int WHITE = 0xFFFFFFFF;
+    private static final float ABOVE = 0.0012F;
 
     final PoseStack pose;
     private final VertexConsumer buffer;
     private final int light;
     TextureAtlasSprite sprite;
     int color = WHITE;
+    /** How far a picture seen from above reaches along x and z. It is laid over the boxes, down their sides too. Null for none. */
+    @Nullable
+    Vector2f picture;
     /** Everything past this x is cut off, and the cut shows the color inside. */
     float cutAt = Float.MAX_VALUE;
     int insideColor = WHITE;
@@ -108,12 +115,23 @@ class Boxes {
         }
         boolean cut = x1 >= cutAt;
         x1 = Math.min(x1, cutAt);
+        if (picture != null) {
+            // Just outside the box it covers
+            x0 -= ABOVE;
+            z0 -= ABOVE;
+            x1 += cut ? 0 : ABOVE;
+            y1 += ABOVE;
+            z1 += ABOVE;
+        }
         // top, bottom, then the four sides
         quad(0, 1, 0, x0, y1, z0, x0, z0, x0, y1, z1, x0, z1, x1, y1, z1, x1, z1, x1, y1, z0, x1, z0);
         quad(0, -1, 0, x0, y0, z1, x0, z1, x0, y0, z0, x0, z0, x1, y0, z0, x1, z0, x1, y0, z1, x1, z1);
         quad(0, 0, -1, x1, y1, z0, x1, -y1, x1, y0, z0, x1, -y0, x0, y0, z0, x0, -y0, x0, y1, z0, x0, -y1);
         quad(0, 0, 1, x0, y1, z1, x0, -y1, x0, y0, z1, x0, -y0, x1, y0, z1, x1, -y0, x1, y1, z1, x1, -y1);
         quad(-1, 0, 0, x0, y1, z0, z0, -y1, x0, y0, z0, z0, -y0, x0, y0, z1, z1, -y0, x0, y1, z1, z1, -y1);
+        if (cut && picture != null) {
+            return;
+        }
         int outside = color;
         color = cut ? insideColor : outside;
         quad(1, 0, 0, x1, y1, z1, z1, -y1, x1, y0, z1, z1, -y0, x1, y0, z0, z0, -y0, x1, y1, z0, z0, -y1);
@@ -123,9 +141,11 @@ class Boxes {
     /** Four corners, each as x, y, z, u, v. */
     private void quad(float normalX, float normalY, float normalZ, float... corners) {
         for (int i = 0; i < corners.length; i += 5) {
+            float u = picture == null ? corners[i + 3] : corners[i] / picture.x / 2;
+            float v = picture == null ? corners[i + 4] : corners[i + 2] / picture.y / 2;
             buffer.addVertex(pose.last(), corners[i], corners[i + 1], corners[i + 2])
                     .setColor(color)
-                    .setUv(sprite.getU(Mth.clamp(corners[i + 3] + 0.5F, 0, 1)), sprite.getV(Mth.clamp(corners[i + 4] + 0.5F, 0, 1)))
+                    .setUv(sprite.getU(Mth.clamp(u + 0.5F, 0, 1)), sprite.getV(Mth.clamp(v + 0.5F, 0, 1)))
                     .setOverlay(OverlayTexture.NO_OVERLAY)
                     .setLight(light)
                     .setNormal(pose.last(), normalX, normalY, normalZ);

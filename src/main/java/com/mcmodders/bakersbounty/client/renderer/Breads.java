@@ -1,5 +1,6 @@
 package com.mcmodders.bakersbounty.client.renderer;
 
+import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.dough.Bake;
 import com.mcmodders.bakersbounty.dough.Blend;
 import com.mcmodders.bakersbounty.dough.DoughShape;
@@ -12,12 +13,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -39,8 +42,6 @@ final class Breads {
     // The steps of a loaf above its foot, from the top down: how far out each reaches, and how high
     private static final float[] LOAF_LAYERS = {0.4F, 0.68F, 0.88F, 1};
     private static final float[] LOAF_LAYER_TOPS = {1, 0.9F, 0.74F, 0.52F};
-    /** The shadow in a fresh cut. */
-    private static final int CUT_DOUGH = 0xFFB99A6B;
 
     // Flatbread, small and big. The sizes are for dough on a block, in the oven and on the board at a meal,
     // where a big one has less room
@@ -53,6 +54,8 @@ final class Breads {
     // The crust's color by how far it is baked (see Bake). It turns fastest where one kind becomes the next
     private static final float[] BAKED = {0, 0.5F, 0.65F, 0.92F, 1.05F, 1.5F, 1.65F, 2};
     private static final int[] CRUST = {0xFFFFFFFF, 0xFFFBEBC8, 0xFFF6D9A0, 0xFFF1CB84, 0xFFE2A244, 0xFFD08A34, 0xFFA05C28, 0xFF80421C};
+    /** The same for the cuts, which darken later than the crust and never as far. */
+    private static final int[] CUT = {0xFFC9AC7C, 0xFFDCC394, 0xFFEBD3A0, 0xFFFFEDC4, 0xFFFFE6B4, 0xFFF6CF8C, 0xFFE8B469, 0xFFD69A4E};
     private static final int CRUMB = 0xFFFFF3D6;
 
     private Breads() {
@@ -113,16 +116,16 @@ final class Breads {
     }
 
     static int getCrustColor(float baked, Blend blend) {
-        return FastColor.ARGB32.multiply(getCrustColor(baked), blend.getColor());
+        return FastColor.ARGB32.multiply(getColor(baked, CRUST), blend.getColor());
     }
 
-    private static int getCrustColor(float baked) {
+    private static int getColor(float baked, int[] colors) {
         for (int i = 1; i < BAKED.length; i++) {
             if (baked < BAKED[i]) {
-                return FastColor.ARGB32.lerp((baked - BAKED[i - 1]) / (BAKED[i] - BAKED[i - 1]), CRUST[i - 1], CRUST[i]);
+                return FastColor.ARGB32.lerp((baked - BAKED[i - 1]) / (BAKED[i] - BAKED[i - 1]), colors[i - 1], colors[i]);
             }
         }
-        return CRUST[CRUST.length - 1];
+        return colors[colors.length - 1];
     }
 
     /** A loaf of any shape on the table, with the part that is eaten cut off. */
@@ -137,7 +140,7 @@ final class Breads {
         boxes.insideColor = CRUMB;
         Size size = look.getSize(getGrown(baked));
         boxes.cutAt = size.radiusX() * (1 - 2 * eaten);
-        loaf(look, boxes, size, baked, 1, 0);
+        loaf(look, boxes, size, baked, 0);
     }
 
     /** A flatbread on the table, with the part that is eaten cut off. */
@@ -232,24 +235,19 @@ final class Breads {
         boxes.box(-0.022F, 0.04F, -0.1F, 0.022F, 0.084F, 0.44F - out);
     }
 
-    /**
-     * A domed loaf. The top browns first, so it has its own color.
-     *
-     * @param scored how much of the pattern has been cut so far, from 0 to 1
-     */
-    static void loaf(Look look, Boxes boxes, Size size, float baked, float scored, int seed) {
+    /** A domed loaf. The top browns first, so it has its own color. */
+    static void loaf(Look look, Boxes boxes, Size size, float baked, int seed) {
         float radiusX = size.radiusX();
         float radiusZ = size.radiusZ();
         float height = size.height();
         boolean bun = look.shape() == DoughShape.BUN;
         boxes.color = getCrustColor(Math.max(0, baked - 0.1F), look.blend());
         boxes.oval(radiusX * 0.9F, radiusZ * 0.9F, 0, height * 0.16F);
-        for (int i = LOAF_LAYERS.length - 1; i >= 0; i--) {
-            if (i == 1) {
-                boxes.color = getCrustColor(baked, look.blend());
-            }
-            float bottom = i == LOAF_LAYERS.length - 1 ? 0.16F : LOAF_LAYER_TOPS[i + 1];
-            boxes.oval(radiusX * LOAF_LAYERS[i], radiusZ * LOAF_LAYERS[i], height * bottom, height * LOAF_LAYER_TOPS[i]);
+        dome(boxes, size, 2, LOAF_LAYERS.length - 1);
+        boxes.color = getCrustColor(baked, look.blend());
+        dome(boxes, size, 0, 1);
+        if (look.scoring() != null) {
+            cuts(look, boxes, size, baked);
         }
         if (look.rustic()) {
             for (int i = 0; i < 9; i++) {
@@ -272,9 +270,6 @@ final class Breads {
             boxes.fleck(look.additions().get(i % look.additions().size()), seed + i, x * radiusX, getLoafTop(x, z) * height,
                     z * radiusZ, fleckSize(seed + i) * (bun ? 0.7F : 1), FLECK_HEIGHT);
         }
-        if (look.scoring() != null) {
-            cuts(look, boxes, size, baked, scored);
-        }
     }
 
     /** How high the loaf is there as a part of its height, or 0 past its edge. Its radius counts as 1. */
@@ -287,47 +282,23 @@ final class Breads {
         return 0;
     }
 
-    /** The pattern in the crust. Thin lines in dough, which open as the loaf grows and show the pale inside between darker edges. */
-    private static void cuts(Look look, Boxes boxes, Size size, float baked, float scored) {
-        float grown = getGrown(baked);
-        float width = size.radiusZ() * Mth.lerp(grown, 0.03F, look.scoring() == Scoring.SPIRAL || look.scoring() == Scoring.WHEAT_EAR ? 0.05F : 0.065F);
-        float edge = width + size.radiusZ() * 0.045F * grown;
-        int inside = FastColor.ARGB32.multiply(FastColor.ARGB32.lerp(grown, CUT_DOUGH, getCrustColor(baked * 0.5F)), look.blend().getColor());
-        int crust = getCrustColor(baked + 0.3F, look.blend());
-        List<float[]> lines = Cuts.get(look.scoring());
-        for (int i = 0; i < lines.size(); i++) {
-            // One line after the other
-            float drawn = Mth.clamp(scored * lines.size() - i, 0, 1);
-            if (drawn <= 0) {
-                break;
-            }
-            if (grown > 0) {
-                boxes.color = crust;
-                cut(boxes, size, lines.get(i), drawn, edge, 0.004F * grown);
-            }
-            boxes.color = inside;
-            cut(boxes, size, lines.get(i), drawn, width, 0.002F + 0.005F * grown);
-        }
+    /** The pattern, a flat picture laid over the steps of the loaf. It keeps its shape and only changes color. */
+    private static void cuts(Look look, Boxes boxes, Size size, float baked) {
+        TextureAtlasSprite spriteBefore = boxes.sprite;
+        String name = look.scoring().getSerializedName() + (look.shape() == DoughShape.LONG_LOAF ? "_long" : "");
+        boxes.sprite = Boxes.sprite(ResourceLocation.fromNamespaceAndPath(BakersBounty.MODID, "block/scoring/" + name));
+        boxes.picture = new Vector2f(size.radiusX(), size.radiusZ());
+        boxes.color = FastColor.ARGB32.multiply(getColor(baked, CUT), look.blend().getColor());
+        dome(boxes, size, 0, LOAF_LAYERS.length - 1);
+        boxes.picture = null;
+        boxes.sprite = spriteBefore;
     }
 
-    private static void cut(Boxes boxes, Size size, float[] line, float drawn, float width, float thickness) {
-        int parts = line.length / 2 - 1;
-        for (int part = 0; part < parts * drawn; part++) {
-            float fromX = line[part * 2];
-            float fromZ = line[part * 2 + 1];
-            float toX = line[part * 2 + 2];
-            float toZ = line[part * 2 + 3];
-            float length = Mth.sqrt(Mth.square((toX - fromX) * size.radiusX()) + Mth.square((toZ - fromZ) * size.radiusZ()));
-            int steps = Math.max(1, Mth.ceil(length / width));
-            for (int i = 0; i <= steps && part + (float) i / steps <= parts * drawn; i++) {
-                float x = Mth.lerp((float) i / steps, fromX, toX);
-                float z = Mth.lerp((float) i / steps, fromZ, toZ);
-                float y = getLoafTop(x, z) * size.height();
-                if (y > 0) {
-                    boxes.box(x * size.radiusX() - width, y - 0.02F, z * size.radiusZ() - width,
-                            x * size.radiusX() + width, y + thickness, z * size.radiusZ() + width);
-                }
-            }
+    /** These steps of a loaf, counted from the top. */
+    private static void dome(Boxes boxes, Size size, int first, int last) {
+        for (int i = last; i >= first; i--) {
+            float bottom = i == LOAF_LAYERS.length - 1 ? 0.16F : LOAF_LAYER_TOPS[i + 1];
+            boxes.oval(size.radiusX() * LOAF_LAYERS[i], size.radiusZ() * LOAF_LAYERS[i], size.height() * bottom, size.height() * LOAF_LAYER_TOPS[i]);
         }
     }
 
