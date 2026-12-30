@@ -1,0 +1,91 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kithplants:item/chili_long",
+    "layer1": "kithplants:item/chili_long_stem",
+    "particle": "kithplants:item/chili_crumbs"
+  },
+  "display": {
+    "gui": {
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "kithplants:looks": 1
+      },
+      "model": "kithplants:item/chili_long_medium"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 2
+      },
+      "model": "kithplants:item/chili_long_large"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 3
+      },
+      "model": "kithplants:item/chili_round_small"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 4
+      },
+      "model": "kithplants:item/chili_round_medium"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 5
+      },
+      "model": "kithplants:item/chili_round_large"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 6
+      },
+      "model": "kithplants:item/chili_horn_small"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 7
+      },
+      "model": "kithplants:item/chili_horn_medium"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 8
+      },
+      "model": "kithplants:item/chili_horn_large"
+    }
+  ]
+}

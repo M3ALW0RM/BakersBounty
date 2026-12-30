@@ -21,6 +21,18 @@
   "overlay.foodways.meal.full": "Full",
   "overlay.foodways.meal.snack": "Full | 1 bite of each food, effect half as long",
 
+  "climate.foodways": "%s, %s",
+  "climate.foodways.warmth.0": "freezing",
+  "climate.foodways.warmth.1": "cold",
+  "climate.foodways.warmth.2": "mild",
+  "climate.foodways.warmth.3": "warm",
+  "climate.foodways.warmth.4": "hot",
+  "climate.foodways.moisture.0": "dry",
+  "climate.foodways.moisture.1": "damp",
+  "climate.foodways.moisture.2": "wet",
+  "climate.foodways.suits": "Suits: %s",
+  "climate.foodways.here": "Climate here: %s",
+
   "list.foodways.next": "%s, %s",
   "list.foodways.last": "%s and %s",
 

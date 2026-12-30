@@ -94,3 +94,16 @@ Every texture, model, icon, sound or other art asset in this repository that was
 ## Everything else
 
 On 2026-12-25 Benji confirmed that the art in the mod up to then was made by hand, apart from the entries above. That includes the sickle, sheaf and stook art from commit `6e51493`, which credits Claude as co-author.
+
+## Plants mod
+
+The parts of the plant are separate files, so each can be replaced with hand-made art by itself.
+
+| Asset | What it is | Made by | Date | Commit | How it was made | Replaced |
+|---|---|---|---|---|---|---|
+| `plants/src/main/resources/assets/kithplants/models/block/chili/`: `base.json`, `section_0.json`, `section_1.json`, `section_2.json`, `leaves_sparse.json`, `leaves.json`, `leaves_full.json`, `top.json`, `bud.json`, `chili_long.json`, `chili_round.json`, `chili_horn.json` | The parts a chili plant is stacked from, following Benji's structure: base, sections with 0, 1 or 2 fruit stems, top, and the buds and chilies on them | Claude Opus 5.6 | 2026-12-30 | Same commit as this row | Built from boxes and planes by a script written by Claude. | No |
+| `plants/src/main/resources/assets/kithplants/textures/block/`: `chili_stem.png`, `chili_leaf.png`, `chili_foliage.png`, `chili_pod.png`, `chili_petal.png` | Textures for those parts (16x16), mostly gray, because the game colors them | Claude Opus 5.6 | 2026-12-30 | Same commit as this row | Pixels placed by a script written by Claude. No image generator was used. | No |
+| `plants/src/main/resources/assets/kithplants/textures/item/`: `chili_long.png`, `chili_round.png`, `chili_horn.png`, the same three with `_stem`, `chili_crumbs.png`, `chili_seeds.png` | Icons for chilies in three forms, the crumbs when eating one, and the seeds (16x16) | Claude Opus 5.6 | 2026-12-30 | Same commit as this row | Pixels placed by a script written by Claude. No image generator was used. | No |
+| `plants/src/main/resources/assets/kithplants/models/item/`: `chili.json`, eight more `chili_*.json` for the other sizes and forms, `chili_seeds.json`; `plants/src/main/resources/assets/kithplants/models/block/chili_plant.json`, `plants/src/main/resources/assets/kithplants/blockstates/chili_plant.json` | Item models that draw the icons in three sizes, and a model that only names the texture of the breaking particles | Claude Opus 5.6 | 2026-12-30 | Same commit as this row | Written by a script written by Claude. | No |
+| `plants/src/main/java/com/mcmodders/kithplants/client/`: `ChiliModel.java`, `PlantsClient.java`, `ChiliOverlay.java`, and `ChiliLooks.java` in `chili/` | How the parts are put together, the colors of the chilies, the grass color of the biome on leaves and stems, and the text at the crosshair | Claude Opus 5.6 | 2026-12-30 | Same commit as this row | Done in code while the game runs. | No |
+| `docs/assets/updates/chili/`: `wild.jpg`, `climate.png` | Pictures for the update page | Claude Opus 5.6 | 2026-12-30 | Same commit as this row | Taken in the game with the mod installed. The first is a naturally generated patch, the second a scene Claude set up with a script. Nothing was painted or generated. | No |

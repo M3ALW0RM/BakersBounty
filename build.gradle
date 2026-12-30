@@ -28,8 +28,9 @@ base {
 // Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-// Its source set is used below
+// Their source sets are used below
 evaluationDependsOn(':foodways')
+evaluationDependsOn(':plants')
 
 neoForge {
     // Specify the version of NeoForge to use.
@@ -103,6 +104,9 @@ neoForge {
         foodways {
             sourceSet(project(':foodways').sourceSets.main)
         }
+        kithplants {
+            sourceSet(project(':plants').sourceSets.main)
+        }
     }
 }
 
@@ -120,6 +124,9 @@ configurations {
 dependencies {
     // The shared base mod, carried inside our jar so players download one file
     jarJar(implementation(project(':foodways')))
+
+    // In the game when it is run from here, but not in our jar and not needed by our code
+    localRuntime(project(':plants'))
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

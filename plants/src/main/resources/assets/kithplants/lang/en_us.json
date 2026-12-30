@@ -1,0 +1,8 @@
+{
+  "itemGroup.kithplants": "Kith & Kitchen Plants",
+  "block.kithplants.chili_plant": "Chili Plant",
+  "item.kithplants.chili": "Chili",
+  "item.kithplants.chili_seeds": "Chili Seeds",
+  "item.kithplants.named_seeds": "%s Seeds",
+  "overlay.kithplants.harvests": "Harvests left %s/%s"
+}

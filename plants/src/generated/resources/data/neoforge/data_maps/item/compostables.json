@@ -1,0 +1,10 @@
+{
+  "values": {
+    "kithplants:chili": {
+      "chance": 0.65
+    },
+    "kithplants:chili_seeds": {
+      "chance": 0.3
+    }
+  }
+}
