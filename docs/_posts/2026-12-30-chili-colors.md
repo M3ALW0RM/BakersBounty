@@ -15,7 +15,7 @@ A chili plant can now pass on two more things, besides its climate, size and for
 
 Now and then a plant turns out different from its seed in one of these. Plant the seeds of the ones you like. Size and form also change twice as often as before.
 
-Hover over seeds to see what they grow, such as "Small, long, red, fiery".
+Hover over seeds to see what they grow, such as "Small, long, red, fiery". A plant has to ripen once before it gives seeds of its own. Dug up earlier, it gives back the seed you planted.
 
 ## Pick them green
 
@@ -38,5 +38,7 @@ Dough takes a certain weight: for each ball, 5 g of something strong, such as ch
 The bread remembers which chili went in, so a purple one leaves purple bits.
 
 ## In an existing world
+
+Plants that are already growing give seeds of their own at any age.
 
 Chilies and seeds you already have keep working and stack with new ones. They are red and hot, and large ones taste a little milder than small ones.

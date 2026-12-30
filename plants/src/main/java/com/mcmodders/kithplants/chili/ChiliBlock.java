@@ -56,7 +56,7 @@ public class ChiliBlock extends CropBlock implements EntityBlock {
     public static final IntegerProperty AGE = BlockStateProperties.AGE_7;
     public static final EnumProperty<ChiliPart> PART = EnumProperty.create("part", ChiliPart.class);
 
-    /** When it shows what it turned out to be. Until then it is like the seed, so digging it up early gains nothing. */
+    /** When it shows what it turned out to be. See {@link ChiliBlockEntity#getSeedStrain} for why digging it up then gains nothing. */
     static final int TELLING = 2;
     /** Buds first, then two sizes of chili that point up, and when they are ripe they hang down. */
     public static final int BUDDING = 4;
@@ -183,6 +183,8 @@ public class ChiliBlock extends CropBlock implements EntityBlock {
         int age = getAge(lower) + 1;
         if (age == TELLING) {
             plant.vary(level.random);
+        } else if (age == RIPE) {
+            plant.ripen();
         }
         setAge(level, root, lower, age, plant);
     }
@@ -237,7 +239,7 @@ public class ChiliBlock extends CropBlock implements EntityBlock {
 
     private static ItemStack getSeed(ChiliBlockEntity plant) {
         ItemStack seeds = new ItemStack(KithPlants.CHILI_SEEDS.get());
-        seeds.set(Foodways.STRAIN, plant.getStrain());
+        seeds.set(Foodways.STRAIN, plant.getSeedStrain());
         return seeds;
     }
 
