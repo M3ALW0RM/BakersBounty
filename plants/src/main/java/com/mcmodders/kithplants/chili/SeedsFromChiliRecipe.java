@@ -8,10 +8,8 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -19,6 +17,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,14 +43,19 @@ public class SeedsFromChiliRecipe extends ShapelessRecipe {
         };
     }
 
+    /** Green ones have no seeds yet. */
+    @Override
+    public boolean matches(CraftingInput input, Level level) {
+        return super.matches(input, level) && input.items().stream().noneMatch(ChiliItem::isGreen);
+    }
+
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         ItemStack seeds = super.assemble(input, registries);
         for (ItemStack stack : input.items()) {
-            Strain strain = stack.get(Foodways.STRAIN);
+            Strain strain = Strain.of(stack);
             if (strain != null) {
-                Component name = stack.get(DataComponents.CUSTOM_NAME);
-                seeds.set(Foodways.STRAIN, name == null ? strain : strain.named(name.getString()));
+                seeds.set(Foodways.STRAIN, strain);
             }
         }
         return seeds;

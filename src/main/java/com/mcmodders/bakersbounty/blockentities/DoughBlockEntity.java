@@ -17,9 +17,11 @@ import com.mcmodders.bakersbounty.items.WaterBowlItem;
 import com.mcmodders.bakersbounty.menu.ScoringMenu;
 import com.mcmodders.bakersbounty.registry.ModBlockEntities;
 import com.mcmodders.bakersbounty.registry.ModDataComponents;
+import com.mcmodders.foodways.ChoppedItem;
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.DishText;
 import com.mcmodders.foodways.FoodIngredient;
+import com.mcmodders.foodways.Weight;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -35,6 +37,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -84,6 +87,10 @@ public class DoughBlockEntity extends BlockEntity {
     /** The last thing done to the dough, which the renderer animates. */
     public enum Action { NONE, FLOUR, WATER, STARTER, ADD, KNEAD, SHAPE, SET_DOWN, SCORE }
 
+    /** @param used the items it took, to give back if the block breaks */
+    private record Addition(Dish.Ingredient ingredient, List<ItemStack> used) {
+    }
+
     private Grind grind = Grind.GRITTY;
     private Blend blend = Blend.WHEAT;
     /** The grain of each ball's flour, in the order it was heaped up. Empty if the dough was set down here. */
@@ -91,8 +98,7 @@ public class DoughBlockEntity extends BlockEntity {
     private int balls = 1;
     private int water;
     private int kneads;
-    /** What was added to the flour, as the items it took. */
-    private final List<ItemStack> additions = new ArrayList<>();
+    private final List<Addition> additions = new ArrayList<>();
     private DoughShape shape = DoughShape.BALL;
     private boolean big;
     /** How many of that shape there are, or 0 before it is shaped. */
@@ -155,8 +161,8 @@ public class DoughBlockEntity extends BlockEntity {
     }
 
     /** The ingredients in it besides the flour, in the order they went in. */
-    public List<Item> getAdditions() {
-        return additions.stream().map(ItemStack::getItem).toList();
+    public List<Dish.Ingredient> getAdditions() {
+        return additions.stream().map(Addition::ingredient).toList();
     }
 
     /** The flour and everything added to it, or null if nothing was added. */
@@ -166,14 +172,16 @@ public class DoughBlockEntity extends BlockEntity {
     }
 
     /** What the dish would be with this in it too. */
-    public Dish getDishWith(Item item) {
-        return getFlourWithAdditions().with(item);
+    public Dish getDishWith(ItemStack stack) {
+        return getFlourWithAdditions().with(Dish.Ingredient.of(stack));
     }
 
     private Dish getFlourWithAdditions() {
-        List<Item> items = new ArrayList<>(getAdditions());
-        items.addAll(0, blend.getFlours());
-        return Dish.of(items);
+        Dish dish = Dish.of(blend.getFlours());
+        for (Addition addition : additions) {
+            dish = dish.with(addition.ingredient);
+        }
+        return dish;
     }
 
     public DoughShape getShape() {
@@ -312,7 +320,7 @@ public class DoughBlockEntity extends BlockEntity {
         }
 
         if (isAddition(stack)) {
-            if (hasAddition(stack.getItem())) {
+            if (hasAddition(stack)) {
                 // Holding use gets here right after adding it
                 status(player);
             } else if (!client) {
@@ -404,12 +412,15 @@ public class DoughBlockEntity extends BlockEntity {
 
     /** Whether this is an ingredient that belongs in bread. Meat and fish don't, whichever mod they come from. */
     public static boolean isAddition(ItemStack stack) {
-        return FoodIngredient.get(stack.getItem()) != null && !(stack.getItem() instanceof StarterItem) && !(stack.getItem() instanceof FlourItem)
-                && !stack.is(ItemTags.MEAT) && !stack.is(ItemTags.FISHES);
+        ItemStack whole = ChoppedItem.getWhole(stack).getDefaultInstance();
+        return Weight.of(stack) > 0 && !(whole.getItem() instanceof StarterItem) && !(whole.getItem() instanceof FlourItem)
+                && FoodIngredient.get(whole) != null && !whole.is(ItemTags.MEAT) && !whole.is(ItemTags.FISHES);
     }
 
-    public boolean hasAddition(Item item) {
-        return getAdditions().contains(item);
+    /** Also if it is another variety. */
+    public boolean hasAddition(ItemStack stack) {
+        ResourceLocation id = Dish.Ingredient.of(stack).id();
+        return getAdditions().stream().anyMatch(ingredient -> ingredient.id().equals(id));
     }
 
     /** Why this ingredient can't go in now, or null if it can. The client asks too, to show it ahead of time. */
@@ -424,9 +435,14 @@ public class DoughBlockEntity extends BlockEntity {
         if (additions.size() >= MAX_ADDITIONS) {
             return message("ingredients_full", MAX_ADDITIONS, MAX_ADDITIONS);
         }
-        int needed = FoodIngredient.get(stack.getItem()).countFor(balls);
-        return stack.getCount() < needed && !player.hasInfiniteMaterials()
-                ? message("more_ingredient", needed, stack.getHoverName()) : null;
+        int needed = getGrams(stack);
+        return Weight.available(player, stack) < needed && !player.hasInfiniteMaterials()
+                ? message("more_ingredient", Weight.describe(needed), stack.getHoverName()) : null;
+    }
+
+    /** How much of this ingredient all of the dough takes. */
+    public int getGrams(ItemStack ingredient) {
+        return FoodIngredient.get(ingredient).gramsFor(balls);
     }
 
     /** Why starter can't go in now, or null if it can. The client asks too. */
@@ -454,13 +470,15 @@ public class DoughBlockEntity extends BlockEntity {
 
     /** Drops an ingredient into the well, enough for all of the dough. */
     private void add(Player player, InteractionHand hand, ItemStack stack) {
-        ItemStack added = new ItemStack(stack.getItem(), FoodIngredient.get(stack.getItem()).countFor(balls));
         ItemStack container = stack.getCraftingRemainingItem();
-        additions.add(added);
-        stack.consume(added.getCount(), player);
-        if (!container.isEmpty() && !player.hasInfiniteMaterials()) {
-            container.setCount(added.getCount());
-            if (stack.isEmpty()) {
+        ItemStack piece = stack.copyWithCount(1);
+        int before = stack.getCount();
+        additions.add(new Addition(Dish.Ingredient.of(stack), Weight.take(player, stack, getGrams(stack))));
+        int emptied = before - stack.getCount();
+        if (!container.isEmpty() && emptied > 0) {
+            container.setCount(emptied);
+            // What is left over may be there by now
+            if (player.getItemInHand(hand).isEmpty()) {
                 player.setItemInHand(hand, container);
             } else {
                 player.getInventory().placeItemBackInInventory(container);
@@ -468,7 +486,7 @@ public class DoughBlockEntity extends BlockEntity {
         }
         act(Action.ADD);
         play(SoundEvents.COMPOSTER_FILL, 0.8F, 1.2F);
-        particles(new ItemParticleOption(ParticleTypes.ITEM, added), 6, 0.2);
+        particles(new ItemParticleOption(ParticleTypes.ITEM, piece), 6, 0.2);
         status(player);
     }
 
@@ -565,7 +583,7 @@ public class DoughBlockEntity extends BlockEntity {
         kneads = traits.rustic() ? KNEADS_TO_HOLD : blend.getKneads();
         starter = true;
         risen = traits.getRisen();
-        DoughTraits.getAdditions(traits.dish()).forEach(item -> additions.add(new ItemStack(item)));
+        DoughTraits.getAdditions(traits.dish()).forEach(ingredient -> additions.add(new Addition(ingredient, List.of())));
         scoring = traits.scoring();
         stack.consume(pieces, player);
         clock.start(level);
@@ -630,7 +648,8 @@ public class DoughBlockEntity extends BlockEntity {
                 for (Grain grain : blend.getGrains()) {
                     drop(grain.getFlour(grind, Collections.frequency(heaped, grain) * Grain.FLOUR_PER_BALL));
                 }
-                additions.stream().filter(added -> !added.hasCraftingRemainingItem()).forEach(this::drop);
+                additions.stream().flatMap(addition -> addition.used.stream())
+                        .filter(used -> !used.hasCraftingRemainingItem()).forEach(this::drop);
             }
         }
     }
@@ -682,7 +701,7 @@ public class DoughBlockEntity extends BlockEntity {
         if (additions.isEmpty()) {
             hint(player, water < balls ? "status" : "status_ready", balls, MAX_BALLS, water, balls);
         } else {
-            hint(player, "status_ingredients", additions.size(), MAX_ADDITIONS, DishText.list(getAdditions()));
+            hint(player, "status_ingredients", additions.size(), MAX_ADDITIONS, DishText.list(DoughTraits.getAddedItems(getDish())));
         }
     }
 
@@ -718,7 +737,14 @@ public class DoughBlockEntity extends BlockEntity {
         tag.putFloat("Risen", risen);
         clock.save(tag);
         ListTag added = new ListTag();
-        additions.forEach(stack -> added.add(stack.save(registries)));
+        for (Addition addition : additions) {
+            CompoundTag saved = new CompoundTag();
+            saved.put("Ingredient", Dish.Ingredient.CODEC.encodeStart(NbtOps.INSTANCE, addition.ingredient).getOrThrow());
+            ListTag used = new ListTag();
+            addition.used.forEach(stack -> used.add(stack.save(registries)));
+            saved.put("Used", used);
+            added.add(saved);
+        }
         tag.put("Additions", added);
     }
 
@@ -749,7 +775,18 @@ public class DoughBlockEntity extends BlockEntity {
         clock.load(tag);
         additions.clear();
         for (Tag added : tag.getList("Additions", Tag.TAG_COMPOUND)) {
-            ItemStack.parse(registries, added).ifPresent(additions::add);
+            CompoundTag saved = (CompoundTag) added;
+            if (!saved.contains("Ingredient")) {
+                // From before ingredients were weighed, just the items
+                ItemStack.parse(registries, saved).ifPresent(stack -> additions.add(new Addition(Dish.Ingredient.of(stack), List.of(stack))));
+                continue;
+            }
+            List<ItemStack> used = new ArrayList<>();
+            for (Tag stack : saved.getList("Used", Tag.TAG_COMPOUND)) {
+                ItemStack.parse(registries, stack).ifPresent(used::add);
+            }
+            Dish.Ingredient.CODEC.parse(NbtOps.INSTANCE, saved.get("Ingredient")).result()
+                    .ifPresent(ingredient -> additions.add(new Addition(ingredient, used)));
         }
 
         // Only in the tag sent to clients

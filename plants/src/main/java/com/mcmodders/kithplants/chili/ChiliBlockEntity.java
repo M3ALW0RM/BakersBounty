@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
 
+import javax.annotation.Nullable;
+
 /** Remembers the strain of one plant, in its lower block. It never ticks, so a big field costs nothing. */
 public class ChiliBlockEntity extends BlockEntity {
 
@@ -35,6 +37,10 @@ public class ChiliBlockEntity extends BlockEntity {
     private static final int UNKNOWN = -1;
 
     private Strain strain = ChiliBlock.WILD;
+    /** What the seed was, or null if that isn't known, as for wild plants and those from before it was saved. */
+    @Nullable
+    private Strain planted;
+    private boolean ripened;
     /** How often it was picked. */
     private int picked;
     /** Only used on the client, which doesn't always know the biomes around the edge of what it has loaded. */
@@ -46,6 +52,19 @@ public class ChiliBlockEntity extends BlockEntity {
 
     public Strain getStrain() {
         return strain;
+    }
+
+    /**
+     * What the seed is that it leaves when it is dug up. Before it has been ripe that is the one that was planted, or players could
+     * dig plants up to read what they became and try again, without waiting for a single chili.
+     */
+    public Strain getSeedStrain() {
+        return ripened || planted == null ? strain : planted;
+    }
+
+    void ripen() {
+        ripened = true;
+        setChanged();
     }
 
     /** How many steps the climate here is off from what the plant likes. */
@@ -85,7 +104,7 @@ public class ChiliBlockEntity extends BlockEntity {
 
     /** Settles what this plant turns out to be. */
     void vary(RandomSource random) {
-        strain = strain.vary(random, getClimate(), ChiliLooks.SIZES.length, ChiliLooks.FORMS.length);
+        strain = strain.vary(random, getClimate(), ChiliLooks.KINDS);
         picked = 0;
         setChanged();
     }
@@ -99,6 +118,8 @@ public class ChiliBlockEntity extends BlockEntity {
         if (name != null) {
             strain = strain.named(name.getString());
         }
+        planted = strain;
+        ripened = false;
         if (level != null && level.isClientSide) {
             refreshModel();
         }
@@ -114,6 +135,10 @@ public class ChiliBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         Strain.CODEC.encodeStart(NbtOps.INSTANCE, strain).ifSuccess(saved -> tag.put("Strain", saved));
+        if (planted != null) {
+            Strain.CODEC.encodeStart(NbtOps.INSTANCE, planted).ifSuccess(saved -> tag.put("Planted", saved));
+        }
+        tag.putBoolean("Ripened", ripened);
         tag.putInt("Picked", picked);
     }
 
@@ -121,6 +146,8 @@ public class ChiliBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         strain = Strain.CODEC.parse(NbtOps.INSTANCE, tag.get("Strain")).result().orElse(ChiliBlock.WILD);
+        planted = Strain.CODEC.parse(NbtOps.INSTANCE, tag.get("Planted")).result().orElse(null);
+        ripened = tag.getBoolean("Ripened");
         picked = tag.getInt("Picked");
         sentOff = tag.contains("StepsOff") ? tag.getInt("StepsOff") : UNKNOWN;
     }
@@ -128,6 +155,7 @@ public class ChiliBlockEntity extends BlockEntity {
     @Override
     public void removeComponentsFromTag(CompoundTag tag) {
         tag.remove("Strain");
+        tag.remove("Planted");
     }
 
     @Override

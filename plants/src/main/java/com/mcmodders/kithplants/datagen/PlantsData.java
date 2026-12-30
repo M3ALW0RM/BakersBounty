@@ -115,7 +115,7 @@ public class PlantsData {
         generator.addProvider(server, new DataMapProvider(output, registries) {
             @Override
             protected void gather(HolderLookup.Provider lookup) {
-                builder(Foodways.INGREDIENT).add(KithPlants.CHILI, FoodIngredient.of(Part.ACCENT, Flavor.SPICY, 2, 2), false);
+                builder(Foodways.INGREDIENT).add(KithPlants.CHILI, FoodIngredient.of(Part.ACCENT, Flavor.SPICY, 2, 10), false);
                 builder(NeoForgeDataMaps.COMPOSTABLES)
                         .add(KithPlants.CHILI, new Compostable(0.65F), false)
                         .add(KithPlants.CHILI_SEEDS, new Compostable(0.3F), false);

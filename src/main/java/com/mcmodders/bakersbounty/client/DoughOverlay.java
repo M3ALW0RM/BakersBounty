@@ -13,10 +13,11 @@ import com.mcmodders.bakersbounty.items.FlourItem;
 import com.mcmodders.bakersbounty.items.SickleItem;
 import com.mcmodders.bakersbounty.items.StarterItem;
 import com.mcmodders.bakersbounty.registry.ModRecipes;
+import com.mcmodders.foodways.ChoppedItem;
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.DishText;
-import com.mcmodders.foodways.FoodIngredient;
 import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.Weight;
 import com.mcmodders.foodways.client.OverlayPanel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
@@ -146,14 +147,19 @@ public class DoughOverlay {
         List<Component> lines = new ArrayList<>();
         Dish dish = dough.getDish();
         addFlour(lines, dough, held);
-        if (DoughBlockEntity.isAddition(held) && !dough.hasAddition(held.getItem())) {
+        if (DoughBlockEntity.isAddition(held) && !dough.hasAddition(held)) {
             Component problem = dough.getProblemAdding(Minecraft.getInstance().player, held);
             if (problem != null) {
                 lines.add(problem.copy().withStyle(ChatFormatting.RED));
             } else {
-                int count = FoodIngredient.get(held.getItem()).countFor(dough.getBalls());
-                lines.add(Component.translatable("overlay.bakersbounty.dough.add", count, held.getHoverName()));
-                dish = dough.getDishWith(held.getItem());
+                int grams = dough.getGrams(held);
+                int leftover = Weight.leftover(Minecraft.getInstance().player, held, grams);
+                lines.add(Component.translatable("overlay.bakersbounty.dough.add_grams", Weight.describe(grams), held.getHoverName()));
+                if (leftover > 0) {
+                    lines.add(Component.translatable("overlay.bakersbounty.dough.leftover", Weight.describe(leftover),
+                            ChoppedItem.of(held, Weight.STEP).getHoverName()).withStyle(ChatFormatting.GRAY));
+                }
+                dish = dough.getDishWith(held);
             }
         }
         if (held.getItem() instanceof StarterItem && !dough.hasStarter()) {

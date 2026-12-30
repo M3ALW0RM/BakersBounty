@@ -1,14 +1,18 @@
 package com.mcmodders.foodways.client;
 
+import com.mcmodders.foodways.ChoppedItem;
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.DishText;
 import com.mcmodders.foodways.FoodIngredient;
 import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.Weight;
 import com.mcmodders.foodways.breeding.Climate;
 import com.mcmodders.foodways.breeding.Strain;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -17,23 +21,35 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Shows the flavors of any ingredient and any dish, and the climate that seeds suit. */
+/** Shows the flavors and the weight of any ingredient, the flavors and ingredients of any dish, and the climate that seeds suit. */
 @EventBusSubscriber(modid = Foodways.MODID, value = Dist.CLIENT)
 public class FoodTooltips {
 
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
         List<Component> lines = new ArrayList<>();
-        FoodIngredient ingredient = FoodIngredient.get(event.getItemStack().getItem());
+        FoodIngredient ingredient = FoodIngredient.get(stack);
         if (ingredient != null) {
-            lines.add(DishText.describe(ingredient));
+            lines.add(DishText.describe(ingredient, stack.get(Foodways.IN_DISH)));
         }
-        Dish dish = event.getItemStack().get(Foodways.DISH);
+        Dish dish = stack.get(Foodways.DISH);
         if (dish != null) {
             lines.add(DishText.describe(dish));
+            if (Screen.hasShiftDown()) {
+                lines.addAll(DishText.listIngredients(dish));
+            } else {
+                lines.add(Component.translatable("tooltip.foodways.ingredients").withStyle(ChatFormatting.DARK_GRAY));
+            }
         }
-        Strain strain = event.getItemStack().get(Foodways.STRAIN);
-        if (strain != null) {
+        int weight = Weight.of(stack);
+        if (weight > 0) {
+            lines.add((stack.getCount() == 1 ? Component.translatable("weight.foodways.one", Weight.describe(weight))
+                    : Component.translatable("weight.foodways.stack", Weight.describe(weight), Weight.describe(weight * stack.getCount())))
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        Strain strain = stack.get(Foodways.STRAIN);
+        if (strain != null && !(stack.getItem() instanceof ChoppedItem)) {
             lines.add(Component.translatable("climate.foodways.suits", strain.suits().describe()).withStyle(ChatFormatting.GRAY));
             Player player = event.getEntity();
             if (player != null) {

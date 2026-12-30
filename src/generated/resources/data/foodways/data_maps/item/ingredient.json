@@ -1,14 +1,17 @@
 {
   "values": {
     "bakersbounty:einkorn_flour": {
-      "part": "base"
+      "part": "base",
+      "weight": 0
     },
     "bakersbounty:starter": {
       "flavor": "sour",
-      "part": "base"
+      "part": "base",
+      "weight": 0
     },
     "bakersbounty:wheat_flour": {
-      "part": "base"
+      "part": "base",
+      "weight": 0
     }
   }
 }

@@ -1,11 +1,16 @@
 package com.mcmodders.foodways.breeding;
 
+import com.mcmodders.foodways.Foodways;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,7 +25,11 @@ public record Strain(Climate suits, Looks looks) {
     // For each plant. In a patch of four, that is about one that does better
     private static final float BETTER_CHANCE = 0.3F;
     private static final float WORSE_CHANCE = 0.08F;
-    private static final float LOOKS_CHANCE = 0.06F;
+    // These change by themselves, in any climate
+    private static final float SIZE_CHANCE = 0.06F;
+    private static final float FORM_CHANCE = 0.06F;
+    private static final float COLOR_CHANCE = 0.06F;
+    private static final float TASTE_CHANCE = 0.06F;
 
     public static final Codec<Strain> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Climate.CODEC.fieldOf("suits").forGetter(Strain::suits),
@@ -32,19 +41,26 @@ public record Strain(Climate suits, Looks looks) {
             Looks.STREAM_CODEC, Strain::looks,
             Strain::new);
 
+    /** The strain of a harvest or seeds, by the name they were given on an anvil if they were. Null if they have none. */
+    @Nullable
+    public static Strain of(ItemStack stack) {
+        Strain strain = stack.get(Foodways.STRAIN);
+        Component name = stack.get(DataComponents.CUSTOM_NAME);
+        return strain == null || name == null ? strain : strain.named(name.getString());
+    }
+
     public Strain named(String name) {
         return new Strain(suits, looks.named(name));
     }
 
     /**
      * What one plant from this seed turns out to be: usually the same, sometimes a step off. Where it already suits
-     * the climate that never changes, so a settled field gives seeds that stack.
+     * the climate that never changes, so most seeds of a settled field stack.
      *
-     * @param sizes how many sizes this kind of plant has
-     * @param forms how many forms
+     * @param kinds what there is of this kind of plant
      */
-    public Strain vary(RandomSource random, Climate here, int sizes, int forms) {
-        return new Strain(varyClimate(random, here), varyLooks(random, sizes, forms));
+    public Strain vary(RandomSource random, Climate here, Looks.Kinds kinds) {
+        return new Strain(varyClimate(random, here), varyLooks(random, kinds));
     }
 
     private Climate varyClimate(RandomSource random, Climate here) {
@@ -66,18 +82,37 @@ public record Strain(Climate suits, Looks looks) {
         return options.isEmpty() ? suits : options.get(random.nextInt(options.size()));
     }
 
-    /** Another form, or a size up or down. That is a new variety, so it doesn't keep the name. */
-    private Looks varyLooks(RandomSource random, int sizes, int forms) {
-        if (random.nextFloat() >= LOOKS_CHANCE) {
-            return looks;
-        }
+    /** Any of these can change by itself. The result is a new variety, so it doesn't keep the name. */
+    private Looks varyLooks(RandomSource random, Looks.Kinds kinds) {
         int size = looks.size();
         int form = looks.form();
-        if (random.nextBoolean()) {
-            size += size == 0 || size < sizes - 1 && random.nextBoolean() ? 1 : -1;
-        } else {
-            form = (form + 1 + random.nextInt(forms - 1)) % forms;
+        int color = looks.color();
+        int taste = looks.taste();
+        if (random.nextFloat() < SIZE_CHANCE) {
+            size = step(random, size, kinds.sizes());
         }
-        return new Looks(size, form, "");
+        if (random.nextFloat() < FORM_CHANCE) {
+            form = other(random, form, kinds.forms());
+        }
+        if (random.nextFloat() < COLOR_CHANCE) {
+            color = other(random, color, kinds.colors());
+        }
+        if (random.nextFloat() < TASTE_CHANCE) {
+            taste = step(random, taste, kinds.tastes());
+        }
+        Looks varied = new Looks(size, form, color, taste, "");
+        return varied.equals(looks.named("")) ? looks : varied;
+    }
+
+    /** One up or down. */
+    private static int step(RandomSource random, int from, int count) {
+        if (count < 2) {
+            return from;
+        }
+        return from == 0 || from < count - 1 && random.nextBoolean() ? from + 1 : from - 1;
+    }
+
+    private static int other(RandomSource random, int from, int count) {
+        return count < 2 ? from : (from + 1 + random.nextInt(count - 1)) % count;
     }
 }

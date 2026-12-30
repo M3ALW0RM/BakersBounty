@@ -1,8 +1,12 @@
 package com.mcmodders.foodways;
 
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 
 import java.util.Locale;
@@ -16,6 +20,9 @@ public enum Flavor implements StringRepresentable {
     BITTER(0xC79A72);
 
     public static final Codec<Flavor> CODEC = StringRepresentable.fromEnum(Flavor::values);
+
+    public static final StreamCodec<ByteBuf, Flavor> STREAM_CODEC =
+            ByteBufCodecs.idMapper(ByIdMap.continuous(Flavor::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO), Flavor::ordinal);
 
     private final int color;
 

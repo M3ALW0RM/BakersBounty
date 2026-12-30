@@ -6,6 +6,7 @@ import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity.Action;
 import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.Grain;
 import com.mcmodders.foodways.client.IngredientColors;
+import com.mcmodders.foodways.Dish;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -21,7 +22,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.Item;
 
 import java.util.List;
 
@@ -151,7 +151,7 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
 
     /** Ingredients floating in the well. The newest one drops in, piece by piece. */
     private static void renderPieces(DoughBlockEntity dough, Boxes boxes, float well, float surface, float ticks) {
-        List<Item> additions = dough.getAdditions();
+        List<Dish.Ingredient> additions = dough.getAdditions();
         for (int i = 0; i < additions.size(); i++) {
             for (int piece = 0; piece < PIECES_IN_WELL; piece++) {
                 int seed = i * 50 + piece;
@@ -245,7 +245,7 @@ public class DoughBlockEntityRenderer implements BlockEntityRenderer<DoughBlockE
         }
 
         // On each of the steps, and different ones after every press
-        List<Item> additions = dough.getAdditions();
+        List<Dish.Ingredient> additions = dough.getAdditions();
         int count = additions.size() * FLECKS_ON_LUMP;
         for (int i = 0; i < count; i++) {
             int seed = dough.getKneads() * 30 + i;

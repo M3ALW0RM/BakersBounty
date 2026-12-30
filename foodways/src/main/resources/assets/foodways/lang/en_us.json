@@ -8,6 +8,13 @@
 
   "block.foodways.setting": "Place Setting",
 
+  "item.foodways.chopped": "Chopped Food",
+  "item.foodways.chopped.of": "Chopped %s",
+  "item.foodways.leftover.of": "Leftover %s",
+  "weight.foodways": "%s g",
+  "weight.foodways.one": "Weight: %s",
+  "weight.foodways.stack": "Weight: %s | Stack: %s",
+
   "effect.foodways.hot_supper": "Hot Supper",
   "effect.foodways.hot_supper.description": "no freezing, slow healing",
   "effect.foodways.cold_meal": "Cold Meal",
@@ -32,6 +39,9 @@
   "climate.foodways.moisture.2": "wet",
   "climate.foodways.suits": "Suits: %s",
   "climate.foodways.here": "Climate here: %s",
+
+  "tooltip.foodways.ingredients": "[Shift] Ingredients",
+  "ingredient.foodways.variety": "%s (%s)",
 
   "list.foodways.next": "%s, %s",
   "list.foodways.last": "%s and %s",

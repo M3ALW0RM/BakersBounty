@@ -1,5 +1,6 @@
 package com.mcmodders.foodways.client;
 
+import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.Foodways;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -11,6 +12,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,6 +28,9 @@ public class IngredientColors {
     /** How many shades each ingredient has. */
     public static final int SHADES = 4;
 
+    /** For an ingredient with a color of its own. */
+    private static final int[] OWN_SHADES = {0xFFFFFFFF, 0xFFE4E4E4, 0xFFC8C8C8, 0xFFF0F0F0};
+
     private static final Map<Item, int[]> CACHE = new ConcurrentHashMap<>();
 
     @SubscribeEvent
@@ -36,6 +41,19 @@ public class IngredientColors {
     /** One of the ingredient's shades, as opaque ARGB. The first is the most typical. */
     public static int get(Item item, int shade) {
         return CACHE.computeIfAbsent(item, IngredientColors::pick)[Math.floorMod(shade, SHADES)];
+    }
+
+    /** The same for an ingredient in a dish, which can have a color of its own. */
+    public static int get(Dish.Ingredient ingredient, int shade) {
+        return ingredient.inDish()
+                .map(own -> FastColor.ARGB32.multiply(FastColor.ARGB32.opaque(own.color()), OWN_SHADES[Math.floorMod(shade, SHADES)]))
+                .orElseGet(() -> ingredient.item().map(item -> get(item, shade)).orElse(0xFFFFFFFF));
+    }
+
+    /** Chopped pieces have two layers, in two shades of what they were. */
+    @SubscribeEvent
+    public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, layer) -> get(Dish.Ingredient.of(stack), layer * 2), Foodways.CHOPPED);
     }
 
     /** Takes shades from the more colorful half of the icon, which leaves out outlines, glass and stems. */

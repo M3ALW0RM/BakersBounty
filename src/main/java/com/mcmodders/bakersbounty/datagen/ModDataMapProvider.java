@@ -23,9 +23,9 @@ public class ModDataMapProvider extends DataMapProvider {
     @SuppressWarnings("deprecation")
     protected void gather(HolderLookup.Provider registries) {
         for (Grain grain : Grain.values()) {
-            builder(Foodways.INGREDIENT).add(grain.getFlour().builtInRegistryHolder(), FoodIngredient.plain(Part.BASE, 1), false);
+            builder(Foodways.INGREDIENT).add(grain.getFlour().builtInRegistryHolder(), FoodIngredient.plain(Part.BASE, 0), false);
         }
         // Only tasted in bread that rose for long. Part of the base, not something added to it
-        builder(Foodways.INGREDIENT).add(ModItems.STARTER, FoodIngredient.of(Part.BASE, Flavor.SOUR, 1, 1), false);
+        builder(Foodways.INGREDIENT).add(ModItems.STARTER, FoodIngredient.of(Part.BASE, Flavor.SOUR, 1, 0), false);
     }
 }

@@ -5,6 +5,7 @@ import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.kithplants.KithPlants;
 import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliBlockEntity;
+import com.mcmodders.kithplants.chili.ChiliItem;
 import com.mcmodders.kithplants.chili.ChiliLooks;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockModelShaper;
@@ -66,7 +67,7 @@ public class PlantsClient {
             return multiply(GrassColor.getDefaultColor());
         }
         ChiliBlockEntity.View view = level.getModelData(ChiliBlock.getRoot(pos, state)).get(ChiliBlockEntity.VIEW);
-        return tint == CHILI_TINT && view != null ? ChiliLooks.color(view.off(), state.getValue(ChiliBlock.AGE))
+        return tint == CHILI_TINT && view != null ? ChiliLooks.color(view.looks(), view.off(), state.getValue(ChiliBlock.AGE))
                 : multiply(BiomeColors.getAverageGrassColor(level, pos));
     }
 
@@ -74,9 +75,9 @@ public class PlantsClient {
         return FastColor.ARGB32.multiply(FastColor.ARGB32.opaque(grass), DEEPER);
     }
 
-    /** The chili is the first layer of its icon. How red it was on the plant depends on the place, so it isn't kept. */
+    /** The chili is the first layer of its icon. How far it got on the plant depends on the place, so it isn't kept. */
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register((stack, layer) -> layer == 0 ? ChiliLooks.color(0) : WHITE, KithPlants.CHILI);
+        event.register((stack, layer) -> layer == 0 ? ChiliLooks.itemColor(stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks(), ChiliItem.isGreen(stack)) : WHITE, KithPlants.CHILI);
     }
 }
