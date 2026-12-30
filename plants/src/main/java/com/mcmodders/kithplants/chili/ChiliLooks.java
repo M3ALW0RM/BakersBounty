@@ -1,10 +1,12 @@
 package com.mcmodders.kithplants.chili;
 
+import com.mcmodders.foodways.Flavor;
 import com.mcmodders.foodways.InDish;
 import com.mcmodders.foodways.breeding.Looks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FastColor;
+
+import java.util.Optional;
 
 /**
  * What the numbers in {@link Looks} stand for on a chili. Its color is a gradient from green, and how far along it a
@@ -38,6 +40,9 @@ public final class ChiliLooks {
             {0xFF332838, 0xFF3C3638, 0xFF464A36, 0xFF556636, 0xFF698A3A, 0xFF7FAE3E},
             {0xFFF6EBC4, 0xFFE6E3AE, 0xFFD2DA94, 0xFFBACF7A, 0xFF9CC05A, 0xFF7FAE3E}
     };
+
+    /** For each color, what a chili looks like just before it ripens. The same everywhere, as it is picked like that. */
+    private static final int[] GREENS = {0xFF3F8F2F, 0xFFA3C83A, 0xFF677A50, 0xFF29421F, 0xFFBFDB93};
 
     public static final Looks.Kinds KINDS = new Looks.Kinds(SIZES.length, FORMS.length, GRADIENTS.length, HEAT.length);
 
@@ -74,19 +79,25 @@ public final class ChiliLooks {
         return FILLING_TIMES[size(looks)];
     }
 
-    private static int heat(Looks looks) {
-        return Math.clamp(HEAT[Math.min(looks.taste(), HEAT.length - 1)] + HEAT_BY_SIZE[size(looks)], 0, HEAT_NAMES.length - 1);
+    /** A green one is a step milder than it would have been. */
+    private static int heat(Looks looks, boolean green) {
+        return Math.clamp(HEAT[Math.min(looks.taste(), HEAT.length - 1)] + HEAT_BY_SIZE[size(looks)] - (green ? 1 : 0), 0, HEAT_NAMES.length - 1);
     }
 
-    public static InDish inDish(Looks looks) {
-        return new InDish(heat(looks), color(looks, 0) & 0xFFFFFF);
+    public static InDish inDish(Looks looks, boolean green) {
+        return new InDish(heat(looks, green), green ? Optional.of(Flavor.BITTER) : Optional.empty(), itemColor(looks, green) & 0xFFFFFF);
     }
 
-    /** Such as "Small, long, red, fiery". */
-    static Component describe(Looks looks) {
-        return Component.translatable("chili.kithplants",
+    /** Of a picked one, as opaque ARGB. */
+    public static int itemColor(Looks looks, boolean green) {
+        return green ? GREENS[colorKind(looks)] : color(looks, 0);
+    }
+
+    /** Such as "Small, long, red, fiery", or "Small, long, red, picked green, hot". */
+    static Component describe(Looks looks, boolean green) {
+        return Component.translatable(green ? "chili.kithplants.green" : "chili.kithplants",
                 name("size", SIZE_NAMES[size(looks)]), name("form", FORMS[form(looks)]),
-                name("color", COLOR_NAMES[colorKind(looks)]), name("heat", HEAT_NAMES[heat(looks)])).withStyle(ChatFormatting.GRAY);
+                name("color", COLOR_NAMES[colorKind(looks)]), name("heat", HEAT_NAMES[heat(looks, green)])).withStyle(ChatFormatting.GRAY);
     }
 
     private static Component name(String trait, String value) {
@@ -104,7 +115,7 @@ public final class ChiliLooks {
 
     public static int color(Looks looks, int off, int age) {
         return age == ChiliBlock.RIPE ? color(looks, off)
-                : age == ChiliBlock.RIPE - 1 ? FastColor.ARGB32.lerp(0.5F, UNRIPE, color(looks, off + 3)) : UNRIPE;
+                : age == ChiliBlock.GREEN ? GREENS[colorKind(looks)] : UNRIPE;
     }
 
     /** The part with the leaves of one section: the better the climate, the fuller it is. */

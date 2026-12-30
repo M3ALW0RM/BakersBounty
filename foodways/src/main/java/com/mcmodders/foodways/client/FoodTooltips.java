@@ -5,7 +5,6 @@ import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.DishText;
 import com.mcmodders.foodways.FoodIngredient;
 import com.mcmodders.foodways.Foodways;
-import com.mcmodders.foodways.InDish;
 import com.mcmodders.foodways.Weight;
 import com.mcmodders.foodways.breeding.Climate;
 import com.mcmodders.foodways.breeding.Strain;
@@ -31,8 +30,7 @@ public class FoodTooltips {
         List<Component> lines = new ArrayList<>();
         FoodIngredient ingredient = FoodIngredient.get(stack);
         if (ingredient != null) {
-            InDish own = stack.get(Foodways.IN_DISH);
-            lines.add(DishText.describe(ingredient, own == null ? ingredient.dots() : own.dots()));
+            lines.add(DishText.describe(ingredient, stack.get(Foodways.IN_DISH)));
         }
         Dish dish = stack.get(Foodways.DISH);
         if (dish != null) {

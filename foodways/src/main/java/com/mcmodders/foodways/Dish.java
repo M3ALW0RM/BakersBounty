@@ -102,7 +102,7 @@ public record Dish(List<Ingredient> ingredients) {
             if (dots > 0) {
                 kind.flavor().ifPresent(flavor -> counted.merge(flavor, dots, Integer::sum));
             }
-            kind.secondFlavor().ifPresent(flavor -> counted.merge(flavor, 1, Integer::sum));
+            ingredient.inDish.flatMap(InDish::secondFlavor).or(kind::secondFlavor).ifPresent(flavor -> counted.merge(flavor, 1, Integer::sum));
         }
 
         // The sort is stable, which settles ties

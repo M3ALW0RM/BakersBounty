@@ -17,6 +17,14 @@ Now and then a plant turns out different from its seed in one of these. Plant th
 
 Hover over seeds to see what they grow, such as "Small, long, red, fiery".
 
+## Pick them green
+
+Just before they ripen, while they still point up, you can pick chilies green: **crouch and click** with the plant in view. A normal click still only picks ripe ones, so you never do it by accident.
+
+Green chilies are one step milder than ripe ones and a little bitter, and have no seeds in them. Picking them uses up one of the plant's harvests. Every color has its own green, from bright yellow-green on a golden chili to nearly black.
+
+![The same five plants with unripe chilies pointing up, each in a different green]({{ '/assets/updates/chili-colors/green.png' | relative_url }})
+
 ## Ingredients have a weight
 
 Every ingredient that goes into dough shows its weight. A small chili is 10 g, a medium one 20 g and a large one 40 g. Larger ones take longer to ripen, and fewer of them fit in a stack.

@@ -26,6 +26,6 @@ public class ChiliSeedItem extends ItemNameBlockItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
-        lines.add(ChiliLooks.describe(stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks()));
+        lines.add(ChiliLooks.describe(stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks(), false));
     }
 }

@@ -5,6 +5,7 @@ import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.kithplants.KithPlants;
 import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliBlockEntity;
+import com.mcmodders.kithplants.chili.ChiliItem;
 import com.mcmodders.kithplants.chili.ChiliLooks;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockModelShaper;
@@ -77,6 +78,6 @@ public class PlantsClient {
     /** The chili is the first layer of its icon. How far it got on the plant depends on the place, so it isn't kept. */
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register((stack, layer) -> layer == 0 ? ChiliLooks.color(stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks(), 0) : WHITE, KithPlants.CHILI);
+        event.register((stack, layer) -> layer == 0 ? ChiliLooks.itemColor(stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks(), ChiliItem.isGreen(stack)) : WHITE, KithPlants.CHILI);
     }
 }

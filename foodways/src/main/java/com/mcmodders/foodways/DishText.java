@@ -7,7 +7,9 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
+import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Optional;
 
 /** How dishes and ingredients are described, the same way in every food mod. */
 public final class DishText {
@@ -17,15 +19,20 @@ public final class DishText {
 
     /** What an ingredient tastes of, such as "Sour ■■ Bitter ■". */
     public static Component describe(FoodIngredient ingredient) {
-        return describe(ingredient, ingredient.dots());
+        return describe(ingredient, null);
     }
 
-    /** The same, but with its main flavor this strong. */
-    public static Component describe(FoodIngredient ingredient, int dots) {
+    /** The same, for one that differs from others of its kind if own isn't null. */
+    public static Component describe(FoodIngredient ingredient, @Nullable InDish own) {
+        int dots = own == null ? ingredient.dots() : own.dots();
+        Optional<Flavor> second = own == null || own.secondFlavor().isEmpty() ? ingredient.secondFlavor() : own.secondFlavor();
+        if (dots == 0 && second.isPresent()) {
+            return second.get().describe(1);
+        }
         MutableComponent flavors = ingredient.flavor().filter(flavor -> dots > 0)
                 .map(flavor -> flavor.describe(dots))
                 .orElseGet(() -> Component.translatable("flavor.foodways.none").withStyle(ChatFormatting.GRAY));
-        ingredient.secondFlavor().ifPresent(flavor -> flavors.append(" ").append(flavor.describe(1)));
+        second.ifPresent(flavor -> flavors.append(" ").append(flavor.describe(1)));
         return flavors;
     }
 

@@ -8,9 +8,12 @@ import com.mcmodders.kithplants.chili.ChiliItem;
 import com.mcmodders.kithplants.chili.ChiliLooks;
 import com.mcmodders.kithplants.chili.ChiliSeedItem;
 import com.mcmodders.kithplants.chili.SeedsFromChiliRecipe;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Unit;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -22,6 +25,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -45,6 +49,15 @@ public class KithPlants {
     public static final DeferredHolder<RecipeSerializer<?>, SeedsFromChiliRecipe.Serializer> SEEDS_FROM_CHILI =
             RECIPE_SERIALIZERS.register("seeds_from_chili", SeedsFromChiliRecipe.Serializer::new);
 
+    private static final DeferredRegister.DataComponents DATA_COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MODID);
+
+    /** On a chili that was picked before it was ripe. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> GREEN =
+            DATA_COMPONENTS.registerComponentType("green", builder -> builder
+                    .persistent(Unit.CODEC)
+                    .networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
+
     public static final DeferredBlock<ChiliBlock> CHILI_PLANT = BLOCKS.registerBlock("chili_plant", ChiliBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak()
                     .sound(SoundType.CROP).pushReaction(PushReaction.DESTROY));
@@ -55,7 +68,7 @@ public class KithPlants {
             .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.3F).build())
             .component(Foodways.STRAIN, ChiliBlock.WILD)
             .component(Foodways.WEIGHT, ChiliLooks.weight(Looks.WILD))
-            .component(Foodways.IN_DISH, ChiliLooks.inDish(Looks.WILD))));
+            .component(Foodways.IN_DISH, ChiliLooks.inDish(Looks.WILD, false))));
     public static final DeferredItem<Item> CHILI_SEEDS = ITEMS.register("chili_seeds", () -> new ChiliSeedItem(
             CHILI_PLANT.get(), new Item.Properties().component(Foodways.STRAIN, ChiliBlock.WILD)));
 
@@ -70,11 +83,13 @@ public class KithPlants {
     }
 
     public KithPlants(IEventBus modEventBus) {
+        DATA_COMPONENTS.register(modEventBus);
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
         TABS.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
+        NeoForge.EVENT_BUS.addListener(ChiliBlock::onUse);
     }
 
     public static ResourceLocation id(String path) {

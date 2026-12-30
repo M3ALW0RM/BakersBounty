@@ -19,6 +19,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,6 +43,12 @@ public class SeedsFromChiliRecipe extends ShapelessRecipe {
                 output.accept(id, new SeedsFromChiliRecipe((ShapelessRecipe) recipe), advancement, conditions);
             }
         };
+    }
+
+    /** Green ones have no seeds yet. */
+    @Override
+    public boolean matches(CraftingInput input, Level level) {
+        return super.matches(input, level) && input.items().stream().noneMatch(ChiliItem::isGreen);
     }
 
     @Override
