@@ -31,7 +31,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The plants of Kith & Kitchen. How they are bred is in Foodways, so that the grains of a food mod can use it too. */
+/** Plant Plenitude, the plants of Kith & Kitchen. How they are bred is in Foodways, so that the grains of a food mod can use it too. */
 @Mod(KithPlants.MODID)
 public class KithPlants {
 

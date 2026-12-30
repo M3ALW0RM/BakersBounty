@@ -10,5 +10,5 @@ plugins {
 
 // The shared base mod of Kith & Kitchen. Baker's Bounty carries it inside its own jar
 include 'foodways'
-// The plants. A separate, optional mod that Baker's Bounty doesn't know about
+// Plant Plenitude. A separate, optional mod that Baker's Bounty doesn't know about
 include 'plants'

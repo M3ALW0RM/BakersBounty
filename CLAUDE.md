@@ -4,11 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Baker's Bounty** is a NeoForge mod for Minecraft 1.21.1 that adds a tiered grain-processing and baking system. It is additive-only — vanilla is never worse off, with one exception that Benji chose: Minecraft's own bread recipe is gone, because it defeats the purpose of the mod. Bread from chests and villagers stays.
+**Baker's Bounty** (in full: Kith & Kitchen: Baker's Bounty) is a NeoForge mod for Minecraft 1.21.1 that adds a tiered grain-processing and baking system. It is additive-only — vanilla is never worse off, with one exception that Benji chose: Minecraft's own bread recipe is gone, because it defeats the purpose of the mod. Bread from chests and villagers stays.
 
 - **Mod ID:** `bakersbounty`
 - **Package:** `com.mcmodders.bakersbounty`
 - **Platform:** NeoForge 21.1.230, Java 21
+
+Kith & Kitchen is the set of mods this belongs to. Benji titles its mods "Kith & Kitchen: <name>", so use that where players see a mod's title: mod list, creative tab, update page. Never change a mod id to match, because that deletes the mod's items from existing worlds.
 
 ## Build Commands
 
@@ -44,9 +46,9 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - Flavors are taste only. No flavor, ingredient or single food gives an effect, because that turns cooking into potion making (Benji's call). Effects come from the whole meal, and `MealKind` is the only place that ties one to food.
 - `./gradlew runData` generates data for all the mods. Launch the game from the root project.
 
-### Breeding and the Plants Mod
+### Breeding and Plant Plenitude
 
-`plants/` is a third mod (`kithplants`, a working name), for plants that any food mod can use. It is optional: it runs with `runClient`, but Baker's Bounty must work without it and never use its code, and its jar is separate (`plants/build/libs`). It builds on Foodways.
+`plants/` is a third mod, Kith & Kitchen: Plant Plenitude (id `kithplants`), for plants that any food mod can use. It is optional: it runs with `runClient`, but Baker's Bounty must work without it and never use its code, and its jar is separate (`plants/build/libs`). It builds on Foodways.
 
 - `foodways/breeding/` is shared by anything that can be bred. `Climate` is a biome's temperature and downfall in coarse steps, `Strain` is what a plant passes on (component `foodways:strain`, on harvest and seeds), and `Strain.vary` is the only place where a generation changes. No trait may be simply better: suiting one climate means suiting another less.
 - The chili (`chili/`) is Benji's design: a base, 1 to 3 sections with 0, 1 or 2 fruit stems, and a top, at most two blocks tall. `ChiliShape` decides sections, chilies and harvests from how many steps the climate is off. The model and the harvest both use it, so what you see is what you pick.
@@ -193,7 +195,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Foodways: ingredient data and flavors as taste | Implemented |
 | Weights: ingredients in grams, dough takes a weight, the rest is given back chopped | First version, to be judged by playing |
 | Meals: set food around an unlit candle and light it, or around a campfire and use it with an empty hand, eat in bites (when full, one bite of each food for half the effect time), effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
-| Chili in the plants mod: wild in savannas, bred toward your climate by planting the seeds of the best plants, picked 2 to 6 times. Size, form, color and spice are bred as well. Can be picked green | First version, to be judged by playing |
+| Chili in Plant Plenitude: wild in savannas, bred toward your climate by planting the seeds of the best plants, picked 2 to 6 times. Size, form, color and spice are bred as well. Can be picked green | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |

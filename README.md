@@ -1,3 +1,12 @@
+# Kith & Kitchen: Baker's Bounty
+
+A Minecraft mod for 1.21.1 on NeoForge where bread is made by hand, from the field to the fire. News for players is on the [update page](https://m3alw0rm.github.io/BakersBounty/).
+
+This repository holds these mods:
+
+- **Kith & Kitchen: Baker's Bounty** (`bakersbounty`): grains, dough and bread.
+- **Kith & Kitchen: Plant Plenitude** (`kithplants`, in `plants/`): plants that can be bred to suit your home. Optional, with its own jar.
+- **Foodways** (`foodways`, in `foodways/`): the shared food rules under both. It comes inside the Baker's Bounty jar.
 
 Installation information
 =======
