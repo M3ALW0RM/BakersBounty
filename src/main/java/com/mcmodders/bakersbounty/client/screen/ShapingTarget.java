@@ -27,16 +27,22 @@ public interface ShapingTarget {
         static final Choice FLATBREAD = new Choice(DoughShape.FLATBREAD, false);
         static final Choice BIG_FLATBREAD = new Choice(DoughShape.FLATBREAD, true);
         static final Choice LOAF = new Choice(DoughShape.LOAF, false);
+        static final Choice LONG_LOAF = new Choice(DoughShape.LONG_LOAF, false);
+        static final Choice BUN = new Choice(DoughShape.BUN, false);
         static final Choice BALL = new Choice(DoughShape.BALL, false);
 
-        /** Those of these that this many balls are enough for. */
-        static List<Choice> fitting(int balls, Choice... choices) {
-            return Arrays.stream(choices).filter(choice -> choice.getBalls() <= Math.max(1, balls)).toList();
+        /**
+         * Those of these that there is enough dough for, counted in half balls. Without starter only the round loaf is
+         * there, to show what is missing.
+         */
+        static List<Choice> fitting(int halves, ItemStack dough, Choice... choices) {
+            return Arrays.stream(choices).filter(choice -> choice.getHalves() <= Math.max(2, halves)
+                    && (choice.equals(LOAF) || !DoughShaping.needsStarter(dough, choice.shape()))).toList();
         }
 
-        /** How many balls one of these takes. */
-        int getBalls() {
-            return shape.getBalls(big);
+        /** How much dough one of these takes, in half balls. */
+        int getHalves() {
+            return shape.getHalves(big);
         }
 
         Component getName() {
@@ -68,8 +74,8 @@ public interface ShapingTarget {
 
         @Override
         public List<Choice> getChoices() {
-            int balls = getDough().getItem() instanceof DoughItem dough ? dough.getBalls() * getDough().getCount() : 0;
-            return Choice.fitting(balls, Choice.TWIST, Choice.LOAF, Choice.BIG_FLATBREAD, Choice.FLATBREAD);
+            int halves = getDough().getItem() instanceof DoughItem dough ? dough.getHalves() * getDough().getCount() : 0;
+            return Choice.fitting(halves, getDough(), Choice.TWIST, Choice.LOAF, Choice.LONG_LOAF, Choice.BUN, Choice.BIG_FLATBREAD, Choice.FLATBREAD);
         }
 
         @Override
@@ -106,8 +112,8 @@ public interface ShapingTarget {
         @Override
         public List<Choice> getChoices() {
             DoughBlockEntity dough = find();
-            return Choice.fitting(dough == null ? 0 : dough.getBalls(),
-                    Choice.TWIST, Choice.LOAF, Choice.BALL, Choice.BIG_FLATBREAD, Choice.FLATBREAD);
+            return Choice.fitting(dough == null ? 0 : dough.getBalls() * 2, getDough(),
+                    Choice.TWIST, Choice.LOAF, Choice.LONG_LOAF, Choice.BUN, Choice.BALL, Choice.BIG_FLATBREAD, Choice.FLATBREAD);
         }
 
         @Override

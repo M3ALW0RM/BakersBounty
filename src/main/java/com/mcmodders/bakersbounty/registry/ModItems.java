@@ -8,11 +8,13 @@ import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.dough.Grain;
 import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.dough.Rise;
+import com.mcmodders.bakersbounty.dough.Scoring;
 import com.mcmodders.bakersbounty.items.BreadItem;
 import com.mcmodders.bakersbounty.items.EinkornSeedItem;
 import com.mcmodders.bakersbounty.items.FlourItem;
 import com.mcmodders.bakersbounty.items.FlourSacItem;
 import com.mcmodders.bakersbounty.items.GroundStoneItem;
+import com.mcmodders.bakersbounty.items.ScoringPatternItem;
 import com.mcmodders.bakersbounty.items.SheafItem;
 import com.mcmodders.bakersbounty.items.SickleItem;
 import com.mcmodders.bakersbounty.items.StarterItem;
@@ -28,7 +30,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 public class ModItems {
 
@@ -111,20 +115,54 @@ public class ModItems {
     public static final DeferredItem<Item> COARSE_LOAF_DOUGH = ITEMS.register("coarse_loaf_dough",
             () -> new DoughItem(Grind.COARSE, DoughShape.LOAF, false, loafDough()));
     public static final DeferredItem<Item> GRITTY_LOAF = ITEMS.register("gritty_loaf",
-            () -> new BreadItem(Grind.GRITTY, DoughShape.LOAF, false, loaf(12)));
+            () -> new BreadItem(Grind.GRITTY, DoughShape.LOAF, false, sliced(DoughShape.LOAF, 12)));
     public static final DeferredItem<Item> COARSE_LOAF = ITEMS.register("coarse_loaf",
-            () -> new BreadItem(Grind.COARSE, DoughShape.LOAF, false, loaf(14)));
+            () -> new BreadItem(Grind.COARSE, DoughShape.LOAF, false, sliced(DoughShape.LOAF, 14)));
+
+    // A long loaf is the same bread in another shape, cut into more and smaller slices
+    public static final DeferredItem<Item> GRITTY_LONG_LOAF_DOUGH = ITEMS.register("gritty_long_loaf_dough",
+            () -> new DoughItem(Grind.GRITTY, DoughShape.LONG_LOAF, false, loafDough()));
+    public static final DeferredItem<Item> COARSE_LONG_LOAF_DOUGH = ITEMS.register("coarse_long_loaf_dough",
+            () -> new DoughItem(Grind.COARSE, DoughShape.LONG_LOAF, false, loafDough()));
+    public static final DeferredItem<Item> GRITTY_LONG_LOAF = ITEMS.register("gritty_long_loaf",
+            () -> new BreadItem(Grind.GRITTY, DoughShape.LONG_LOAF, false, sliced(DoughShape.LONG_LOAF, 12)));
+    public static final DeferredItem<Item> COARSE_LONG_LOAF = ITEMS.register("coarse_long_loaf",
+            () -> new BreadItem(Grind.COARSE, DoughShape.LONG_LOAF, false, sliced(DoughShape.LONG_LOAF, 14)));
+
+    // Four buns are one loaf's worth of dough, and together feed the same in hunger and saturation
+    public static final DeferredItem<Item> GRITTY_BUN_DOUGH = ITEMS.register("gritty_bun_dough",
+            () -> new DoughItem(Grind.GRITTY, DoughShape.BUN, false, loafDough().stacksTo(64)));
+    public static final DeferredItem<Item> COARSE_BUN_DOUGH = ITEMS.register("coarse_bun_dough",
+            () -> new DoughItem(Grind.COARSE, DoughShape.BUN, false, loafDough().stacksTo(64)));
+    public static final DeferredItem<Item> GRITTY_BUN = ITEMS.register("gritty_bun",
+            () -> new BreadItem(Grind.GRITTY, DoughShape.BUN, false, risen(3, 0.5F)));
+    public static final DeferredItem<Item> COARSE_BUN = ITEMS.register("coarse_bun",
+            () -> new BreadItem(Grind.COARSE, DoughShape.BUN, false, risen(4, 0.375F)));
 
     private static Item.Properties loafDough() {
         return new Item.Properties().stacksTo(32).component(ModDataComponents.RISEN, Rise.DENSE.getPercent());
     }
 
-    private static Item.Properties loaf(int nutrition) {
-        return new Item.Properties().stacksTo(32)
+    private static Item.Properties sliced(DoughShape shape, int nutrition) {
+        return risen(nutrition, 0.5F).stacksTo(32)
+                .component(Foodways.SLICES, Rise.RISEN.getSlices(shape, false, Grain.WHEAT.getLift()));
+    }
+
+    private static Item.Properties risen(int nutrition, float saturation) {
+        return new Item.Properties()
                 .component(ModDataComponents.RISEN, Rise.RISEN.getPercent())
                 .component(Foodways.VARIETY, Rise.RISEN.getVariety())
-                .component(Foodways.SLICES, Rise.RISEN.getSlices(DoughShape.LOAF, false, Grain.WHEAT.getLift()))
-                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.5F).build());
+                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build());
+    }
+
+    /** Kept when a loaf is scored with them, so one of each is enough. */
+    public static final Map<Scoring, DeferredItem<Item>> SCORING_PATTERNS = new EnumMap<>(Scoring.class);
+
+    static {
+        for (Scoring scoring : Scoring.values()) {
+            SCORING_PATTERNS.put(scoring, ITEMS.register(scoring.getSerializedName() + "_scoring_pattern",
+                    () -> new ScoringPatternItem(scoring, new Item.Properties().stacksTo(1))));
+        }
     }
 
     public static final DeferredItem<Item> STONE_OVEN = ITEMS.register("stone_oven",
@@ -180,13 +218,15 @@ public class ModItems {
                     for (DeferredItem<Item> item : List.of(
                             GRITTY_DOUGH_BALL, COARSE_DOUGH_BALL, SMALL_GRITTY_FLAT_DOUGH, SMALL_COARSE_FLAT_DOUGH,
                             GRITTY_FLAT_DOUGH, COARSE_FLAT_DOUGH, GRITTY_TWIST_DOUGH, COARSE_TWIST_DOUGH,
-                            GRITTY_LOAF_DOUGH, COARSE_LOAF_DOUGH, SMALL_GRITTY_FLATBREAD, SMALL_COARSE_FLATBREAD,
+                            GRITTY_LOAF_DOUGH, COARSE_LOAF_DOUGH, GRITTY_LONG_LOAF_DOUGH, COARSE_LONG_LOAF_DOUGH,
+                            GRITTY_BUN_DOUGH, COARSE_BUN_DOUGH, SMALL_GRITTY_FLATBREAD, SMALL_COARSE_FLATBREAD,
                             GRITTY_FLATBREAD, COARSE_FLATBREAD, GRITTY_TWIST, COARSE_TWIST,
-                            GRITTY_LOAF, COARSE_LOAF)) {
+                            GRITTY_LOAF, COARSE_LOAF, GRITTY_LONG_LOAF, COARSE_LONG_LOAF, GRITTY_BUN, COARSE_BUN)) {
                         output.accept(DoughTraits.of(item.toStack()).with(blend).applyTo(item.toStack()));
                     }
                 }
                 output.accept(ModItems.SICKLE.get());
+                SCORING_PATTERNS.values().forEach(output::accept);
                 output.accept(ModItems.WHEAT_SHEAF.get());
                 output.accept(ModItems.EINKORN_SHEAF.get());
                 output.accept(ModItems.DRIED_WHEAT_SHEAF.get());

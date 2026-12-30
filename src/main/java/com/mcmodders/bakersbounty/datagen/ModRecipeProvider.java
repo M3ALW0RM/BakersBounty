@@ -3,6 +3,7 @@ package com.mcmodders.bakersbounty.datagen;
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.dough.Grain;
 import com.mcmodders.bakersbounty.dough.Grind;
+import com.mcmodders.bakersbounty.dough.Scoring;
 import com.mcmodders.bakersbounty.recipes.BonusShapelessRecipe;
 import com.mcmodders.bakersbounty.recipes.DoughBakingRecipe;
 import com.mcmodders.bakersbounty.recipes.OvenBakingRecipe;
@@ -79,6 +80,8 @@ public class ModRecipeProvider extends RecipeProvider {
         ovenBaking(output, ModItems.SMALL_COARSE_FLAT_DOUGH, ModItems.SMALL_COARSE_FLATBREAD, 240);
         ovenBaking(output, ModItems.COARSE_FLAT_DOUGH, ModItems.COARSE_FLATBREAD, 400);
         ovenBaking(output, ModItems.COARSE_LOAF_DOUGH, ModItems.COARSE_LOAF, 500);
+        ovenBaking(output, ModItems.COARSE_LONG_LOAF_DOUGH, ModItems.COARSE_LONG_LOAF, 500);
+        ovenBaking(output, ModItems.COARSE_BUN_DOUGH, ModItems.COARSE_BUN, 300);
 
         campfireBaking(output, ModItems.SMALL_GRITTY_FLAT_DOUGH, ModItems.SMALL_GRITTY_FLATBREAD, 0.35F, 600);
         campfireBaking(output, ModItems.GRITTY_FLAT_DOUGH, ModItems.GRITTY_FLATBREAD, 1.4F, 1200);
@@ -86,6 +89,15 @@ public class ModRecipeProvider extends RecipeProvider {
         ovenBaking(output, ModItems.SMALL_GRITTY_FLAT_DOUGH, ModItems.SMALL_GRITTY_FLATBREAD, 240);
         ovenBaking(output, ModItems.GRITTY_FLAT_DOUGH, ModItems.GRITTY_FLATBREAD, 400);
         ovenBaking(output, ModItems.GRITTY_LOAF_DOUGH, ModItems.GRITTY_LOAF, 500);
+        ovenBaking(output, ModItems.GRITTY_LONG_LOAF_DOUGH, ModItems.GRITTY_LONG_LOAF, 500);
+        ovenBaking(output, ModItems.GRITTY_BUN_DOUGH, ModItems.GRITTY_BUN, 300);
+
+        scoringPattern(output, Scoring.CROSS, Items.STICK);
+        scoringPattern(output, Scoring.SLASHES, Items.FLINT);
+        scoringPattern(output, Scoring.LATTICE, Items.STRING);
+        scoringPattern(output, Scoring.SPIRAL, Items.FERN);
+        scoringPattern(output, Scoring.WHEAT_EAR, Items.WHEAT);
+        scoringPattern(output, Scoring.SUN, Items.SUNFLOWER);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.SICKLE.get())
                 .pattern(" I")
@@ -115,6 +127,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(BonusShapelessRecipe.addTo(output, new ItemStack(Items.WHEAT_SEEDS), EinkornBlock.WHEAT_SEED_CHANCE),
                         BakersBounty.MODID + ":dried_einkorn_sheaf_to_seeds");
 
+    }
+
+    /** Paper, and something that has the pattern in it. */
+    private static void scoringPattern(RecipeOutput output, Scoring scoring, ItemLike model) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, scoring.getPattern())
+                .requires(Items.PAPER)
+                .requires(model)
+                .unlockedBy("has_sickle", has(ModItems.SICKLE))
+                .unlockedBy("has_loaf_dough", has(ModItems.COARSE_LOAF_DOUGH))
+                .unlockedBy("has_gritty_loaf_dough", has(ModItems.GRITTY_LOAF_DOUGH))
+                .save(output);
     }
 
     /** One seed makes one flour: gritty by hand with a ground stone, which is kept, and coarse in a quern. Sacs hold nine. */

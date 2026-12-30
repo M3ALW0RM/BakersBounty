@@ -8,10 +8,13 @@ import com.mcmodders.bakersbounty.dough.Grain;
 import com.mcmodders.bakersbounty.dough.Grind;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.dough.Rise;
+import com.mcmodders.bakersbounty.dough.Scoring;
 import com.mcmodders.bakersbounty.dough.Starter;
 import com.mcmodders.bakersbounty.items.FlourItem;
+import com.mcmodders.bakersbounty.items.SickleItem;
 import com.mcmodders.bakersbounty.items.StarterItem;
 import com.mcmodders.bakersbounty.items.WaterBowlItem;
+import com.mcmodders.bakersbounty.menu.ScoringMenu;
 import com.mcmodders.bakersbounty.registry.ModBlockEntities;
 import com.mcmodders.bakersbounty.registry.ModDataComponents;
 import com.mcmodders.foodways.Dish;
@@ -41,6 +44,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -78,7 +82,7 @@ public class DoughBlockEntity extends BlockEntity {
     private static final int LONG_AGO = 1000;
 
     /** The last thing done to the dough, which the renderer animates. */
-    public enum Action { NONE, FLOUR, WATER, STARTER, ADD, KNEAD, SHAPE, SET_DOWN }
+    public enum Action { NONE, FLOUR, WATER, STARTER, ADD, KNEAD, SHAPE, SET_DOWN, SCORE }
 
     private Grind grind = Grind.GRITTY;
     private Blend blend = Blend.WHEAT;
@@ -91,6 +95,10 @@ public class DoughBlockEntity extends BlockEntity {
     private final List<ItemStack> additions = new ArrayList<>();
     private DoughShape shape = DoughShape.BALL;
     private boolean big;
+    /** How many of that shape there are, or 0 before it is shaped. */
+    private int pieces;
+    @Nullable
+    private Scoring scoring;
     private boolean starter;
     /** See Rise. */
     private float risen;
@@ -177,6 +185,22 @@ public class DoughBlockEntity extends BlockEntity {
         return big;
     }
 
+    /** How many there are of the shape it has. */
+    public int getPieces() {
+        return pieces;
+    }
+
+    /** The pattern cut into it, or null. */
+    @Nullable
+    public Scoring getScoring() {
+        return scoring;
+    }
+
+    /** Whether a pattern can be cut into it. */
+    public boolean canScore() {
+        return shape.isLoaf() && scoring == null;
+    }
+
     public boolean hasStarter() {
         return starter;
     }
@@ -222,7 +246,7 @@ public class DoughBlockEntity extends BlockEntity {
 
     /** What this would be as dough now. */
     public ItemStack getContents() {
-        return getDough(shape, big);
+        return isShaped() ? getDough(shape, big).copyWithCount(pieces) : getDough(shape, big);
     }
 
     /** One of the flour that there is most of. */
@@ -232,12 +256,19 @@ public class DoughBlockEntity extends BlockEntity {
 
     /** All of this dough in the given shape. */
     public ItemStack getDough(DoughShape shape, boolean big) {
-        return new DoughTraits(blend, !isSmooth(), getDish(), starter ? Rise.toPercent(risen) : null)
-                .applyTo(new ItemStack(DoughItem.get(grind, shape, big), balls / shape.getBalls(big)));
+        return new DoughTraits(blend, !isSmooth(), getDish(), starter ? Rise.toPercent(risen) : null, scoring)
+                .applyTo(new ItemStack(DoughItem.get(grind, shape, big), balls * 2 / shape.getHalves(big)));
     }
 
     public ItemInteractionResult useItem(Player player, InteractionHand hand, ItemStack stack) {
         boolean client = player.level().isClientSide;
+        if (stack.getItem() instanceof SickleItem && canScore()) {
+            if (!client) {
+                player.openMenu(new SimpleMenuProvider((id, inventory, user) -> new ScoringMenu(id, inventory, worldPosition, hand),
+                        Component.translatable("screen.bakersbounty.scoring")), data -> data.writeBlockPos(worldPosition).writeEnum(hand));
+            }
+            return ItemInteractionResult.sidedSuccess(client);
+        }
         if (stack.isEmpty() || isShaped()) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -501,6 +532,7 @@ public class DoughBlockEntity extends BlockEntity {
             pickUp(player);
             return;
         }
+        pieces = balls * 2 / shape.getHalves(big);
         this.shape = shape;
         this.big = big;
         clock.start(level);
@@ -512,26 +544,39 @@ public class DoughBlockEntity extends BlockEntity {
         }
     }
 
+    /** Cuts this pattern into every loaf here. Server side. */
+    public void score(Scoring scoring) {
+        this.scoring = scoring;
+        act(Action.SCORE);
+        play(SoundEvents.PUMPKIN_CARVE, 0.7F, 1.4F);
+    }
+
     /** Puts as much of this shaped dough here as there is room for. Called right after placing the block. */
     public void setDown(Player player, ItemStack stack) {
         DoughItem dough = (DoughItem) stack.getItem();
         DoughTraits traits = DoughTraits.of(stack);
-        int count = Math.min(stack.getCount(), MAX_BALLS / dough.getBalls());
+        pieces = Math.min(stack.getCount(), MAX_BALLS * 2 / dough.getHalves());
         grind = dough.getGrind();
         blend = traits.blend();
         shape = dough.getShape();
         big = dough.isBig();
-        balls = count * dough.getBalls();
+        balls = countBalls();
         water = balls;
         kneads = traits.rustic() ? KNEADS_TO_HOLD : blend.getKneads();
         starter = true;
         risen = traits.getRisen();
         DoughTraits.getAdditions(traits.dish()).forEach(item -> additions.add(new ItemStack(item)));
-        stack.consume(count, player);
+        scoring = traits.scoring();
+        stack.consume(pieces, player);
         clock.start(level);
         lastHeld = level.getGameTime();
         act(Action.SET_DOWN);
         play(SoundEvents.WOOL_PLACE, 0.6F, 1.2F);
+    }
+
+    /** An odd bun counts as a whole ball. */
+    private int countBalls() {
+        return (pieces * shape.getHalves(big) + 1) / 2;
     }
 
     /** Lets the dough rise. The same on both sides, and the server tells the client when it becomes something else. */
@@ -598,8 +643,8 @@ public class DoughBlockEntity extends BlockEntity {
         double radius = 4 + balls;
         double height = 2 + balls * 0.5;
         if (isShaped()) {
-            radius = balls == shape.getBalls(false) && shape != DoughShape.TWIST ? 4 : 7;
-            height = shape == DoughShape.LOAF ? 3 : shape == DoughShape.TWIST ? 2.5 : 1.5;
+            radius = pieces * shape.getHalves(big) <= (shape.isLoaf() ? 4 : 2) && shape != DoughShape.TWIST ? 4 : 7;
+            height = shape == DoughShape.LOAF || shape == DoughShape.LONG_LOAF ? 3 : shape == DoughShape.BUN ? 2 : shape == DoughShape.TWIST ? 2.5 : 1.5;
             if (starter && Rise.at(risen) == Rise.RISEN) {
                 height += 1;
             }
@@ -665,6 +710,10 @@ public class DoughBlockEntity extends BlockEntity {
         tag.putInt("Kneads", kneads);
         tag.putString("Shape", shape.name());
         tag.putBoolean("Big", big);
+        tag.putInt("Pieces", pieces);
+        if (scoring != null) {
+            tag.putString("Scoring", scoring.name());
+        }
         tag.putBoolean("Starter", starter);
         tag.putFloat("Risen", risen);
         clock.save(tag);
@@ -691,8 +740,11 @@ public class DoughBlockEntity extends BlockEntity {
         }
         shape = readEnum(tag.getString("Shape"), DoughShape.values(), DoughShape.BALL);
         big = tag.getBoolean("Big");
+        // Dough from before there were buns doesn't say how many there are
+        pieces = !isShaped() ? 0 : tag.getInt("Pieces") > 0 ? tag.getInt("Pieces") : Math.max(1, balls * 2 / shape.getHalves(big));
+        scoring = readEnum(tag.getString("Scoring"), Scoring.values(), null);
         // Loaves from before there was starter get it now
-        starter = tag.getBoolean("Starter") || shape == DoughShape.LOAF;
+        starter = tag.getBoolean("Starter") || shape.isLoaf();
         risen = Math.clamp(tag.getFloat("Risen"), 0, Rise.TANGY.getFrom());
         clock.load(tag);
         additions.clear();

@@ -54,9 +54,9 @@ public class DoughItem extends Item {
         return shape;
     }
 
-    /** How many balls of dough one of these is. */
-    public int getBalls() {
-        return shape.getBalls(big);
+    /** How much dough one of these is, in half balls. */
+    public int getHalves() {
+        return shape.getHalves(big);
     }
 
     public boolean isBig() {
@@ -73,6 +73,8 @@ public class DoughItem extends Item {
                     : (gritty ? ModItems.SMALL_GRITTY_FLAT_DOUGH : ModItems.SMALL_COARSE_FLAT_DOUGH).get();
             case TWIST -> (gritty ? ModItems.GRITTY_TWIST_DOUGH : ModItems.COARSE_TWIST_DOUGH).get();
             case LOAF -> (gritty ? ModItems.GRITTY_LOAF_DOUGH : ModItems.COARSE_LOAF_DOUGH).get();
+            case LONG_LOAF -> (gritty ? ModItems.GRITTY_LONG_LOAF_DOUGH : ModItems.COARSE_LONG_LOAF_DOUGH).get();
+            case BUN -> (gritty ? ModItems.GRITTY_BUN_DOUGH : ModItems.COARSE_BUN_DOUGH).get();
         };
     }
 
@@ -135,6 +137,10 @@ public class DoughItem extends Item {
         }
         if (Rustic.is(stack)) {
             tooltip.add(Component.translatable("tooltip.bakersbounty.rustic").withStyle(ChatFormatting.GRAY));
+        }
+        Scoring scoring = Scoring.of(stack);
+        if (scoring != null) {
+            tooltip.add(scoring.describe().copy().withStyle(ChatFormatting.GRAY));
         }
     }
 }

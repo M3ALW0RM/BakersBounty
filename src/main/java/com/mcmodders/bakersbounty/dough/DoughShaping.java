@@ -17,7 +17,7 @@ public final class DoughShaping {
      * @param doughUsed      how many of the held items get shaped (1 for dough on a block), 0 if the shape isn't possible now
      * @param result         the shaped dough, one item of it
      * @param resultCount    how many come out
-     * @param sticksPerDough sticks needed for each held item, or for all the dough on a block
+     * @param sticksPerDough sticks needed to shape any of it, or for all the dough on a block
      * @param sticksUsed     sticks taken from the inventory
      * @param sticksReturned sticks given back when a twist is reshaped
      */
@@ -43,23 +43,26 @@ public final class DoughShaping {
             return new Plan(0, result, 0, 0, 0, 0);
         }
 
-        // Counted in balls, since both the held dough and the result can be big
-        int perDough = dough.getBalls();
-        int perResult = shape.getBalls(big);
+        // Counted in half balls, since both the held dough and the result can be big, or buns
+        int perDough = dough.getHalves();
+        int perResult = shape.getHalves(big);
         boolean freeSticks = player.hasInfiniteMaterials();
         int used = stack.getCount();
         int sticksPerDough = 0;
         if (shape == DoughShape.TWIST) {
-            sticksPerDough = perDough;
+            // Two buns make one twist
+            sticksPerDough = Math.max(1, perDough / perResult);
             if (!freeSticks) {
-                used = Math.min(used, player.getInventory().countItem(Items.STICK) / perDough);
+                used = Math.min(used, player.getInventory().countItem(Items.STICK) * perResult / perDough);
             }
         }
-        used -= used * perDough % perResult / perDough;
+        while (used * perDough % perResult != 0) {
+            used--;
+        }
 
+        int count = used * perDough / perResult;
         int returned = dough.getShape() == DoughShape.TWIST && !freeSticks ? used : 0;
-        return new Plan(used, result, used * perDough / perResult, sticksPerDough,
-                freeSticks ? 0 : used * sticksPerDough, returned);
+        return new Plan(used, result, count, sticksPerDough, sticksPerDough == 0 || freeSticks ? 0 : count, returned);
     }
 
     /**
@@ -72,7 +75,7 @@ public final class DoughShaping {
         }
 
         ItemStack result = dough.getDough(shape, big);
-        if (dough.getBalls() % shape.getBalls(big) != 0 || needsStarter(dough.getContents(), shape)) {
+        if (dough.getBalls() * 2 % shape.getHalves(big) != 0 || needsStarter(dough.getContents(), shape)) {
             return new Plan(0, result, 0, 0, 0, 0);
         }
         int sticks = shape == DoughShape.TWIST ? dough.getBalls() : 0;
@@ -83,7 +86,7 @@ public final class DoughShaping {
 
     /** Whether this shape isn't possible because the dough doesn't rise. */
     public static boolean needsStarter(ItemStack dough, DoughShape shape) {
-        return shape == DoughShape.LOAF && !Rise.hasStarter(dough);
+        return shape.isLoaf() && !Rise.hasStarter(dough);
     }
 
     public static void takeSticks(Player player, int count) {

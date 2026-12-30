@@ -67,6 +67,8 @@ public class StoneOvenBlockEntity extends BlockEntity {
 
     public static final int SPOTS = 4;
     public static final int MAX_FUEL = 4;
+    /** A loaf's worth of buns shares one spot. */
+    public static final int BUNS_PER_SPOT = 4;
 
     private static final double SPOT_X = 3 / 16.0;
     private static final double MOUTH_Z = -0.28;
@@ -107,7 +109,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
         }
     }
 
-    /** Something on the oven floor, both as the dough it was and the golden bread it can become. */
+    /** Something on the oven floor, or up to four buns, both as the dough it was and the golden bread it can become. */
     public static final class Loaf {
         private final ItemStack dough;
         private final ItemStack bread;
@@ -236,7 +238,8 @@ public class StoneOvenBlockEntity extends BlockEntity {
                     double x = getSpotX(spot);
                     double z = getSpotZ(spot);
                     double radius = isWholeFloor(spot) ? 0.35 : 0.17;
-                    double height = loaves[spot].getDoughItem().getShape() == DoughShape.LOAF ? 0.2 : 0.07;
+                    DoughShape shape = loaves[spot].getDoughItem().getShape();
+                    double height = shape == DoughShape.BUN ? 0.13 : shape.isLoaf() ? 0.2 : 0.07;
                     outline = Shapes.or(outline, StoneOvenBlock.box(getFacing(), x - radius, StoneOvenBlock.FLOOR, z - radius,
                             x + radius, StoneOvenBlock.FLOOR + height, z + radius));
                 }
@@ -320,23 +323,27 @@ public class StoneOvenBlockEntity extends BlockEntity {
 
     // --- Using it --------------------------------------------------------------------------------------------------
 
-    /** Whether this can go on the oven floor: shaped dough or our own bread, but not on a stick. */
+    /** What goes on one spot of the oven floor, or null: shaped dough or our own bread, but not on a stick. */
     @Nullable
     private Loaf createLoaf(ItemStack stack) {
         ItemStack dough = stack.copyWithCount(1);
+        int count = 1;
         boolean isBread = stack.getItem() instanceof BreadItem;
         if (stack.getItem() instanceof BreadItem item) {
             dough = DoughTraits.of(stack).applyTo(new ItemStack(DoughItem.get(item.getGrind(), item.getShape(), item.isBig())));
         }
         SingleRecipeInput input = new SingleRecipeInput(dough);
+        if (dough.getItem() instanceof DoughItem item && item.getShape() == DoughShape.BUN) {
+            count = Math.min(stack.getCount(), BUNS_PER_SPOT);
+        }
         RecipeHolder<OvenBakingRecipe> recipe = dough.getItem() instanceof DoughItem
                 ? level.getRecipeManager().getRecipeFor(ModRecipes.OVEN_BAKING_TYPE.get(), input, level).orElse(null) : null;
         if (recipe == null) {
             return null;
         }
-        ItemStack bread = isBread ? Bake.GOLDEN.applyTo(stack.copyWithCount(1))
+        ItemStack bread = isBread ? Bake.GOLDEN.applyTo(stack.copy())
                 : recipe.value().assemble(input, level.registryAccess());
-        return new Loaf(dough, bread, Math.max(1, recipe.value().getCookingTime()), isBread ? Bake.of(stack).getFrom() : 0);
+        return new Loaf(dough.copyWithCount(count), bread.copyWithCount(count), Math.max(1, recipe.value().getCookingTime()), isBread ? Bake.of(stack).getFrom() : 0);
     }
 
     /** The free spot this would go on, or -1 if it doesn't fit or doesn't belong here. The client asks too. */
@@ -474,7 +481,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
         });
         loaves[spot] = loaf;
         placedAt[spot] = now;
-        stack.consume(1, player);
+        stack.consume(loaf.dough.getCount(), player);
         play(SoundEvents.WOOL_PLACE, 0.6F, 1.2F);
         if (!isHotEnough() && !lit) {
             player.displayClientMessage(Component.translatable("overlay.bakersbounty.oven.too_cool"), true);

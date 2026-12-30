@@ -1,0 +1,36 @@
+{
+  "parent": "bakersbounty:item/many_layers",
+  "loader": "neoforge:item_layers",
+  "textures": {
+    "layer0": "bakersbounty:item/coarse_long_loaf",
+    "layer1": "bakersbounty:item/flecks_long_loaf_1",
+    "layer2": "bakersbounty:item/flecks_long_loaf_2",
+    "layer3": "bakersbounty:item/bake_long_loaf",
+    "layer4": "bakersbounty:item/score_long_loaf_cross",
+    "layer5": "bakersbounty:item/score_long_loaf_slashes",
+    "layer6": "bakersbounty:item/score_long_loaf_lattice",
+    "layer7": "bakersbounty:item/score_long_loaf_spiral",
+    "layer8": "bakersbounty:item/score_long_loaf_wheat_ear",
+    "layer9": "bakersbounty:item/score_long_loaf_sun"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "bakersbounty:loaf_form": 1
+      },
+      "model": "bakersbounty:item/coarse_long_loaf_dense"
+    },
+    {
+      "predicate": {
+        "bakersbounty:loaf_form": 2
+      },
+      "model": "bakersbounty:item/coarse_long_loaf_tangy"
+    },
+    {
+      "predicate": {
+        "bakersbounty:loaf_form": 3
+      },
+      "model": "bakersbounty:item/coarse_long_loaf_low"
+    }
+  ]
+}

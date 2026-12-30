@@ -7,6 +7,10 @@
     "bakersbounty:coarse_flat_bread",
     "bakersbounty:coarse_twist",
     "bakersbounty:gritty_loaf",
-    "bakersbounty:coarse_loaf"
+    "bakersbounty:coarse_loaf",
+    "bakersbounty:gritty_long_loaf",
+    "bakersbounty:coarse_long_loaf",
+    "bakersbounty:gritty_bun",
+    "bakersbounty:coarse_bun"
   ]
 }

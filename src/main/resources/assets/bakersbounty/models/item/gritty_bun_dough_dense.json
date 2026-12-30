@@ -1,0 +1,12 @@
+{
+  "parent": "bakersbounty:item/gritty_bun_dough",
+  "display": {
+    "gui": {
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  }
+}

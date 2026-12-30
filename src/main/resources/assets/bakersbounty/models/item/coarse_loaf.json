@@ -1,10 +1,17 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "bakersbounty:item/many_layers",
+  "loader": "neoforge:item_layers",
   "textures": {
     "layer0": "bakersbounty:item/coarse_loaf",
     "layer1": "bakersbounty:item/flecks_loaf_1",
     "layer2": "bakersbounty:item/flecks_loaf_2",
-    "layer3": "bakersbounty:item/bake_loaf"
+    "layer3": "bakersbounty:item/bake_loaf",
+    "layer4": "bakersbounty:item/score_loaf_cross",
+    "layer5": "bakersbounty:item/score_loaf_slashes",
+    "layer6": "bakersbounty:item/score_loaf_lattice",
+    "layer7": "bakersbounty:item/score_loaf_spiral",
+    "layer8": "bakersbounty:item/score_loaf_wheat_ear",
+    "layer9": "bakersbounty:item/score_loaf_sun"
   },
   "overrides": [
     {

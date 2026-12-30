@@ -21,19 +21,26 @@ import java.util.List;
 
 /**
  * What sets one dough or bread apart from another of the same item: its grains, how it was kneaded, what is
- * in it and how far it has risen.
+ * in it, how far it has risen and what is cut into it.
  * Whatever turns dough into something else has to pass these on.
  *
  * @param blend the grains of its flour
  * @param dish  the flour and everything added to it, or null if nothing was added
  * @param risen how far it has risen in percent, or null without starter (see Rise)
+ * @param scoring the pattern cut into it, or null
  */
-public record DoughTraits(Blend blend, boolean rustic, @Nullable Dish dish, @Nullable Integer risen) {
+public record DoughTraits(Blend blend, boolean rustic, @Nullable Dish dish, @Nullable Integer risen,
+                          @Nullable Scoring scoring) {
 
     private static final int FULL = 20;
 
+    /** Without a pattern in it. */
+    public DoughTraits(Blend blend, boolean rustic, @Nullable Dish dish, @Nullable Integer risen) {
+        this(blend, rustic, dish, risen, null);
+    }
+
     public static DoughTraits of(ItemStack stack) {
-        return new DoughTraits(Blend.of(stack), Rustic.is(stack), stack.get(Foodways.DISH), stack.get(ModDataComponents.RISEN.get()));
+        return new DoughTraits(Blend.of(stack), Rustic.is(stack), stack.get(Foodways.DISH), stack.get(ModDataComponents.RISEN.get()), Scoring.of(stack));
     }
 
     /** How far it has risen, as in Rise. */
@@ -43,12 +50,12 @@ public record DoughTraits(Blend blend, boolean rustic, @Nullable Dish dish, @Nul
 
     /** The same, but of this flour. */
     public DoughTraits with(Blend blend) {
-        return new DoughTraits(blend, rustic, dish, risen);
+        return new DoughTraits(blend, rustic, dish, risen, scoring);
     }
 
-    /** Shaping dough again presses the air out. */
+    /** Shaping dough again presses the air out, and the cuts closed. */
     public DoughTraits pressed() {
-        return risen == null ? this : new DoughTraits(blend, rustic, dish, 0);
+        return new DoughTraits(blend, rustic, dish, risen == null ? null : 0);
     }
 
     /** Gives this dough or bread these traits. Bread also gets the matching food values. */
@@ -59,6 +66,9 @@ public record DoughTraits(Blend blend, boolean rustic, @Nullable Dish dish, @Nul
         }
         if (dish != null) {
             stack.set(Foodways.DISH, dish);
+        }
+        if (scoring != null) {
+            stack.set(ModDataComponents.SCORING.get(), scoring);
         }
         if (stack.getItem() instanceof BreadItem bread) {
             applyRise(stack, bread);
@@ -74,7 +84,7 @@ public record DoughTraits(Blend blend, boolean rustic, @Nullable Dish dish, @Nul
 
     private void applyRise(ItemStack stack, BreadItem bread) {
         Rise rise = risen == null ? null : Rise.at(getRisen());
-        if (rise == null || rise == Rise.DENSE && bread.getShape() != DoughShape.LOAF) {
+        if (rise == null || rise == Rise.DENSE && !bread.getShape().isLoaf()) {
             return;
         }
         stack.set(ModDataComponents.RISEN.get(), rise.getPercent());
@@ -92,12 +102,16 @@ public record DoughTraits(Blend blend, boolean rustic, @Nullable Dish dish, @Nul
     }
 
     private FoodProperties adjust(FoodProperties food, BreadItem bread) {
-        int balls = bread.getBalls();
-        boolean flat = bread.getShape() != DoughShape.LOAF;
-        int nutrition = food.nutrition() + (rustic ? Rustic.EXTRA_HUNGER : 0) + (dish == null ? 0 : getAddedHunger(dish) * balls)
+        float balls = bread.getHalves() / 2F;
+        boolean flat = !bread.getShape().isLoaf();
+        float added = dish == null ? 0 : getAddedHunger(dish) * balls;
+        int nutrition = food.nutrition() + (int) added
+                + (!rustic ? 0 : bread.getShape() == DoughShape.BUN ? Rustic.EXTRA_HUNGER_BUN : Rustic.EXTRA_HUNGER)
                 + (flat ? (int) (blend.average(Grain::getFlatbreadHunger) * balls) : 0);
         float saturation = food.saturation() * (rustic ? Rustic.SATURATION : 1)
                 * (flat ? blend.average(Grain::getFlatbreadSaturation) : 1);
+        // Hunger comes in whole points, so half a point in a bun is saturation instead
+        saturation += added - (int) added;
         for (Item item : getAdditions(dish)) {
             FoodIngredient ingredient = FoodIngredient.get(item);
             if (ingredient != null) {

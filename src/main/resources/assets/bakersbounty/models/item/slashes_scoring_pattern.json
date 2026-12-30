@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bakersbounty:item/slashes_scoring_pattern"
+  }
+}

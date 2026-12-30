@@ -22,6 +22,9 @@ public enum Rise {
     /** How many times faster it rises near a warm oven. */
     public static final int WARM_SPEED = 3;
 
+    /** A long loaf is cut into this many times as many slices as a round one. They are smaller, so it feeds the same. */
+    private static final float LONG_LOAF_SLICES = 1.5F;
+
     private final int from;
     private final int loafSlices;
     private final int smallSlices;
@@ -49,7 +52,12 @@ public enum Rise {
      * @param lift how well its grain climbs (see Grain), which only matters for a loaf
      */
     public int getSlices(DoughShape shape, boolean big, float lift) {
-        return shape == DoughShape.LOAF ? Math.round(loafSlices * lift) : big ? bigSlices : smallSlices;
+        return switch (shape) {
+            case LOAF -> Math.round(loafSlices * lift);
+            case LONG_LOAF -> Math.round(loafSlices * LONG_LOAF_SLICES * lift);
+            case BUN -> 0;
+            default -> big ? bigSlices : smallSlices;
+        };
     }
 
     public static Rise at(float risen) {
@@ -84,8 +92,8 @@ public enum Rise {
             return name;
         }
         boolean bread = stack.getItem() instanceof BreadItem;
-        boolean loaf = stack.getItem() instanceof BreadItem item ? item.getShape() == DoughShape.LOAF
-                : stack.getItem() instanceof DoughItem dough && dough.getShape() == DoughShape.LOAF;
+        boolean loaf = stack.getItem() instanceof BreadItem item ? item.getShape().isLoaf()
+                : stack.getItem() instanceof DoughItem dough && dough.getShape().isLoaf();
         String key = switch (rise) {
             case TANGY -> "tangy";
             case RISEN -> !bread ? "risen" : loaf ? null : "puffy";

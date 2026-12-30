@@ -57,6 +57,7 @@ All content is registered via `DeferredRegister` instances defined as `public st
 | `ModItems` | Items + the `CREATIVE_MODE_TABS` deferred register |
 | `ModBlockEntities` | Block entity types |
 | `ModRecipes` | Recipe serializers and recipe types |
+| `ModMenus` | Menu types |
 | `ModLootModifiers` | Global loot modifier serializer codecs |
 
 Each registry class has a `register(IEventBus)` method called from `BakersBounty`'s constructor.
@@ -93,13 +94,21 @@ For a crafting recipe with a chance of something extra, use `BonusShapelessRecip
 
 ### Dough Shaping
 
-`DoughShaping.plan(...)` holds all the shaping rules, for dough in the hand and on a block. `ShapingWheelScreen` uses it for the preview (through a `ShapingTarget`), and the server uses it again when the payload arrives, so never trust or repeat the rules on the client. To add a shape, add it to `DoughShape`, `DoughItem.get`, `DoughShaping.plan`, the choices in `ShapingTarget` and `DoughBlockEntityRenderer`.
+`DoughShaping.plan(...)` holds all the shaping rules, for dough in the hand and on a block. `ShapingWheelScreen` uses it for the preview (through a `ShapingTarget`), and the server uses it again when the payload arrives, so never trust or repeat the rules on the client. To add a shape, add it to `DoughShape`, `DoughItem.get`, `DoughShaping.plan`, the choices in `ShapingTarget` and `DoughBlockEntityRenderer`. `DoughShape.getHalves` says how much dough one takes, in half balls, because a bun is half a ball.
+
+### Scoring
+
+`Scoring` is the pattern cut into dough or bread, as the component `bakersbounty:scoring`. It is only for looks and must never change food values (Benji's rule). Using a sickle on loaf dough on a block opens `ScoringMenu`, whose one slot cuts the moment a pattern goes in and gives the pattern back. `DoughShape.isLoaf` says what can be scored: round loaves, long loaves and buns, which also all need starter and a stone oven.
+
+To add a pattern, add it to `Scoring`, two textures in `textures/block/scoring/` (seen from above, for round and `_long` loaves), a recipe, its text, a pattern icon, a `score_<bread>_<pattern>.png` for each bread, and a layer with that texture in the loaf, long loaf and bun models. `ClientEvents` colors those layers. These models have `many_layers` as their parent, because Minecraft's own `item/generated` stops at five layers.
+
+On the 3D bread, `Breads.cuts` lays the texture flat over the steps of the loaf. It has no thickness and no animation (Benji's call), and only its color changes while baking, separately from the crust.
 
 ### Dough Made on a Block
 
 `DoughBlock` has no item: `FlourItem` places it, and it drops its own contents. `DoughBlockEntity` holds the steps (flour, water, kneads, shape) and counts in balls. It sends clients the last action and its age, which `DoughBlockEntityRenderer` animates.
 
-Dough carries its traits in data components: `grains` if it isn't all wheat, `rustic` if it was shaped before it was smooth, `risen` if there is starter in it, and `foodways:dish` if anything was added to the flour. Whatever turns dough into another item must copy them with `DoughTraits.of(from).applyTo(to)`, and dough recipes must use `DoughBakingRecipe` or `OvenBakingRecipe`, or the bread loses them.
+Dough carries its traits in data components: `grains` if it isn't all wheat, `rustic` if it was shaped before it was smooth, `risen` if there is starter in it, `scoring` if it was scored, and `foodways:dish` if anything was added to the flour. Whatever turns dough into another item must copy them with `DoughTraits.of(from).applyTo(to)`, and dough recipes must use `DoughBakingRecipe` or `OvenBakingRecipe`, or the bread loses them.
 
 `DoughOverlay` previews what an ingredient adds. It asks the same `getProblemAdding` as the server does, so keep the rules there.
 
@@ -172,6 +181,8 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |
+| Long loaf (2 balls, more and smaller slices) and buns (4 from 2 balls, eaten one by one, 4 share a spot in the oven), both with starter and in a stone oven | First version, to be judged by playing |
+| Scoring: sickle on loaf dough, one slot, one of six patterns that are kept | First version, to be judged by playing |
 | Starter: flour in a bowl of water on a block, bubbles after a day, grows on flour, goes quiet but never dies | First version, to be judged by playing |
 | Rising: shaped dough with starter rises on a block. Loaves are dense (4 slices), risen (8) or tangy (6), flatbread and twists puffy or tangy | First version, to be judged by playing |
 | Stone oven: one block, no menu. Logs, charcoal or coal; bread placed and taken by hand where the player aims, faster by the fire; soft, golden, crusty | First version, to be judged by playing |
@@ -184,4 +195,4 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Sickle, sheaves, stooks and sun drying | Implemented |
 | Swappable millstones | Not yet started (quern always has one) |
 | Kneading Table, more bread shapes, freshness | Not yet started |
-| Mill, scoring, cooling racks, named starters | Not yet started |
+| Mill, cooling racks, named starters | Not yet started |
