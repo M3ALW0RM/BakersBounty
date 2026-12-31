@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /** A bowl of stew, or of soup if the broth is thin. Everything about it follows from the {@link Dish} in it, and like any food it only feeds. */
 public class StewItem extends Item {
@@ -107,23 +108,20 @@ public class StewItem extends Item {
         return dish == null || dish.items().isEmpty() ? super.getName(stack) : getName(dish);
     }
 
-    /** Named after the two things there is most of, such as "Beef and Potato Stew" or "Beef Soup with Dumplings". Accents and flour only count when there is nothing else. */
+    /**
+     * Named after the two things there is most of, such as "Beef and Potato Stew". Dumplings are always one of the two, as
+     * in "Chicken and Dumpling Stew". Accents and flour only count when there is nothing else.
+     */
     public static Component getName(Dish dish) {
-        boolean dumplings = dish.ingredients().stream().anyMatch(Dumpling::is);
+        List<Item> dumplings = dish.items().stream().filter(Dumpling.class::isInstance).limit(1).toList();
         List<Item> others = dish.items().stream().filter(item -> !(item instanceof Dumpling)).toList();
-        if (others.isEmpty()) {
-            // Only of dumplings, so they are what it is named after
-            others = dish.items();
-            dumplings = false;
-        }
         List<Item> named = others.stream().filter(item -> !isMinor(item)).toList();
         Map<Item, Integer> portions = new LinkedHashMap<>();
-        (named.isEmpty() ? others : named).forEach(item -> portions.merge(item, 1, Integer::sum));
+        (named.isEmpty() && dumplings.isEmpty() ? others : named).forEach(item -> portions.merge(item, 1, Integer::sum));
         // The sort is stable, so on a tie the one that went in first counts
-        List<Item> most = portions.keySet().stream()
-                .sorted(Comparator.comparing(portions::get, Comparator.reverseOrder())).limit(2).toList();
-        Component name = Component.translatable(isSoup(dish) ? "item.foodways.stew.soup_of" : "item.foodways.stew.of", DishText.list(most));
-        return dumplings ? Component.translatable("item.foodways.stew.with_dumplings", name) : name;
+        List<Item> most = Stream.concat(portions.keySet().stream()
+                .sorted(Comparator.comparing(portions::get, Comparator.reverseOrder())).limit(2 - dumplings.size()), dumplings.stream()).toList();
+        return Component.translatable(isSoup(dish) ? "item.foodways.stew.soup_of" : "item.foodways.stew.of", DishText.list(most));
     }
 
     private static boolean isMinor(Item item) {

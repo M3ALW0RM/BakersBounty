@@ -46,16 +46,16 @@ public class StewRenderer implements BlockEntityRenderer<StewPotBlockEntity> {
     private static final float BOWL_RADIUS = 2.2F;
     private static final float BOWL_CORNER = 1.6F;
     private static final int WATER_ALPHA = 0xC0;
-    /** Dumplings in the pot, in a ring with room for each. */
-    private static final int MAX_DUMPLINGS = 8;
-    private static final float DUMPLING_RING = 3.8F * PIXEL;
+    /** Where dumplings float in the pot, in pixels. There is one for each addition, which are two balls of dough. */
+    private static final float[][] DUMPLING_PLACES = {{-2.6F, 1.4F}, {2.9F, 2.3F}, {0.6F, -3.2F}, {-3.4F, -2.4F}, {3.6F, -1.3F}, {0.1F, 3.9F}};
+    private static final float DUMPLING_IN_POT = 1.15F;
     /** How far below the surface they lie at first, and from when on they come up. */
     private static final float SUNK = 3.2F * PIXEL;
     private static final float RISE_FROM = 0.75F;
     private static final float DUMPLING_IN_BOWL = 0.75F;
-    private static final int BUBBLES = 9;
-    private static final int QUIET_BUBBLES = 3;
-    private static final int BUBBLE_TICKS = 24;
+    private static final int BUBBLES = 14;
+    private static final int QUIET_BUBBLES = 5;
+    private static final float BUBBLE_TICKS = 30;
     /** Of one ingredient, floating in the pot. */
     private static final int MAX_PIECES = 5;
     /** How far something that dissolves is cooked when nothing of it is left. */
@@ -92,23 +92,20 @@ public class StewRenderer implements BlockEntityRenderer<StewPotBlockEntity> {
         int stew = FastColor.ARGB32.opaque(IngredientColors.getBroth(cooked, pot::getCooked));
         boolean soup = StewItem.isSoup(pot.getDish());
         float thick = 0;
-        int kinds = (int) ingredients.stream().filter(Dumpling::is).count();
-        int dumplings = kinds == 0 ? 0 : Math.min(pot.getBowls(), MAX_DUMPLINGS / kinds);
-        int kind = 0;
+        int dumplings = 0;
         for (int i = 0; i < ingredients.size(); i++) {
             thick = Math.max(thick, pot.getCooked(i));
             float fall = i == ingredients.size() - 1 ? 1 - Math.min(pot.getTicksSinceAdded(partialTick) / DROP_TICKS, 1) : 0;
             if (Dumpling.is(ingredients.get(i))) {
                 float sunk = SUNK * (1 - Mth.clamp((pot.getCooked(i) - RISE_FROM) / (1 - RISE_FROM), 0, 1));
-                for (int j = 0; j < dumplings; j++) {
-                    int number = j * kinds + kind;
-                    pose.pushPose();
-                    pose.mulPose(Axis.YP.rotationDegrees(-angle * 0.8F - 360F * number / (dumplings * kinds)));
-                    pose.translate(DUMPLING_RING, DROP_HEIGHT * fall * fall - sunk + Mth.sin(time * 0.08F) * 0.15F * PIXEL, 0);
-                    drawDumpling(pose, solid, light, ingredients.get(i), stew, pot.getCooked(i), 1, number);
-                    pose.popPose();
-                }
-                kind++;
+                float[] place = DUMPLING_PLACES[dumplings % DUMPLING_PLACES.length];
+                pose.pushPose();
+                pose.mulPose(Axis.YP.rotationDegrees(-angle * 0.8F));
+                pose.translate(place[0] * PIXEL, DROP_HEIGHT * fall * fall - sunk + Mth.sin(time * 0.08F) * 0.15F * PIXEL, place[1] * PIXEL);
+                pose.mulPose(Axis.YP.rotationDegrees(random(dumplings + 70) * 90));
+                drawDumpling(pose, solid, light, ingredients.get(i), stew, pot.getCooked(i), DUMPLING_IN_POT, dumplings);
+                pose.popPose();
+                dumplings++;
                 continue;
             }
             drawPieces(pose, solid, light, ingredients.get(i), cooked.get(i), stew, soup, pot.getCooked(i), i, angle, time, DROP_HEIGHT * fall * fall);
@@ -183,11 +180,11 @@ public class StewRenderer implements BlockEntityRenderer<StewPotBlockEntity> {
         TextureAtlasSprite sprite = sprite(PIECE);
         int color = FastColor.ARGB32.lerp(0.25F, stew, 0xFFFFFFFF);
         for (int i = 0; i < count; i++) {
-            float age = time / BUBBLE_TICKS + (float) i / count;
-            int seed = Mth.floor(age) * 31 + i * 7;
-            float size = (0.2F + 0.6F * Mth.frac(age)) * PIXEL;
-            float x = (random(seed) - 0.5F) * 10 * PIXEL;
-            float z = (random(seed + 1) - 0.5F) * 10 * PIXEL;
+            float age = time / BUBBLE_TICKS + random(i);
+            int seed = i * 131 + Mth.floor(age) % 100;
+            float size = Mth.lerp(Mth.sqrt(Mth.frac(age)), 0.15F, 0.5F + 0.4F * random(seed)) * PIXEL;
+            float x = (random(seed + 7) - 0.5F) * 10 * PIXEL;
+            float z = (random(seed + 13) - 0.5F) * 10 * PIXEL;
             drawBox(pose, buffer, light, sprite, color, x - size, -size, z - size, x + size, size * 0.7F, z + size);
         }
     }
@@ -319,7 +316,7 @@ public class StewRenderer implements BlockEntityRenderer<StewPotBlockEntity> {
         return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
     }
 
-    /** A fixed number from 0 to 1 for each seed, so nothing jumps around between frames. */
+    /** A fixed number from 0 to 1 for each seed, so nothing jumps around between frames. Above about 15000 it is always the same one. */
     private static float random(int seed) {
         return Mth.frac(Mth.sin(seed * 12.9898F + 4.1F) * 43758.547F);
     }
