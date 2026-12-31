@@ -107,10 +107,9 @@ public final class GarlicLooks {
         return FILLING_TIMES[size(looks)] * FILLING_TIMES_BY_CLOVES[form(looks)];
     }
 
-    /** Mild garlic is a little sweet, and so is any that is roasted. */
+    /** Only roasting makes it sweet (Benji's call). */
     public static InDish inDish(Looks looks, boolean roasted) {
-        int dots = DOTS[strength(looks, roasted)];
-        return new InDish(dots, roasted || dots == 1 ? Optional.of(Flavor.SWEET) : Optional.empty(), roasted ? ROASTED_FLESH : FLESH);
+        return new InDish(DOTS[strength(looks, roasted)], roasted ? Optional.of(Flavor.SWEET) : Optional.empty(), roasted ? ROASTED_FLESH : FLESH);
     }
 
     /** Everything about a clove follows from its strain. This writes it down for recipes. */
