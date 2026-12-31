@@ -1,0 +1,13 @@
+{
+  "type": "kithplants:take_apart",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "kithplants:garlic_bulb"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "kithplants:garlic_clove"
+  }
+}

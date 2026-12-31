@@ -7,13 +7,20 @@ import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliBlockEntity;
 import com.mcmodders.kithplants.chili.ChiliItem;
 import com.mcmodders.kithplants.chili.ChiliLooks;
+import com.mcmodders.kithplants.garlic.GarlicBlock;
+import com.mcmodders.kithplants.garlic.GarlicBlockEntity;
+import com.mcmodders.kithplants.garlic.GarlicLooks;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.GrassColor;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -23,6 +30,9 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
 import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
 
 @EventBusSubscriber(modid = KithPlants.MODID, value = Dist.CLIENT)
 public class PlantsClient {
@@ -30,12 +40,19 @@ public class PlantsClient {
     /** In the plant's part models: 0 for leaves and stems, and 1 for the chili. */
     private static final int CHILI_TINT = 1;
     private static final int DEEPER = 0xFFB4DC8C;
+    private static final int DRY_LEAVES = 0xFFD9BE62;
     private static final int WHITE = 0xFFFFFFFF;
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> ItemProperties.register(KithPlants.CHILI.get(), KithPlants.id("looks"),
-                (stack, level, entity, seed) -> getIcon(stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks())));
+        event.enqueueWork(() -> {
+            ItemProperties.register(KithPlants.CHILI.get(), KithPlants.id("looks"),
+                    (stack, level, entity, seed) -> getIcon(stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks()));
+            for (ItemLike garlic : List.of(KithPlants.GARLIC_BULB, KithPlants.GARLIC_CLOVE)) {
+                ItemProperties.register(garlic.asItem(), KithPlants.id("looks"),
+                        (stack, level, entity, seed) -> GarlicLooks.size(stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks()));
+            }
+        });
     }
 
     /** Picks one of the icons: three sizes of the first form, then of the next. */
@@ -46,19 +63,27 @@ public class PlantsClient {
     @SubscribeEvent
     public static void registerParts(ModelEvent.RegisterAdditional event) {
         ChiliModel.parts().forEach(event::register);
+        GarlicModel.parts().forEach(event::register);
     }
 
     @SubscribeEvent
     public static void assemblePlants(ModelEvent.ModifyBakingResult event) {
-        for (BlockState state : KithPlants.CHILI_PLANT.get().getStateDefinition().getPossibleStates()) {
+        assemble(event, KithPlants.CHILI_PLANT.get(), ChiliModel::new);
+        assemble(event, KithPlants.GARLIC_PLANT.get(), GarlicModel::new);
+    }
+
+    private static void assemble(ModelEvent.ModifyBakingResult event, Block plant,
+                                 BiFunction<BakedModel, Map<ModelResourceLocation, BakedModel>, BakedModel> model) {
+        for (BlockState state : plant.getStateDefinition().getPossibleStates()) {
             event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state),
-                    (location, model) -> new ChiliModel(model, event.getModels()));
+                    (location, original) -> model.apply(original, event.getModels()));
         }
     }
 
     @SubscribeEvent
     public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register(PlantsClient::getPlantColor, KithPlants.CHILI_PLANT.get());
+        event.register(PlantsClient::getGarlicColor, KithPlants.GARLIC_PLANT.get());
     }
 
     /** Leaves and stems take the color of the grass around them, only deeper, so that the plant stands out. */
@@ -71,6 +96,17 @@ public class PlantsClient {
                 : multiply(BiomeColors.getAverageGrassColor(level, pos));
     }
 
+    private static int getGarlicColor(BlockState state, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tint) {
+        int leaves = multiply(level == null || pos == null ? GrassColor.getDefaultColor() : BiomeColors.getAverageGrassColor(level, pos));
+        GarlicBlockEntity.View view = level == null || pos == null || tint < 0 ? null : level.getModelData(pos).get(GarlicBlockEntity.VIEW);
+        GarlicBlockEntity.Shown plant = view == null ? null : view.at(tint / GarlicModel.TINTS);
+        return plant == null ? leaves : switch (tint % GarlicModel.TINTS) {
+            case GarlicModel.SKIN_TINT -> GarlicLooks.skinColor(plant.looks());
+            case GarlicModel.DRY_TINT -> DRY_LEAVES;
+            default -> leaves;
+        };
+    }
+
     private static int multiply(int grass) {
         return FastColor.ARGB32.multiply(FastColor.ARGB32.opaque(grass), DEEPER);
     }
@@ -79,5 +115,7 @@ public class PlantsClient {
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, layer) -> layer == 0 ? ChiliLooks.itemColor(stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks(), ChiliItem.isGreen(stack)) : WHITE, KithPlants.CHILI);
+        event.register((stack, layer) -> layer == 0 ? GarlicLooks.skinColor(stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks()) : WHITE,
+                KithPlants.GARLIC_BULB, KithPlants.GARLIC_CLOVE);
     }
 }

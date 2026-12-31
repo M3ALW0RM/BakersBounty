@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_garlic_bulb": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kithplants:garlic_bulb"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kithplants:garlic_clove"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_garlic_bulb"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kithplants:garlic_clove"
+    ]
+  }
+}

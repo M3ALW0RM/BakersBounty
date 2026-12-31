@@ -1,2 +1,3 @@
-// 1.21.1	2026-12-30T03:51:04.991036033	Tags for minecraft:worldgen/biome mod id kithplants
+// 1.21.1	2026-12-31T06:03:06.66633186	Tags for minecraft:worldgen/biome mod id kithplants
 123a8c4cf362352d397dc85738c4e8bb2ef2dc40 data/kithplants/tags/worldgen/biome/has_wild_chili.json
+fc707d154f2596f666e00231bfd8aa503258571e data/kithplants/tags/worldgen/biome/has_wild_garlic.json

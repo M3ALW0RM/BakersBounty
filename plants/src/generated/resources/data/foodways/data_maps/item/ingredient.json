@@ -5,6 +5,12 @@
       "part": "accent",
       "strength": 2,
       "weight": 10
+    },
+    "kithplants:garlic_clove": {
+      "flavor": "spicy",
+      "part": "accent",
+      "strength": 2,
+      "weight": 5
     }
   }
 }

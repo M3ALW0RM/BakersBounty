@@ -1,8 +1,8 @@
-package com.mcmodders.kithplants.chili;
+package com.mcmodders.kithplants;
 
 import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.breeding.Strain;
-import com.mcmodders.kithplants.KithPlants;
+import com.mcmodders.kithplants.chili.ChiliItem;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
@@ -21,10 +21,10 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import org.jetbrains.annotations.Nullable;
 
-/** A shapeless recipe that opens up a chili. The seeds are of the strain that the chili grew on. */
-public class SeedsFromChiliRecipe extends ShapelessRecipe {
+/** A shapeless recipe that takes a harvest apart into what can be planted, which is of the strain that the harvest grew on. */
+public class TakeApartRecipe extends ShapelessRecipe {
 
-    public SeedsFromChiliRecipe(ShapelessRecipe base) {
+    public TakeApartRecipe(ShapelessRecipe base) {
         super(base.getGroup(), base.category(), base.getResultItem(RegistryAccess.EMPTY), base.getIngredients());
     }
 
@@ -38,12 +38,12 @@ public class SeedsFromChiliRecipe extends ShapelessRecipe {
 
             @Override
             public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
-                output.accept(id, new SeedsFromChiliRecipe((ShapelessRecipe) recipe), advancement, conditions);
+                output.accept(id, new TakeApartRecipe((ShapelessRecipe) recipe), advancement, conditions);
             }
         };
     }
 
-    /** Green ones have no seeds yet. */
+    /** Green chilies have no seeds yet. */
     @Override
     public boolean matches(CraftingInput input, Level level) {
         return super.matches(input, level) && input.items().stream().noneMatch(ChiliItem::isGreen);
@@ -51,35 +51,39 @@ public class SeedsFromChiliRecipe extends ShapelessRecipe {
 
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        ItemStack seeds = super.assemble(input, registries);
+        ItemStack parts = super.assemble(input, registries);
         for (ItemStack stack : input.items()) {
             Strain strain = Strain.of(stack);
             if (strain != null) {
-                seeds.set(Foodways.STRAIN, strain);
+                parts.set(Foodways.STRAIN, strain);
             }
+            // A bulb knows how many are in it
+            parts.setCount(stack.getOrDefault(KithPlants.CLOVES, parts.getCount()));
         }
-        return seeds;
+        // What follows from the strain, such as the weight of a clove
+        parts.getItem().verifyComponentsAfterLoad(parts);
+        return parts;
     }
 
     @Override
     public RecipeSerializer<?> getSerializer() {
-        return KithPlants.SEEDS_FROM_CHILI.get();
+        return KithPlants.TAKE_APART.get();
     }
 
-    public static class Serializer implements RecipeSerializer<SeedsFromChiliRecipe> {
+    public static class Serializer implements RecipeSerializer<TakeApartRecipe> {
 
-        private static final MapCodec<SeedsFromChiliRecipe> CODEC =
-                RecipeSerializer.SHAPELESS_RECIPE.codec().xmap(SeedsFromChiliRecipe::new, recipe -> recipe);
-        private static final StreamCodec<RegistryFriendlyByteBuf, SeedsFromChiliRecipe> STREAM_CODEC =
-                RecipeSerializer.SHAPELESS_RECIPE.streamCodec().map(SeedsFromChiliRecipe::new, recipe -> recipe);
+        private static final MapCodec<TakeApartRecipe> CODEC =
+                RecipeSerializer.SHAPELESS_RECIPE.codec().xmap(TakeApartRecipe::new, recipe -> recipe);
+        private static final StreamCodec<RegistryFriendlyByteBuf, TakeApartRecipe> STREAM_CODEC =
+                RecipeSerializer.SHAPELESS_RECIPE.streamCodec().map(TakeApartRecipe::new, recipe -> recipe);
 
         @Override
-        public MapCodec<SeedsFromChiliRecipe> codec() {
+        public MapCodec<TakeApartRecipe> codec() {
             return CODEC;
         }
 
         @Override
-        public StreamCodec<RegistryFriendlyByteBuf, SeedsFromChiliRecipe> streamCodec() {
+        public StreamCodec<RegistryFriendlyByteBuf, TakeApartRecipe> streamCodec() {
             return STREAM_CODEC;
         }
     }

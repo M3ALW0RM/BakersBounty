@@ -7,12 +7,18 @@ import com.mcmodders.kithplants.chili.ChiliBlockEntity;
 import com.mcmodders.kithplants.chili.ChiliItem;
 import com.mcmodders.kithplants.chili.ChiliLooks;
 import com.mcmodders.kithplants.chili.ChiliSeedItem;
-import com.mcmodders.kithplants.chili.SeedsFromChiliRecipe;
+import com.mcmodders.kithplants.garlic.GarlicBlock;
+import com.mcmodders.kithplants.garlic.GarlicBlockEntity;
+import com.mcmodders.kithplants.garlic.GarlicBulbItem;
+import com.mcmodders.kithplants.garlic.GarlicLooks;
+import com.mcmodders.kithplants.garlic.GarlicPlantingItem;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Unit;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTab;
@@ -46,8 +52,8 @@ public class KithPlants {
     private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, MODID);
 
-    public static final DeferredHolder<RecipeSerializer<?>, SeedsFromChiliRecipe.Serializer> SEEDS_FROM_CHILI =
-            RECIPE_SERIALIZERS.register("seeds_from_chili", SeedsFromChiliRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, TakeApartRecipe.Serializer> TAKE_APART =
+            RECIPE_SERIALIZERS.register("take_apart", TakeApartRecipe.Serializer::new);
 
     private static final DeferredRegister.DataComponents DATA_COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MODID);
@@ -57,6 +63,15 @@ public class KithPlants {
             DATA_COMPONENTS.registerComponentType("green", builder -> builder
                     .persistent(Unit.CODEC)
                     .networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
+
+    /** How many cloves there are in a garlic bulb. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CLOVES =
+            DATA_COMPONENTS.registerComponentType("cloves", builder -> builder
+                    .persistent(ExtraCodecs.intRange(1, Item.DEFAULT_MAX_STACK_SIZE))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Grams of a harvest that fit in one stack. As many of the smallest as fit in any stack. */
+    public static final int MAX_STACK_WEIGHT = 640;
 
     public static final DeferredBlock<ChiliBlock> CHILI_PLANT = BLOCKS.registerBlock("chili_plant", ChiliBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak()
@@ -72,6 +87,23 @@ public class KithPlants {
     public static final DeferredItem<Item> CHILI_SEEDS = ITEMS.register("chili_seeds", () -> new ChiliSeedItem(
             CHILI_PLANT.get(), new Item.Properties().component(Foodways.STRAIN, ChiliBlock.WILD)));
 
+    public static final DeferredBlock<GarlicBlock> GARLIC_PLANT = BLOCKS.registerBlock("garlic_plant", GarlicBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak()
+                    .sound(SoundType.CROP).pushReaction(PushReaction.DESTROY));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GarlicBlockEntity>> GARLIC_PLANT_ENTITY =
+            BLOCK_ENTITIES.register("garlic_plant", () -> BlockEntityType.Builder.of(GarlicBlockEntity::new, GARLIC_PLANT.get()).build(null));
+
+    public static final DeferredItem<Item> GARLIC_BULB = ITEMS.register("garlic_bulb", () -> new GarlicBulbItem(new Item.Properties()
+            .component(Foodways.STRAIN, GarlicBlock.WILD)
+            .component(CLOVES, GarlicLooks.bredCloves(Looks.WILD))));
+    public static final DeferredItem<Item> GARLIC_CLOVE = ITEMS.register("garlic_clove", () -> new GarlicPlantingItem(
+            GARLIC_PLANT.get(), false, new Item.Properties()
+            .component(Foodways.STRAIN, GarlicBlock.WILD)
+            .component(Foodways.WEIGHT, GarlicLooks.weight(Looks.WILD))
+            .component(Foodways.IN_DISH, GarlicLooks.inDish(Looks.WILD))));
+    public static final DeferredItem<Item> GARLIC_SEEDS = ITEMS.register("garlic_seeds", () -> new GarlicPlantingItem(
+            GARLIC_PLANT.get(), true, new Item.Properties().component(Foodways.STRAIN, GarlicBlock.WILD)));
+
     static {
         TABS.register("plants", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.kithplants"))
@@ -79,6 +111,9 @@ public class KithPlants {
                 .displayItems((parameters, output) -> {
                     output.accept(CHILI);
                     output.accept(CHILI_SEEDS);
+                    output.accept(GARLIC_BULB);
+                    output.accept(GARLIC_CLOVE);
+                    output.accept(GARLIC_SEEDS);
                 }).build());
     }
 
