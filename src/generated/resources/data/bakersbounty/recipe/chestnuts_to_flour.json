@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:nuts/chestnut"
+      }
+    }
+  ],
+  "type": "bakersbounty:quern_grinding",
+  "ingredient": {
+    "tag": "c:nuts/chestnut"
+  },
+  "result": {
+    "count": 1,
+    "id": "bakersbounty:chestnut_flour"
+  }
+}

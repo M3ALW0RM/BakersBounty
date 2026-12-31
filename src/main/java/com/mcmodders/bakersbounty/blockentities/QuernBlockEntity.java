@@ -3,6 +3,8 @@ package com.mcmodders.bakersbounty.blockentities;
 import com.mcmodders.bakersbounty.blocks.QuernBlock;
 import com.mcmodders.bakersbounty.registry.ModBlockEntities;
 import com.mcmodders.bakersbounty.recipes.QuernRecipe;
+import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.Weight;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -95,7 +97,7 @@ public class QuernBlockEntity extends BlockEntity {
                     if (recipeHolder.isPresent()) {
                         QuernRecipe recipe = recipeHolder.get().value();
                         ItemStack result = recipe.getResultItem(level.registryAccess()).copy();
-                        result.setCount(result.getCount() * inputItem.getCount());
+                        result.setCount(result.getCount() * inputItem.getCount() * getFlourPerItem(result));
                         // Auto-eject the flour to the world
                         if (!level.isClientSide) {
                             // Calculate spawn position (slightly above the quern)
@@ -130,6 +132,12 @@ public class QuernBlockEntity extends BlockEntity {
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
             }
         }
+    }
+
+    /** What is weighed gives as much as it weighs. Seeds aren't, and give one each. */
+    private int getFlourPerItem(ItemStack flour) {
+        Integer grams = inputItem.get(Foodways.WEIGHT);
+        return grams == null ? 1 : Math.max(1, grams / Math.max(Weight.STEP, Weight.of(flour)));
     }
 
     public boolean hasInputItem() {

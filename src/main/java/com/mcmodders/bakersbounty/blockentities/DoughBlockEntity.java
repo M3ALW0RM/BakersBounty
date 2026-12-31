@@ -166,10 +166,11 @@ public class DoughBlockEntity extends BlockEntity {
         return additions.stream().map(Addition::ingredient).toList();
     }
 
-    /** The flour and everything added to it, or null if nothing was added. */
+    /** The flour and everything added to it, or null if that is only flour that tastes of nothing. */
     @Nullable
     public Dish getDish() {
-        return additions.isEmpty() ? null : getFlourWithAdditions();
+        Dish dish = getFlourWithAdditions();
+        return additions.isEmpty() && dish.flavors().isEmpty() ? null : dish;
     }
 
     /** What the dish would be with this in it too. */

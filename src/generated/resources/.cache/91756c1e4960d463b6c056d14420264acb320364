@@ -1,5 +1,5 @@
-// 1.21.1	2026-12-31T00:27:33.106021472	Tags for minecraft:item mod id bakersbounty
+// 1.21.1	2026-12-31T08:04:47.707627948	Tags for minecraft:item mod id bakersbounty
 94e80450bc7c521adf79deb4b93b2c19a9f45237 data/bakersbounty/tags/item/oven_fuel.json
 740eed89c686f146373c55a8dc8cf4ceafc0b36f data/c/tags/item/foods/bread.json
-dcc28ec9aff42faefd2aa3a79493d03f67b656c6 data/foodways/tags/item/dissolves.json
-dcc28ec9aff42faefd2aa3a79493d03f67b656c6 data/foodways/tags/item/thickeners.json
+e03bfb173253f7eec85af723d80c8ba8b3482343 data/foodways/tags/item/dissolves.json
+e03bfb173253f7eec85af723d80c8ba8b3482343 data/foodways/tags/item/thickeners.json

@@ -1,0 +1,13 @@
+{
+  "type": "kithplants:take_apart",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "kithplants:plum"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kithplants:plum_pit"
+  }
+}

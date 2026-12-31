@@ -1,0 +1,287 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "particle": "kithplants:block/tree_burr",
+    "burr": "kithplants:block/tree_burr",
+    "spines": "kithplants:block/tree_spines",
+    "stalk": "minecraft:block/oak_log"
+  },
+  "elements": [
+    {
+      "from": [
+        7.6,
+        13,
+        7.6
+      ],
+      "to": [
+        8.4,
+        16,
+        8.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.6,
+            0,
+            8.4,
+            3
+          ],
+          "texture": "#stalk"
+        },
+        "south": {
+          "uv": [
+            7.6,
+            0,
+            8.4,
+            3
+          ],
+          "texture": "#stalk"
+        },
+        "east": {
+          "uv": [
+            7.6,
+            0,
+            8.4,
+            3
+          ],
+          "texture": "#stalk"
+        },
+        "west": {
+          "uv": [
+            7.6,
+            0,
+            8.4,
+            3
+          ],
+          "texture": "#stalk"
+        },
+        "up": {
+          "uv": [
+            7.6,
+            7.6,
+            8.4,
+            8.4
+          ],
+          "texture": "#stalk"
+        },
+        "down": {
+          "uv": [
+            7.6,
+            7.6,
+            8.4,
+            8.4
+          ],
+          "texture": "#stalk"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        5.5,
+        8,
+        5.5
+      ],
+      "to": [
+        10.5,
+        13,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            3,
+            10.5,
+            8
+          ],
+          "texture": "#burr"
+        },
+        "south": {
+          "uv": [
+            5.5,
+            3,
+            10.5,
+            8
+          ],
+          "texture": "#burr"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            3,
+            10.5,
+            8
+          ],
+          "texture": "#burr"
+        },
+        "west": {
+          "uv": [
+            5.5,
+            3,
+            10.5,
+            8
+          ],
+          "texture": "#burr"
+        },
+        "up": {
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ],
+          "texture": "#burr"
+        },
+        "down": {
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ],
+          "texture": "#burr"
+        }
+      }
+    },
+    {
+      "from": [
+        4.8,
+        7.3,
+        4.8
+      ],
+      "to": [
+        11.2,
+        13.7,
+        11.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.8,
+            2.3,
+            11.2,
+            8.7
+          ],
+          "texture": "#spines"
+        },
+        "south": {
+          "uv": [
+            4.8,
+            2.3,
+            11.2,
+            8.7
+          ],
+          "texture": "#spines"
+        },
+        "east": {
+          "uv": [
+            4.8,
+            2.3,
+            11.2,
+            8.7
+          ],
+          "texture": "#spines"
+        },
+        "west": {
+          "uv": [
+            4.8,
+            2.3,
+            11.2,
+            8.7
+          ],
+          "texture": "#spines"
+        },
+        "up": {
+          "uv": [
+            4.8,
+            4.8,
+            11.2,
+            11.2
+          ],
+          "texture": "#spines"
+        },
+        "down": {
+          "uv": [
+            4.8,
+            4.8,
+            11.2,
+            11.2
+          ],
+          "texture": "#spines"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        4.1,
+        6.6,
+        4.1
+      ],
+      "to": [
+        11.9,
+        14.4,
+        11.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.1,
+            1.6,
+            11.9,
+            9.4
+          ],
+          "texture": "#spines"
+        },
+        "south": {
+          "uv": [
+            4.1,
+            1.6,
+            11.9,
+            9.4
+          ],
+          "texture": "#spines"
+        },
+        "east": {
+          "uv": [
+            4.1,
+            1.6,
+            11.9,
+            9.4
+          ],
+          "texture": "#spines"
+        },
+        "west": {
+          "uv": [
+            4.1,
+            1.6,
+            11.9,
+            9.4
+          ],
+          "texture": "#spines"
+        },
+        "up": {
+          "uv": [
+            4.1,
+            4.1,
+            11.9,
+            11.9
+          ],
+          "texture": "#spines"
+        },
+        "down": {
+          "uv": [
+            4.1,
+            4.1,
+            11.9,
+            11.9
+          ],
+          "texture": "#spines"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

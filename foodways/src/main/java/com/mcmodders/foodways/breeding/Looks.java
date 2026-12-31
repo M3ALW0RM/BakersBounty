@@ -22,8 +22,16 @@ public record Looks(int size, int form, int color, int taste, int pattern, Strin
 
     public static final Looks WILD = new Looks(0, 0, 0, 0, 0, "");
 
-    /** How many of each there are for a kind of plant. */
-    public record Kinds(int sizes, int forms, int colors, int tastes, int patterns) {
+    /**
+     * How many of each there are for a kind of plant.
+     *
+     * @param strengths see {@link Strain#strength}
+     */
+    public record Kinds(int sizes, int forms, int colors, int tastes, int patterns, int strengths) {
+
+        public Kinds(int sizes, int forms, int colors, int tastes, int patterns) {
+            this(sizes, forms, colors, tastes, patterns, 1);
+        }
     }
 
     public static final Codec<Looks> CODEC = RecordCodecBuilder.create(instance -> instance.group(

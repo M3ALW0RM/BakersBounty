@@ -19,6 +19,15 @@ import com.mcmodders.kithplants.thyme.ThymeBunchBlock;
 import com.mcmodders.kithplants.thyme.ThymeBunchBlockEntity;
 import com.mcmodders.kithplants.thyme.ThymeLooks;
 import com.mcmodders.kithplants.thyme.ThymeSprigItem;
+import com.mcmodders.kithplants.tree.ChestnutRoastingRecipe;
+import com.mcmodders.kithplants.tree.LimbBlock;
+import com.mcmodders.kithplants.tree.TreeBlockEntity;
+import com.mcmodders.kithplants.tree.TreeItem;
+import com.mcmodders.kithplants.tree.TreeKind;
+import com.mcmodders.kithplants.tree.TreeLeavesBlock;
+import com.mcmodders.kithplants.tree.TreeLooks;
+import com.mcmodders.kithplants.tree.TrunkBlock;
+import com.mcmodders.kithplants.tree.WildTreeFeature;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -31,9 +40,11 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCookingSerializer;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -61,6 +72,14 @@ public class KithPlants {
 
     public static final DeferredHolder<RecipeSerializer<?>, TakeApartRecipe.Serializer> TAKE_APART =
             RECIPE_SERIALIZERS.register("take_apart", TakeApartRecipe.Serializer::new);
+
+    /** Ticks for a chestnut on a campfire. */
+    public static final int ROASTING_TIME = 400;
+    public static final DeferredHolder<RecipeSerializer<?>, SimpleCookingSerializer<ChestnutRoastingRecipe>> CHESTNUT_ROASTING =
+            RECIPE_SERIALIZERS.register("chestnut_roasting", () -> new SimpleCookingSerializer<>(ChestnutRoastingRecipe::new, ROASTING_TIME));
+
+    private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, MODID);
+    public static final DeferredHolder<Feature<?>, WildTreeFeature> WILD_TREE = FEATURES.register("wild_tree", WildTreeFeature::new);
 
     private static final DeferredRegister.DataComponents DATA_COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MODID);
@@ -145,6 +164,42 @@ public class KithPlants {
             .component(Foodways.WEIGHT, ThymeLooks.WEIGHT)
             .component(Foodways.IN_DISH, ThymeLooks.inDish(Looks.WILD, true))));
 
+    // Trees. The blocks are the same for all kinds, and the root knows which one it is
+    public static final DeferredBlock<TrunkBlock> TREE_TRUNK = BLOCKS.registerBlock("tree_trunk", TrunkBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2).randomTicks().noOcclusion().noLootTable()
+                    .sound(SoundType.WOOD).pushReaction(PushReaction.BLOCK));
+    public static final DeferredBlock<LimbBlock> TREE_LIMB = BLOCKS.registerBlock("tree_limb", LimbBlock::new,
+            branch().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD).pushReaction(PushReaction.BLOCK));
+    public static final DeferredBlock<TreeLeavesBlock> TREE_LEAVES = BLOCKS.registerBlock("tree_leaves", TreeLeavesBlock::new,
+            branch().mapColor(MapColor.PLANT).strength(0.2F).sound(SoundType.AZALEA_LEAVES).pushReaction(PushReaction.DESTROY));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TreeBlockEntity>> TREE_ENTITY =
+            BLOCK_ENTITIES.register("tree", () -> BlockEntityType.Builder.of(TreeBlockEntity::new, TREE_TRUNK.get()).build(null));
+
+    private static BlockBehaviour.Properties branch() {
+        return BlockBehaviour.Properties.of().noOcclusion().noLootTable().isValidSpawn((state, level, pos, type) -> false)
+                .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false);
+    }
+
+    private static Item.Properties fruit(TreeKind kind, boolean roasted) {
+        return new Item.Properties()
+                .component(Foodways.STRAIN, kind.getWild())
+                .component(Foodways.WEIGHT, TreeLooks.weight(Looks.WILD))
+                .component(Foodways.IN_DISH, TreeLooks.inDish(kind, Looks.WILD, roasted));
+    }
+
+    public static final DeferredItem<Item> CHESTNUT = ITEMS.register("chestnut",
+            () -> new TreeItem.Seed(TreeKind.CHESTNUT, TREE_TRUNK.get(), fruit(TreeKind.CHESTNUT, false)));
+    public static final DeferredItem<Item> ROASTED_CHESTNUT = ITEMS.register("roasted_chestnut",
+            () -> new TreeItem.RoastedChestnut(fruit(TreeKind.CHESTNUT, true).food(TreeLooks.food(Looks.WILD))));
+    public static final DeferredItem<Item> CHESTNUT_BRANCH = ITEMS.register("chestnut_branch",
+            () -> new TreeItem.Cutting(TreeKind.CHESTNUT, new Item.Properties().component(Foodways.STRAIN, TreeKind.CHESTNUT.getWild())));
+    public static final DeferredItem<Item> PLUM = ITEMS.register("plum",
+            () -> new TreeItem.Plum(fruit(TreeKind.PLUM, false).food(TreeLooks.food(Looks.WILD))));
+    public static final DeferredItem<Item> PLUM_PIT = ITEMS.register("plum_pit",
+            () -> new TreeItem.Seed(TreeKind.PLUM, TREE_TRUNK.get(), new Item.Properties().component(Foodways.STRAIN, TreeKind.PLUM.getWild())));
+    public static final DeferredItem<Item> PLUM_BRANCH = ITEMS.register("plum_branch",
+            () -> new TreeItem.Cutting(TreeKind.PLUM, new Item.Properties().component(Foodways.STRAIN, TreeKind.PLUM.getWild())));
+
     static {
         TABS.register("plants", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.kithplants"))
@@ -160,6 +215,12 @@ public class KithPlants {
                     output.accept(GARLIC_ROASTED_CLOVE);
                     output.accept(THYME_SPRIG);
                     output.accept(DRIED_THYME);
+                    output.accept(CHESTNUT);
+                    output.accept(ROASTED_CHESTNUT);
+                    output.accept(CHESTNUT_BRANCH);
+                    output.accept(PLUM);
+                    output.accept(PLUM_PIT);
+                    output.accept(PLUM_BRANCH);
                 }).build());
     }
 
@@ -170,6 +231,7 @@ public class KithPlants {
         BLOCK_ENTITIES.register(modEventBus);
         TABS.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
+        FEATURES.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(ChiliBlock::onUse);
         NeoForge.EVENT_BUS.addListener(GarlicBlock::onUse);
         NeoForge.EVENT_BUS.addListener(ThymeBlock::onUse);

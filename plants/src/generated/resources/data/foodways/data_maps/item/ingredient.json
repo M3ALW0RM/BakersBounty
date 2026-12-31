@@ -1,5 +1,10 @@
 {
   "values": {
+    "kithplants:chestnut": {
+      "flavor": "sweet",
+      "part": "side",
+      "weight": 10
+    },
     "kithplants:chili": {
       "flavor": "spicy",
       "part": "accent",
@@ -29,6 +34,16 @@
       "flavor": "spicy",
       "part": "side",
       "weight": 20
+    },
+    "kithplants:plum": {
+      "flavor": "sweet",
+      "part": "side",
+      "weight": 10
+    },
+    "kithplants:roasted_chestnut": {
+      "flavor": "sweet",
+      "part": "side",
+      "weight": 10
     },
     "kithplants:thyme_sprig": {
       "flavor": "bitter",

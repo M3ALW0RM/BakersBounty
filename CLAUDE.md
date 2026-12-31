@@ -70,6 +70,11 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - Thyme grows the same in every climate, so its strain always holds the same one, and the item tag `foodways:hides_climate` keeps that out of the tooltip.
 - The same `ThymeBlock` grows in a flower pot (`ThymeBlock.Potted`), smaller. Sprigs used on the underside of a block hang as `ThymeBunchBlock` and are dry after a day (`SlowClock` in Foodways).
 - A thyme bush is drawn as single stems with gaps between them, because a leafy cushion looked too dense (Benji). `ThymeModel.FAN` places them, and the parts are one upright stem each.
+- Chestnut and plum (`tree/`) are trees of one root and what follows from it. `TreeBlockEntity` is only in the root, never ticks and knows everything: the trunk's strain and a `Branch` for each slot. `TreeShape` says where trunk, limbs and leaves go, and `build` puts them there, so a tree is changed by changing the root and building again. Leaves and limbs find their tree with `TreePart.find`.
+- Trunk strength (`Strain.strength`) makes a tree taller with more branches, and each branch it grows bear less, which is why people graft (Benji's rule). Strength and climate count only for the trunk: a graft bears as much as it did at home, by the climate that its new trunk is in. Never let a graft's own climate or strength matter otherwise.
+- Our trees graft onto each other, whatever kind, and never onto Minecraft's (Benji's call). A graft copies its tree, while nuts and pits vary, by three generations at once because a tree takes so long.
+- A tree shows what it is worth only once it has borne: no cuttings from its own branches before that, and it gives back the planted seed, as with chilies.
+- The leaf color is `Looks.pattern`, the fruit's color is `Looks.color`.
 - `Spots` is for blocks where only the part a player aims at counts: `SpotOutline` outlines it.
 - `PlantModel` is the base for plants drawn from parts.
 
@@ -145,7 +150,7 @@ Dough carries its traits in data components: `grains` if it isn't all wheat, `ru
 
 ### Grains and Flour
 
-`Grain` is where a grain's differences live: presses until smooth, rising time, how high a loaf climbs (which is also its slices), what its flatbread adds, color. Each grain has one flour and one sac item, and `Grind` (gritty or coarse) is the component `bakersbounty:grind` on them. To add a grain, add it to `Grain` with its two items, recipes (`ModRecipeProvider.grinding`), text and icons.
+`Grain` is where a grain's differences live: presses until smooth, rising time, how high a loaf climbs (which is also its slices), what its flatbread adds, color. Each grain has one flour and one sac item, and `Grind` (gritty or coarse) is the component `bakersbounty:grind` on them. Chestnut is a `Grain` too, only coarse (`getGrinds`), and its flour brings its own sweet flavor. It is ground from the item tag `c:nuts/chestnut`, because Baker's Bounty has no chestnuts and must not know Plant Plenitude; the recipe is off while that tag is empty. A nut gives a flour for each 10 g. To add a grain, add it to `Grain` with its two items, recipes (`ModRecipeProvider.grinding`), text and icons.
 
 `Blend` is the mix of grains in dough or bread, and everything a grain decides is averaged over it. It is the component `bakersbounty:grains`; without it, something is all wheat. There is no blended flour item: blending happens in the pile (`DoughBlockEntity.getHeaped`), one grain per click (Benji's call). Dough and bread items still differ by grind only.
 
@@ -228,6 +233,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Chili in Plant Plenitude: wild in savannas, bred toward your climate by planting the seeds of the best plants, picked 2 to 6 times. Size, form, color and spice are bred as well. Can be picked green | First version, to be judged by playing |
 | Garlic in Plant Plenitude: wild in forests and meadows, 1 to 3 to a block, pulled up in three tugs, cloves copy and seeds vary, crowding makes smaller bulbs. Scapes to cut, streaked skins, and plants left in the ground come back. Whole bulbs roast in the stone oven | First version, to be judged by playing |
 | Thyme in Plant Plenitude: a bush trimmed side by side, turns woody when neglected, new kinds from odd branches, pots, drying. 4 scents and 3 leaves | First version, to be judged by playing |
+| Chestnut and plum trees in Plant Plenitude: wild in forests and plains, trunk strength against fruit, branches cut with shears and grafted between our own trees, fruit picked or shaken down. Chestnuts roast on a campfire and grind into sweet flour in the quern | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |
