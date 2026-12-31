@@ -10,6 +10,7 @@ import com.mcmodders.bakersbounty.items.BreadItem;
 import com.mcmodders.bakersbounty.recipes.OvenBakingRecipe;
 import com.mcmodders.bakersbounty.registry.ModBlockEntities;
 import com.mcmodders.bakersbounty.registry.ModRecipes;
+import com.mcmodders.foodways.Roastable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -82,6 +83,8 @@ public class StoneOvenBlockEntity extends BlockEntity {
     private static final int BURN_TIME = 5;
     private static final float HEATING = 1 / 200F;
     private static final float COOLING = 1 / 1200F;
+    /** For something that isn't bread, as long as for a loaf. */
+    private static final int ROASTING_TIME = 500;
     /** Below this nothing bakes, but nothing is lost either. Fuel still catches fire by itself. */
     private static final float MIN_HEAT = 0.3F;
     /** How many blocks away dough still rises faster. */
@@ -109,7 +112,10 @@ public class StoneOvenBlockEntity extends BlockEntity {
         }
     }
 
-    /** Something on the oven floor, or up to four buns, both as the dough it was and the golden bread it can become. */
+    /**
+     * Something on the oven floor, or up to four buns, both as the dough it was and the golden bread it can become. It can
+     * also be something to roast, which isn't done until bread would be golden, and then stays the same.
+     */
     public static final class Loaf {
         private final ItemStack dough;
         private final ItemStack bread;
@@ -132,13 +138,27 @@ public class StoneOvenBlockEntity extends BlockEntity {
             return dough;
         }
 
+        /** Whether it isn't bread. */
+        public boolean isRoast() {
+            return !(dough.getItem() instanceof DoughItem);
+        }
+
+        /** Not for a roast. */
         public DoughItem getDoughItem() {
             return (DoughItem) dough.getItem();
         }
 
+        private boolean isBig() {
+            return !isRoast() && getDoughItem().isBig();
+        }
+
+        private boolean isRaw() {
+            return isRoast() ? baked < Bake.GOLDEN.getFrom() : Bake.isDough(baked);
+        }
+
         /** What it would be if it was taken out now. */
         public ItemStack getItem() {
-            return Bake.isDough(baked) ? dough.copy() : Bake.at(baked).applyTo(bread.copy());
+            return isRaw() ? dough.copy() : isRoast() ? bread.copy() : Bake.at(baked).applyTo(bread.copy());
         }
     }
 
@@ -209,7 +229,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
     }
 
     private boolean isWholeFloor(int spot) {
-        return spot == 0 && loaves[0] != null && loaves[0].getDoughItem().isBig();
+        return spot == 0 && loaves[0] != null && loaves[0].isBig();
     }
 
     /** The middle of the spot, measured from the middle of the oven. */
@@ -238,14 +258,17 @@ public class StoneOvenBlockEntity extends BlockEntity {
                     double x = getSpotX(spot);
                     double z = getSpotZ(spot);
                     double radius = isWholeFloor(spot) ? 0.35 : 0.17;
-                    DoughShape shape = loaves[spot].getDoughItem().getShape();
-                    double height = shape == DoughShape.BUN ? 0.13 : shape.isLoaf() ? 0.2 : 0.07;
+                    double height = loaves[spot].isRoast() ? 0.24 : getHeight(loaves[spot].getDoughItem().getShape());
                     outline = Shapes.or(outline, StoneOvenBlock.box(getFacing(), x - radius, StoneOvenBlock.FLOOR, z - radius,
                             x + radius, StoneOvenBlock.FLOOR + height, z + radius));
                 }
             }
         }
         return outline;
+    }
+
+    private static double getHeight(DoughShape shape) {
+        return shape == DoughShape.BUN ? 0.13 : shape.isLoaf() ? 0.2 : 0.07;
     }
 
     private Direction getFacing() {
@@ -303,8 +326,10 @@ public class StoneOvenBlockEntity extends BlockEntity {
     /** Returns whether it became something else. That can be heard, so nobody has to stand and watch. */
     private boolean bake(int spot, Loaf loaf) {
         float next = Math.min(loaf.baked + heat * getSpeed(spot) / loaf.time, Bake.DONE);
-        boolean changes = Bake.isDough(loaf.baked) != Bake.isDough(next) || Bake.at(loaf.baked) != Bake.at(next);
+        boolean wasRaw = loaf.isRaw();
+        Bake before = Bake.at(loaf.baked);
         loaf.baked = next;
+        boolean changes = wasRaw != loaf.isRaw() || !loaf.isRoast() && before != Bake.at(next);
         if (changes && level instanceof ServerLevel server) {
             play(SoundEvents.CAMPFIRE_CRACKLE, 1.4F, 1.6F);
             Vec3 at = getPosition(getSpotX(spot), 0.45, getSpotZ(spot));
@@ -323,9 +348,13 @@ public class StoneOvenBlockEntity extends BlockEntity {
 
     // --- Using it --------------------------------------------------------------------------------------------------
 
-    /** What goes on one spot of the oven floor, or null: shaped dough or our own bread, but not on a stick. */
+    /** What goes on one spot of the oven floor, or null: shaped dough or our own bread, but not on a stick, or something to roast. */
     @Nullable
     private Loaf createLoaf(ItemStack stack) {
+        ItemStack roasted = Roastable.roast(stack);
+        if (!roasted.isEmpty()) {
+            return new Loaf(stack.copyWithCount(1), roasted.copyWithCount(1), ROASTING_TIME, 0);
+        }
         ItemStack dough = stack.copyWithCount(1);
         int count = 1;
         boolean isBread = stack.getItem() instanceof BreadItem;
@@ -407,7 +436,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
 
         // With bread in hand, a click on bread takes it too, so an oven is emptied in one go
         boolean isBread = stack.getItem() instanceof BreadItem;
-        if (stack.getItem() instanceof DoughItem || isBread && !isAimingAtLoaf(location)) {
+        if (stack.getItem() instanceof DoughItem || Roastable.is(stack) || isBread && !isAimingAtLoaf(location)) {
             if (!client) {
                 place(player, stack, location);
             }
@@ -507,7 +536,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
             player.getInventory().placeItemBackInInventory(item);
         }
         play(SoundEvents.ITEM_PICKUP, 0.3F, 1.1F);
-        if (!Bake.isDough(loaf.baked) && level instanceof ServerLevel server) {
+        if (!loaf.isRaw() && level instanceof ServerLevel server) {
             play(SoundEvents.CAMPFIRE_CRACKLE, 0.9F, 1.9F);
             server.sendParticles(ParticleTypes.WHITE_SMOKE, at.x, at.y, at.z, 5, 0.06, 0.04, 0.06, 0.01);
         }
@@ -593,7 +622,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
             int spot = saved.getInt("Spot");
             ItemStack dough = ItemStack.parseOptional(registries, saved.getCompound("Dough"));
             ItemStack bread = ItemStack.parseOptional(registries, saved.getCompound("Bread"));
-            if (spot >= 0 && spot < SPOTS && dough.getItem() instanceof DoughItem && !bread.isEmpty()) {
+            if (spot >= 0 && spot < SPOTS && (dough.getItem() instanceof DoughItem || Roastable.is(dough)) && !bread.isEmpty()) {
                 loaves[spot] = new Loaf(dough, bread, Math.max(1, saved.getInt("Time")), saved.getFloat("Baked"));
                 // New ones slide in
                 if (before[spot] == null && level != null && level.isClientSide) {

@@ -5,6 +5,7 @@ import com.mcmodders.bakersbounty.blocks.StoneOvenBlock;
 import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.registry.ModItems;
+import com.mcmodders.foodways.client.RoastRenderer;
 import com.mcmodders.foodways.client.SettingRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -70,10 +71,9 @@ public class StoneOvenRenderer implements BlockEntityRenderer<StoneOvenBlockEnti
         Boxes boxes = new Boxes(pose, solid, light);
         for (int spot = 0; spot < StoneOvenBlockEntity.SPOTS; spot++) {
             StoneOvenBlockEntity.Loaf loaf = oven.getLoaf(spot);
-            if (loaf != null) {
-                float slide = 1 - Math.min(oven.getTicksSincePlaced(spot, partialTick) / SLIDE_TICKS, 1);
+            if (loaf != null && !loaf.isRoast()) {
                 pose.pushPose();
-                pose.translate(oven.getSpotX(spot), 0.02F * slide, oven.getSpotZ(spot) - 0.35F * slide * slide);
+                slideIn(oven, spot, partialTick, pose);
                 renderLoaf(loaf, boxes, spot);
                 pose.popPose();
             }
@@ -84,13 +84,28 @@ public class StoneOvenRenderer implements BlockEntityRenderer<StoneOvenBlockEnti
             renderFlames(pose, solid, flames, time);
         }
 
-        // Last, since it needs another buffer
+        // These last, since they need other buffers
+        for (int spot = 0; spot < StoneOvenBlockEntity.SPOTS; spot++) {
+            StoneOvenBlockEntity.Loaf loaf = oven.getLoaf(spot);
+            if (loaf != null && loaf.isRoast()) {
+                pose.pushPose();
+                slideIn(oven, spot, partialTick, pose);
+                pose.mulPose(Axis.YP.rotationDegrees(spot * 50));
+                RoastRenderer.draw(loaf.getDough(), loaf.getItem(), loaf.getBaked(), pose, buffers, light);
+                pose.popPose();
+            }
+        }
         float heat = oven.getHeat() * (oven.isLit() ? 0.65F + 0.35F * flames : 0.55F);
         if (heat > 0) {
             float flicker = oven.isLit() ? 0.92F + 0.05F * Mth.sin(time * 0.31F) + 0.03F * Mth.sin(time * 0.83F) : 1;
             renderGlow(pose, buffers.getBuffer(RenderType.lightning()), heat * flicker);
         }
         pose.popPose();
+    }
+
+    private static void slideIn(StoneOvenBlockEntity oven, int spot, float partialTick, PoseStack pose) {
+        float slide = 1 - Math.min(oven.getTicksSincePlaced(spot, partialTick) / SLIDE_TICKS, 1);
+        pose.translate(oven.getSpotX(spot), 0.02F * slide, oven.getSpotZ(spot) - 0.35F * slide * slide);
     }
 
     private static void renderLoaf(StoneOvenBlockEntity.Loaf loaf, Boxes boxes, int spot) {

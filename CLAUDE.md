@@ -57,6 +57,15 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - Crouching and using a plant picks its chilies green at the stage before ripe (`ChiliBlock.GREEN`, Benji's call). They have the component `kithplants:green`, are a step milder and bitter, and give no seeds. `ChiliBlock.onUse` makes that work with something in hand.
 - A plant drops the seed that was planted until it has been ripe once, and its own after that (`ChiliBlockEntity.getSeedStrain`, Benji's call). Otherwise players dig plants up early to read the seed and try again. Never show or drop the strain of a plant that hasn't fruited.
 - Pointing up means growing, hanging down means ripe. Leaves and stems use the grass color. Picked chilies and seeds hold only what follows from their strain, so that they stack (Benji's call): never save anything about the place or the harvest on them. `ChiliItem.of` makes them, and its `verifyComponentsAfterLoad` brings older ones up to date.
+- Garlic (`garlic/`) breeds the other way round: a clove is a copy of its parent, and only plants grown from seed go through `Strain.vary`. A ripe plant left standing flowers and sets seed. There is no crossing (Benji's call).
+- One to three garlic plants share a block, each with its own strain and age (Benji's idea). `GarlicPlant` is one of them, and `GarlicBlockEntity` holds them by spot, because the block state has nothing. Whatever a player does to the block goes to the plant they aim at (`GarlicBlockEntity.getAimed`).
+- The scape (Benji's idea) comes up before the bulb is ripe. Crouching and using cuts it: early for a fuller bulb, later only for the scape, and never a flower after that. `garlic_scape` has no strain, so it tells nothing about a plant from seed.
+- Garlic that is never pulled up withers and sprouts again (`GarlicPlant.old`), with one scape each time round and a small bulb (Benji's call). Bone meal never makes a plant die back.
+- `Looks.pattern` is on top of the color, and only garlic has any: streaked skin.
+- Crowding is only `GarlicPlant.crowd` and `GarlicLooks.BY_CROWD`. `GarlicLooks.cloves` turns strain, climate and crowd into the cloves in a bulb, which the model, the text and the harvest all use. A bulb keeps only its strain and that number (`kithplants:cloves`).
+- The clove is the ingredient, not the bulb, so every clove is either cooked or planted. `TakeApartRecipe` splits bulbs and opens chilies.
+- Only whole bulbs roast, in the stone oven (Benji's call). `garlic_roasted_clove` is an ingredient of its own: sweet, and one step less strong, but never below one (`GarlicLooks.strength`). Benji may want to squeeze it into sauces or pastes later.
+- `PlantModel` is the base for plants drawn from parts.
 
 ### Entry Points
 
@@ -144,6 +153,8 @@ A loaf needs starter (`DoughShaping.needsStarter`), so loaf dough has the `risen
 
 `StoneOvenBlockEntity` holds the fuel, the heat and up to four things on the floor (`Loaf`). Its `tick` runs the same on both sides, so browning is smooth without updates; the server syncs whenever something happens. `StoneOvenBlock` turns world positions into oven positions (mouth at -z, fire at +z) and has a hollow shape, so the player can aim at what is inside. What bakes is the recipe type `bakersbounty:oven_baking` (`OvenBakingRecipe`), whose time is until golden by a hot fire.
 
+Anything else goes in by implementing `Roastable` from Foodways, so that the oven knows no other mod. It is raw until bread would be golden and then stays the same. `RoastRenderer.register` lets its mod draw it in there. Check `Loaf.isRoast` before `getDoughItem`.
+
 `Bake` is how far bread is baked: soft, golden or crusty. Golden is plain bread. The others are in `foodways:variety`, together with how far the bread has risen, which is what makes a meal count them as different foods. Baking color changes no food values. Bread in the oven never burns or gets lost.
 
 `Breads` and `Boxes` draw dough and bread for every renderer. A food with `foodways:slices` is cut at the table, and `SettingRenderer.register` lets a mod draw its food in 3D there.
@@ -170,6 +181,8 @@ The `stew/` package of Foodways, the only dish Foodways has itself (Benji's call
 ## In-Game Text
 
 Text in the game states information and never talks to the player: "Too dry to knead | Water 1/2", not "You need to add more water".
+
+Leave consequences for the player to discover (Benji's call). Say what state something is in and which keys act on it, not what comes of it: "Dying back", not "Sprouts again, smaller bulb" or how many cloves are in a bulb still in the ground. A harvested bulb does say how many.
 
 Never show hunger, saturation or eating time. AppleSkin and other mods do that (Benji's call), and read them from the `FOOD` component, so that must always hold the real values. A few words such as "Rustic: more filling" are fine.
 
@@ -207,6 +220,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Soup and stew in Foodways: cauldron on a campfire, water, up to 6 ingredients by weight, stirred by hand, simmered, served in bowls. A stew needs a thickener. Dough balls become dumplings | First version, to be judged by playing |
 | Meals: set food around an unlit candle and light it, or around a campfire and use it with an empty hand, eat in bites (when full, one bite of each food for half the effect time), effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
 | Chili in Plant Plenitude: wild in savannas, bred toward your climate by planting the seeds of the best plants, picked 2 to 6 times. Size, form, color and spice are bred as well. Can be picked green | First version, to be judged by playing |
+| Garlic in Plant Plenitude: wild in forests and meadows, 1 to 3 to a block, pulled up in three tugs, cloves copy and seeds vary, crowding makes smaller bulbs. Scapes to cut, streaked skins, and plants left in the ground come back. Whole bulbs roast in the stone oven | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |

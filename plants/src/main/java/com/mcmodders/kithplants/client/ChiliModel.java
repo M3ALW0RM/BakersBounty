@@ -1,12 +1,10 @@
 package com.mcmodders.kithplants.client;
 
-import com.mcmodders.kithplants.KithPlants;
 import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliBlockEntity;
 import com.mcmodders.kithplants.chili.ChiliLooks;
 import com.mcmodders.kithplants.chili.ChiliPart;
 import com.mcmodders.kithplants.chili.ChiliShape;
-import com.mojang.math.Transformation;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
@@ -16,12 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.IDynamicBakedModel;
-import net.neoforged.neoforge.client.model.QuadTransformers;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.common.util.TriState;
 import org.joml.Matrix4f;
 
 import javax.annotation.Nullable;
@@ -32,35 +25,29 @@ import java.util.stream.Stream;
 
 /**
  * Stacks the parts of a chili plant: {@code base}, a {@code section} with 0, 1 or 2 stems and its leaves for each
- * section, and {@code top}, with buds or chilies on the stems. The parts are ordinary models in {@code models/block/chili}, so
- * any of them can be redrawn by itself. The finished plant is part of the chunk like any other block.
+ * section, and {@code top}, with buds or chilies on the stems.
  */
-public class ChiliModel extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
+public class ChiliModel extends PlantModel {
 
     /** Where the stems of a section end, in pixels, by its number of stems. Buds and chilies grow from there. */
     private static final Tip[][] TIPS = {{}, {new Tip(6, 5, false)}, {new Tip(6, 6, false), new Tip(6, 4, true)}};
     /** Where a bud or chili model has the point it hangs from. */
     private static final int HANGS_FROM = 8;
 
-    private final Map<ModelResourceLocation, BakedModel> models;
+    private static final String FOLDER = "chili";
 
     /** @param opposite on the -x side instead of +x */
     private record Tip(int fromCenter, int height, boolean opposite) {
     }
 
     ChiliModel(BakedModel original, Map<ModelResourceLocation, BakedModel> models) {
-        super(original);
-        this.models = models;
-    }
-
-    static ModelResourceLocation part(String name) {
-        return ModelResourceLocation.standalone(KithPlants.id("block/chili/" + name));
+        super(original, models, FOLDER);
     }
 
     static Stream<ModelResourceLocation> parts() {
         return Stream.concat(Stream.of("base", "section_0", "section_1", "section_2",
                         "leaves_sparse", "leaves", "leaves_full", "top", "bud"),
-                Stream.of(ChiliLooks.FORMS).map(form -> "chili_" + form)).map(ChiliModel::part);
+                Stream.of(ChiliLooks.FORMS).map(form -> "chili_" + form)).map(name -> part(FOLDER, name));
     }
 
     /** The upper block is drawn from what the lower one knows. */
@@ -134,28 +121,12 @@ public class ChiliModel extends BakedModelWrapper<BakedModel> implements IDynami
         }
 
         private void add(String part, Matrix4f matrix) {
-            var transformer = QuadTransformers.applying(new Transformation(matrix));
-            for (BakedQuad quad : models.get(part(part)).getQuads(null, null, random, ModelData.EMPTY, null)) {
-                BakedQuad moved = transformer.process(quad);
-                // The game shades a quad by its direction, which has to turn along
-                quads.add(new BakedQuad(moved.getVertices(), quad.getTintIndex(), Direction.rotate(matrix, quad.getDirection()),
-                        quad.getSprite(), quad.isShade(), quad.hasAmbientOcclusion()));
-            }
+            ChiliModel.this.add(quads, part, matrix, random, 0);
         }
     }
 
     /** Quarter turns around the middle of the block, counterclockwise from above. */
     private static Matrix4f around(int turn) {
         return new Matrix4f().translate(0.5F, 0, 0.5F).rotateY((float) (Math.PI / 2 * turn)).translate(-0.5F, 0, -0.5F);
-    }
-
-    @Override
-    public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
-        return ChunkRenderTypeSet.of(RenderType.cutout());
-    }
-
-    @Override
-    public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType renderType) {
-        return TriState.FALSE;
     }
 }

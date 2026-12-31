@@ -1,4 +1,5 @@
-// 1.21.1	2026-12-30T03:51:04.991465869	Tags for minecraft:item mod id kithplants
-05b5e08a47c2819d6891906c4437d0290798d92c data/c/tags/item/crops.json
-05b5e08a47c2819d6891906c4437d0290798d92c data/c/tags/item/foods/vegetable.json
-9da9bfd5c9269b948bd5187f5e3ae705ba2791c2 data/c/tags/item/seeds.json
+// 1.21.1	2026-12-31T07:06:42.416136484	Tags for minecraft:item mod id kithplants
+227723584596b65cab8eac28ab22dbe87ff3c027 data/c/tags/item/crops.json
+1d289046d00390584d8e94454ac068fa82fc09d0 data/c/tags/item/foods/vegetable.json
+e941260ad63a240e9b61022c241d8a6b6cc47eeb data/c/tags/item/seeds.json
+04b7c2bf0b1b287dc39ffefefc9e1af93c8db3a9 data/foodways/tags/item/not_plantable.json

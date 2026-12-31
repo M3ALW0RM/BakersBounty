@@ -1,0 +1,238 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "kithplants:block/garlic_leaf",
+    "leaf": "kithplants:block/garlic_leaf",
+    "stem": "kithplants:block/garlic_stem",
+    "skin": "kithplants:block/garlic_skin",
+    "flower": "kithplants:block/garlic_flower",
+    "florets": "kithplants:block/garlic_florets",
+    "seedhead": "kithplants:block/garlic_seedhead",
+    "streaks": "kithplants:block/garlic_streaks"
+  },
+  "elements": [
+    {
+      "from": [
+        7.65,
+        5,
+        7.65
+      ],
+      "to": [
+        8.35,
+        10.2,
+        8.35
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            10.4
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            10.4
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            10.4
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            10.4
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1.4
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1.4
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        7.45,
+        10.2,
+        7.45
+      ],
+      "to": [
+        8.55,
+        11.6,
+        8.55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            2.8
+          ],
+          "texture": "#skin",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            2.8
+          ],
+          "texture": "#skin",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            2.8
+          ],
+          "texture": "#skin",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            2.8
+          ],
+          "texture": "#skin",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            2.2
+          ],
+          "texture": "#skin",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            2.2
+          ],
+          "texture": "#skin",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        7.725,
+        11.6,
+        7.725
+      ],
+      "to": [
+        8.275,
+        12.44,
+        8.275
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.1,
+            1.68
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.1,
+            1.68
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.1,
+            1.68
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.1,
+            1.68
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.1,
+            1.1
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.1,
+            1.1
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

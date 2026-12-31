@@ -16,9 +16,6 @@ import java.util.List;
 /** A chili, which goes by the name of its variety if it has one. */
 public class ChiliItem extends Item {
 
-    /** Grams. As many of the smallest as fit in any stack. */
-    private static final int MAX_STACK_WEIGHT = 640;
-
     public ChiliItem(Properties properties) {
         super(properties);
     }
@@ -61,7 +58,7 @@ public class ChiliItem extends Item {
         Looks looks = stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks();
         int weight = ChiliLooks.weight(looks);
         stack.set(Foodways.WEIGHT, weight);
-        stack.set(DataComponents.MAX_STACK_SIZE, MAX_STACK_WEIGHT / weight);
+        stack.set(DataComponents.MAX_STACK_SIZE, KithPlants.MAX_STACK_WEIGHT / weight);
         stack.set(Foodways.IN_DISH, ChiliLooks.inDish(looks, isGreen(stack)));
     }
 

@@ -1,0 +1,72 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kithplants:item/garlic_clove",
+    "layer1": "kithplants:item/garlic_clove_ends"
+  },
+  "display": {
+    "gui": {
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "kithplants:looks": 1
+      },
+      "model": "kithplants:item/garlic_clove_medium"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 2
+      },
+      "model": "kithplants:item/garlic_clove_large"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 3
+      },
+      "model": "kithplants:item/garlic_clove_streaked"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 4
+      },
+      "model": "kithplants:item/garlic_clove_medium_streaked"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 5
+      },
+      "model": "kithplants:item/garlic_clove_large_streaked"
+    }
+  ]
+}

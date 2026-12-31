@@ -4,6 +4,7 @@ import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.blockentities.StoneOvenBlockEntity;
 import com.mcmodders.bakersbounty.blocks.StoneOvenBlock;
 import com.mcmodders.bakersbounty.dough.DoughItem;
+import com.mcmodders.foodways.Roastable;
 import com.mcmodders.foodways.client.OverlayPanel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
@@ -45,10 +46,10 @@ public class OvenOverlay {
 
     private static List<Component> getLines(StoneOvenBlockEntity oven, BlockHitResult hit, ItemStack held) {
         List<Component> lines = new ArrayList<>();
-        int spot = held.getItem() instanceof DoughItem ? oven.getSpotFor(held, hit.getLocation()) : -1;
+        int spot = held.getItem() instanceof DoughItem || Roastable.is(held) ? oven.getSpotFor(held, hit.getLocation()) : -1;
         int loaf = oven.getLoafAt(hit.getLocation());
         if (spot >= 0) {
-            lines.add(Component.translatable("overlay.bakersbounty.oven." + (((DoughItem) held.getItem()).isBig() ? "whole_floor"
+            lines.add(Component.translatable("overlay.bakersbounty.oven." + (held.getItem() instanceof DoughItem dough && dough.isBig() ? "whole_floor"
                     : StoneOvenBlockEntity.isByFire(spot) ? "near_fire" : "near_mouth")));
         } else if (loaf >= 0 && !held.is(StoneOvenBlockEntity.FUEL) && !StoneOvenBlockEntity.isLighter(held)) {
             lines.add(oven.getLoaf(loaf).getItem().getHoverName());

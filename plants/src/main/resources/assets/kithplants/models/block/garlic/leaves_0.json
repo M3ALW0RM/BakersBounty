@@ -1,0 +1,182 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "kithplants:block/garlic_leaf",
+    "leaf": "kithplants:block/garlic_leaf",
+    "stem": "kithplants:block/garlic_stem",
+    "skin": "kithplants:block/garlic_skin",
+    "flower": "kithplants:block/garlic_flower",
+    "florets": "kithplants:block/garlic_florets",
+    "seedhead": "kithplants:block/garlic_seedhead",
+    "streaks": "kithplants:block/garlic_streaks"
+  },
+  "elements": [
+    {
+      "from": [
+        7.6,
+        0,
+        7.6
+      ],
+      "to": [
+        8.4,
+        1.6,
+        8.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            3.2
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            3.2
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            3.2
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            3.2
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            1.6
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            1.6
+          ],
+          "texture": "#stem",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        8.3,
+        1.4,
+        7.5
+      ],
+      "to": [
+        9.9,
+        1.4,
+        8.5
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.3,
+          1.4,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            11,
+            16,
+            16
+          ],
+          "texture": "#leaf",
+          "tintindex": 0,
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0,
+            11,
+            16,
+            16
+          ],
+          "texture": "#leaf",
+          "tintindex": 0,
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        5.8,
+        1.4,
+        7.5
+      ],
+      "to": [
+        7.7,
+        1.4,
+        8.5
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          7.7,
+          1.4,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            11,
+            16,
+            16
+          ],
+          "texture": "#leaf",
+          "tintindex": 0,
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            0,
+            11,
+            16,
+            16
+          ],
+          "texture": "#leaf",
+          "tintindex": 0,
+          "rotation": 270
+        }
+      }
+    }
+  ]
+}

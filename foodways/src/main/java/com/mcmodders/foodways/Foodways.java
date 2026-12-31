@@ -112,6 +112,9 @@ public class Foodways {
     /** These leave no pieces in a stew. */
     public static final TagKey<Item> DISSOLVES = TagKey.create(Registries.ITEM, id("dissolves"));
 
+    /** They keep the strain they grew from, but nothing can be planted from them, so the climate it suits isn't shown. */
+    public static final TagKey<Item> NOT_PLANTABLE = TagKey.create(Registries.ITEM, id("not_plantable"));
+
     /** Foods that make a meal a hot supper. */
     public static final TagKey<Item> HOT_FOODS = TagKey.create(Registries.ITEM, id("hot_foods"));
 

@@ -5,6 +5,24 @@
       "part": "accent",
       "strength": 2,
       "weight": 10
+    },
+    "kithplants:garlic_clove": {
+      "flavor": "spicy",
+      "part": "accent",
+      "strength": 2,
+      "weight": 5
+    },
+    "kithplants:garlic_roasted_clove": {
+      "flavor": "spicy",
+      "part": "accent",
+      "second_flavor": "sweet",
+      "strength": 2,
+      "weight": 5
+    },
+    "kithplants:garlic_scape": {
+      "flavor": "spicy",
+      "part": "side",
+      "weight": 20
     }
   }
 }

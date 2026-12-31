@@ -1,3 +1,7 @@
-// 1.21.1	2026-12-30T03:57:31.506372965	Recipes
+// 1.21.1	2026-12-31T07:04:58.309246867	Recipes
+2def6cdff5a1077a8386a5201b06389c24ad11f2 data/kithplants/advancement/recipes/food/garlic_roasted_clove.json
 9db0feff3712de49ba5081221ce329ba70f963a0 data/kithplants/advancement/recipes/misc/chili_seeds.json
-d280cb78c65bf6600765beef73c8390bdb9fe220 data/kithplants/recipe/chili_seeds.json
+a8ff96c385614d26e9593d7cfce93362c68e4eda data/kithplants/advancement/recipes/misc/garlic_clove.json
+92d1b465d55fb3fce2383d744c3f85df439606f0 data/kithplants/recipe/chili_seeds.json
+230f161b954c42c1d9040665baecd081ce7e4c65 data/kithplants/recipe/garlic_clove.json
+c211c93fb080469a7d19091cb8a0250f4d6bf4d8 data/kithplants/recipe/garlic_roasted_clove.json

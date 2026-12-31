@@ -5,6 +5,24 @@
     },
     "kithplants:chili_seeds": {
       "chance": 0.3
+    },
+    "kithplants:garlic_bulb": {
+      "chance": 0.65
+    },
+    "kithplants:garlic_clove": {
+      "chance": 0.3
+    },
+    "kithplants:garlic_roasted_bulb": {
+      "chance": 0.65
+    },
+    "kithplants:garlic_roasted_clove": {
+      "chance": 0.3
+    },
+    "kithplants:garlic_scape": {
+      "chance": 0.3
+    },
+    "kithplants:garlic_seeds": {
+      "chance": 0.3
     }
   }
 }

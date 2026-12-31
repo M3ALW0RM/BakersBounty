@@ -44,7 +44,7 @@ public final class ChiliLooks {
     /** For each color, what a chili looks like just before it ripens. The same everywhere, as it is picked like that. */
     private static final int[] GREENS = {0xFF3F8F2F, 0xFFA3C83A, 0xFF677A50, 0xFF29421F, 0xFFBFDB93};
 
-    public static final Looks.Kinds KINDS = new Looks.Kinds(SIZES.length, FORMS.length, GRADIENTS.length, HEAT.length);
+    public static final Looks.Kinds KINDS = new Looks.Kinds(SIZES.length, FORMS.length, GRADIENTS.length, HEAT.length, 1);
 
     private static final int UNRIPE = 0xFF5E9C35;
 
