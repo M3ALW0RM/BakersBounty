@@ -31,9 +31,13 @@ public final class ThymeLooks {
     private static final int[] SCENT_SHADES = {0xFFFFFFFF, 0xFFFFFFC8, 0xFFFFE4C4, 0xFFC4D4C8};
 
     private static final String[] LEAF_NAMES = {"green", "golden", "silver"};
-    private static final int[] LEAVES = {0xFF7FA653, 0xFFEBD04A, 0xFFD3E4CF};
-    private static final int[] FLOWERS = {0xFFA668CC, 0xFFF08CB4, 0xFFFFFFFF};
+    private static final int[] LEAVES = {0xFF7F9C5C, 0xFFCDC95C, 0xFFBECBB6};
+    private static final int[] FLOWERS = {0xFFA784C2, 0xFFD995AC, 0xFFEAE7DD};
     private static final int SILVER = 2;
+
+    /** Thyme is a duller green than grass, whose color its green leaves still partly take. */
+    private static final int GRAYISH = 0xFF96AC80;
+    private static final float GRAYISH_SHARE = 0.45F;
 
     /** What drying turns the leaves toward. */
     private static final int DRIED = 0xFF8C7440;
@@ -81,9 +85,10 @@ public final class ThymeLooks {
         return dried ? FastColor.ARGB32.lerp(DRIED_SHARE, fresh, DRIED) : fresh;
     }
 
-    /** On the bush. Green leaves take the color of the grass around them, as on other plants. */
+    /** On the bush. Green leaves go with the grass around them, as on other plants, but are grayer. */
     public static int leafColor(Looks looks, int plants) {
-        return FastColor.ARGB32.multiply(leaf(looks) == 0 ? plants : LEAVES[leaf(looks)], SCENT_SHADES[scent(looks)]);
+        int leaves = leaf(looks) == 0 ? FastColor.ARGB32.lerp(GRAYISH_SHARE, plants, GRAYISH) : LEAVES[leaf(looks)];
+        return FastColor.ARGB32.multiply(leaves, SCENT_SHADES[scent(looks)]);
     }
 
     public static int flowerColor(Looks looks) {
