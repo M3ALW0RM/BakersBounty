@@ -114,7 +114,7 @@ public class StewClient {
         if (!dish.items().isEmpty()) {
             lines.add(StewItem.getName(dish));
             lines.add(DishText.describe(dish));
-            if (StewItem.lacksThickener(dish) && pot.getBowls() == pot.getMaxBowls()) {
+            if (StewItem.lacksThickener(dish) && pot.takesIngredients()) {
                 lines.add(Component.translatable("overlay.foodways.stew.no_thickener").withStyle(ChatFormatting.GRAY));
             }
         }

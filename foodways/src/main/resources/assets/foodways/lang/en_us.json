@@ -53,7 +53,7 @@
   "message.foodways.stew.water_first": "Water goes in before ingredients",
   "message.foodways.stew.no_lifting": "Too heavy to lift with stew in it",
   "message.foodways.stew.full": "Ingredients %s/%s",
-  "message.foodways.stew.too_late": "Ingredients go in before the first bowl is served",
+  "message.foodways.stew.too_late": "Ingredients go in before it is ready",
   "message.foodways.stew.more_ingredient": "This much water takes %s of %s",
 
   "climate.foodways": "%s, %s",

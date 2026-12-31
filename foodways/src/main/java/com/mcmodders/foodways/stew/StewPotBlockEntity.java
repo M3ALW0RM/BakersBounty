@@ -42,7 +42,7 @@ import java.util.List;
 
 /**
  * A cauldron on a campfire, and stew being made in it by hand: pour water, drop ingredients into it, stir them over the fire, let it
- * simmer, serve with bowls. More can go in until the first bowl is served, and then takes a little more stirring and simmering.
+ * simmer, serve with bowls. More can go in until it is ready, and then takes a little more stirring and simmering.
  */
 public class StewPotBlockEntity extends BlockEntity {
 
@@ -138,6 +138,11 @@ public class StewPotBlockEntity extends BlockEntity {
 
     public boolean isStirred() {
         return !additions.isEmpty() && stirs >= getStirsNeeded();
+    }
+
+    /** Whether there is still time and room for another ingredient. */
+    public boolean takesIngredients() {
+        return !isReady() && additions.size() < MAX_ADDITIONS;
     }
 
     /** How far it has simmered, from 0 to 1. */
@@ -242,7 +247,7 @@ public class StewPotBlockEntity extends BlockEntity {
         if (water == 0) {
             return message("water_first");
         }
-        if (bowls < getMaxBowls()) {
+        if (isReady()) {
             return message("too_late");
         }
         if (additions.size() >= MAX_ADDITIONS) {
