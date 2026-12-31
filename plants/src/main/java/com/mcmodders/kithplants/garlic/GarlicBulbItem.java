@@ -3,7 +3,6 @@ package com.mcmodders.kithplants.garlic;
 import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.breeding.Strain;
 import com.mcmodders.kithplants.KithPlants;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +32,6 @@ public class GarlicBulbItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable("garlic.kithplants.cloves", stack.getOrDefault(KithPlants.CLOVES, 1)).withStyle(ChatFormatting.GRAY));
         lines.add(GarlicLooks.describe(stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks()));
     }
 }
