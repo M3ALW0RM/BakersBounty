@@ -3,35 +3,32 @@ layout: default
 ---
 <header class="hero">
 <div class="band">
-<h1><span class="suite">Kith &amp; Kitchen:</span> Baker's Bounty</h1>
-<p>A Minecraft mod where bread is made by hand, from the field to the fire.</p>
+<h1>Kith &amp; Kitchen</h1>
+<p>Minecraft mods about growing, baking and eating together. Pick the ones you like. They change each other when you add more.</p>
 </div>
 <img src="{{ '/assets/counter.png' | relative_url }}" width="1280" height="640" alt="A wooden counter with a lantern, a ball of dough and a quern, in front of a wheat field">
 </header>
 <main>
-<section class="steps"><div class="band">
-<h2>From field to fire</h2>
-<ol>
-<li><img src="{{ '/assets/icons/wheat_sheaf.png' | relative_url }}" alt=""><h3>Harvest</h3><p>Cut ripe wheat or einkorn with a sickle, then stack the sheaves to dry in the sun.</p></li>
-<li><img src="{{ '/assets/icons/coarse_wheat_flour.png' | relative_url }}" alt=""><h3>Grind</h3><p>Turn seeds into gritty flour with a ground stone, or coarse flour in a quern.</p></li>
-<li><img src="{{ '/assets/icons/gritty_dough_ball.png' | relative_url }}" alt=""><h3>Knead</h3><p>Pile flour on a block, add water and work the dough with your hands.</p></li>
-<li><img src="{{ '/assets/icons/small_gritty_flat_bread.png' | relative_url }}" alt=""><h3>Bake</h3><p>Shape it into flatbread or a twist and bake it on a campfire.</p></li>
-</ol>
-<p class="status">The mod is still being made, and there is no download yet. New updates appear below.</p>
+<section class="shelf"><div class="band">
+<h2 class="hidden">The mods</h2>
+{% assign mods = site.mods | sort: "order" %}<ul class="mods">
+{% for mod in mods %}<li><a class="slot" href="{{ mod.url | relative_url }}">
+<img src="{{ mod.url | split: '/' | last | prepend: '/assets/mods/' | append: '.png' | relative_url }}" width="128" height="128" alt="">
+<strong>{{ mod.title }}</strong>
+<span>{{ mod.description }}</span>
+</a></li>
+{% endfor %}</ul>
+<p class="status">The mods are still being made, and there is no download yet.</p>
 </div></section>
-<section class="band" id="updates">
-<h2>Updates</h2>
-{% for post in site.posts %}
-<article class="card">
+{% assign milestones = site.posts | where: "milestone", true %}{% if milestones.size > 0 %}<section class="band">
+<h2>Milestones</h2>
+{% for post in milestones %}<article class="card">
 {% include media.html update=post %}
 <div>
 <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time>
 <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
 <p>{{ post.description }}</p>
-<p class="why"><strong>Why:</strong> {{ post.why }}</p>
-<a class="more" href="{{ post.url | relative_url }}">Read the update</a>
 </div>
 </article>
-{% endfor %}
-</section>
-</main>
+{% endfor %}</section>
+{% endif %}</main>
