@@ -41,8 +41,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A cauldron on a campfire, and stew being made in it by hand: pour water, drop ingredients into it, stir them over the fire, serve with bowls. More can go in
- * until the first bowl is served, and each addition takes a little more stirring.
+ * A cauldron on a campfire, and stew being made in it by hand: pour water, drop ingredients into it, stir them over the fire, let it
+ * simmer, serve with bowls. More can go in until the first bowl is served, and then takes a little more stirring and simmering.
  */
 public class StewPotBlockEntity extends BlockEntity {
 
@@ -53,24 +53,46 @@ public class StewPotBlockEntity extends BlockEntity {
     public static final int MAX_ADDITIONS = Dish.MAX_INGREDIENTS;
     public static final int STIRS_PER_ADDITION = 2;
 
+    /** About as long as a loaf bakes. Only while the fire burns. */
+    public static final int SIMMER_TICKS = 600;
+    /** How much of the simmering is left to do again when something is added later. */
+    private static final int SIMMER_AGAIN_TICKS = SIMMER_TICKS / 2;
+    /** How far stirring alone brings an ingredient. Simmering does the rest. */
+    private static final float STIRRED_SHARE = 0.7F;
+
     private static final int STIR_COOLDOWN = 4;
+    /** So that a player who is still stirring when it is ready doesn't start a meal with that. */
+    private static final int STIRRING_TICKS = 10;
     /** So that holding use doesn't empty the hand at once. */
     private static final int ADD_COOLDOWN = 10;
     private static final int STIRRED = 1;
     private static final int LONG_AGO = 1000;
 
-    /**
-     * One ingredient in the pot.
-     *
-     * @param used what the player gave for it, until it is stirred in
-     */
-    private record Addition(Dish.Ingredient ingredient, List<ItemStack> used) {
+    /** One ingredient in the pot. */
+    private static class Addition {
+        final Dish.Ingredient ingredient;
+        /** What the player gave for it, until it is stirred in. */
+        List<ItemStack> used;
+        /** How far it is cooked, from 0 to 1. Only for the picture. */
+        float cooked;
+
+        Addition(Dish.Ingredient ingredient, List<ItemStack> used, float cooked) {
+            this.ingredient = ingredient;
+            this.used = used;
+            this.cooked = cooked;
+        }
+
+        /** Moves it closer to this, so that it gets there in this many equal steps. */
+        void cookTowards(float goal, int steps) {
+            cooked += Math.max(goal - cooked, 0) / Math.max(steps, 1);
+        }
     }
 
     private final List<Addition> additions = new ArrayList<>();
     private int water;
     private int bowls;
     private int stirs;
+    private int simmered;
     private long stirredAt = -LONG_AGO;
 
     // Only for the picture, on the client
@@ -97,7 +119,7 @@ public class StewPotBlockEntity extends BlockEntity {
         return water * BOWLS_PER_WATER;
     }
 
-    /** Whether there is something in it that still has to be stirred. */
+    /** Whether there is something in it that still has to be stirred or to simmer. */
     public boolean isCooking() {
         return !additions.isEmpty() && !isReady();
     }
@@ -111,21 +133,35 @@ public class StewPotBlockEntity extends BlockEntity {
     }
 
     public boolean isReady() {
+        return isStirred() && simmered >= SIMMER_TICKS;
+    }
+
+    public boolean isStirred() {
         return !additions.isEmpty() && stirs >= getStirsNeeded();
+    }
+
+    /** How far it has simmered, from 0 to 1. */
+    public float getSimmered() {
+        return (float) simmered / SIMMER_TICKS;
+    }
+
+    /** Whether using an empty hand on it is still part of cooking. */
+    boolean takesStirring() {
+        return isCooking() || !additions.isEmpty() && level.getGameTime() - stirredAt < STIRRING_TICKS;
     }
 
     /** What each bowl gets, in the order it went in. */
     public Dish getDish() {
-        return new Dish(additions.stream().map(Addition::ingredient).toList());
+        return new Dish(additions.stream().map(addition -> addition.ingredient).toList());
     }
 
     public int getAdditions() {
         return additions.size();
     }
 
-    /** How far the ingredient with this number has been stirred in, from 0 to 1. */
+    /** How far the ingredient with this number is cooked, from 0 to 1. Every stir changes all of them a little. */
     public float getCooked(int addition) {
-        return Mth.clamp((float) stirs / STIRS_PER_ADDITION - addition, 0, 1);
+        return additions.get(addition).cooked;
     }
 
     /** How high it stands in the block, from 0 to 1. */
@@ -197,6 +233,7 @@ public class StewPotBlockEntity extends BlockEntity {
         water = 0;
         bowls = 0;
         stirs = 0;
+        simmered = 0;
     }
 
     /** Why this ingredient can't go in now, or null if it can. The client asks too, to show it ahead of time. */
@@ -211,6 +248,10 @@ public class StewPotBlockEntity extends BlockEntity {
         if (additions.size() >= MAX_ADDITIONS) {
             return message("full", MAX_ADDITIONS, MAX_ADDITIONS);
         }
+        if (Dumpling.is(stack)) {
+            int items = Dumpling.getItemsFor(getMaxBowls());
+            return stack.getCount() < items && !player.hasInfiniteMaterials() ? message("more_dumplings", items, stack.getHoverName()) : null;
+        }
         int needed = getGrams(stack);
         return Weight.available(player, stack) < needed && !player.hasInfiniteMaterials()
                 ? message("more_ingredient", Weight.describe(needed), stack.getHoverName()) : null;
@@ -223,17 +264,29 @@ public class StewPotBlockEntity extends BlockEntity {
 
     /** What the dish would be with this in it too. */
     public Dish getDishWith(ItemStack stack) {
-        return getDish().with(Dish.Ingredient.of(stack));
+        return getDish().with(Stewing.toIngredient(stack));
     }
 
     private void add(Player player, ItemStack stack) {
         ItemStack looks = stack.copyWithCount(1);
-        additions.add(new Addition(Dish.Ingredient.of(stack), Weight.take(player, stack, getGrams(stack))));
+        additions.add(new Addition(Stewing.toIngredient(stack), take(player, stack), 0));
+        simmered = Math.min(simmered, SIMMER_TICKS - SIMMER_AGAIN_TICKS);
         player.getCooldowns().addCooldown(looks.getItem(), ADD_COOLDOWN);
         play(SoundEvents.PLAYER_SPLASH, 0.25F, 1.3F + level.random.nextFloat() * 0.3F);
         particles(ParticleTypes.SPLASH, 12, 0);
         particles(new ItemParticleOption(ParticleTypes.ITEM, looks), 4, 0.04);
         sync();
+    }
+
+    /** Uses up what goes in at a time, and returns it. */
+    private List<ItemStack> take(Player player, ItemStack stack) {
+        if (!Dumpling.is(stack)) {
+            return Weight.take(player, stack, getGrams(stack));
+        }
+        int items = Dumpling.getItemsFor(getMaxBowls());
+        ItemStack used = stack.copyWithCount(items);
+        stack.consume(items, player);
+        return List.of(used);
     }
 
     void stir() {
@@ -247,22 +300,46 @@ public class StewPotBlockEntity extends BlockEntity {
         stirredAt = now;
         level.blockEvent(worldPosition, getBlockState().getBlock(), STIRRED, 0);
         play(SoundEvents.GENERIC_SWIM, 0.25F, 1.1F + level.random.nextFloat() * 0.3F);
-        if (isReady() || !getBlockState().getValue(StewPotBlock.LIT)) {
+        if (isStirred() || !getBlockState().getValue(StewPotBlock.LIT)) {
             return;
         }
+        for (Addition addition : additions) {
+            addition.cookTowards(STIRRED_SHARE, getStirsNeeded() - stirs);
+            // It can't be taken apart again
+            addition.used = List.of();
+        }
         stirs++;
-        // It can't be taken apart again
-        additions.replaceAll(addition -> new Addition(addition.ingredient, List.of()));
+        sync();
+    }
+
+    /** Simmers. Runs the same on both sides, so that the picture changes smoothly without updates. */
+    void tick() {
+        if (level.isClientSide) {
+            animate();
+        }
+        if (!isStirred() || isReady() || !getBlockState().getValue(StewPotBlock.LIT)) {
+            return;
+        }
+        additions.forEach(addition -> addition.cookTowards(1, SIMMER_TICKS - simmered));
+        simmered++;
+        if (level.isClientSide) {
+            return;
+        }
+        level.blockEntityChanged(worldPosition);
         if (isReady()) {
             play(SoundEvents.BREWING_STAND_BREW, 0.4F, 1.3F);
             particles(ParticleTypes.WHITE_SMOKE, 8, 0.02);
+            sync();
         }
-        sync();
     }
 
     private void serve(Player player, InteractionHand hand, ItemStack bowl) {
         if (!isReady()) {
-            hint(player, "stirring", stirs, getStirsNeeded());
+            if (isStirred()) {
+                hint(player, "simmering");
+            } else {
+                hint(player, "stirring", stirs, getStirsNeeded());
+            }
             return;
         }
         player.setItemInHand(hand, ItemUtils.createFilledResult(bowl, player, StewItem.of(level, getDish()), false));
@@ -290,7 +367,7 @@ public class StewPotBlockEntity extends BlockEntity {
     // --- How it moves, on the client ---------------------------------------------------------------------------------
 
     /** Turns with every stir and slowly comes to rest. */
-    void animate() {
+    private void animate() {
         angleBefore = angle;
         angle += spin;
         spin *= 0.9F;
@@ -348,6 +425,7 @@ public class StewPotBlockEntity extends BlockEntity {
         tag.putInt("Water", water);
         tag.putInt("Bowls", bowls);
         tag.putInt("Stirs", stirs);
+        tag.putInt("Simmered", simmered);
         ListTag list = new ListTag();
         for (Addition addition : additions) {
             CompoundTag saved = new CompoundTag();
@@ -355,6 +433,7 @@ public class StewPotBlockEntity extends BlockEntity {
             ListTag used = new ListTag();
             addition.used.forEach(stack -> used.add(stack.save(registries)));
             saved.put("Used", used);
+            saved.putFloat("Cooked", addition.cooked);
             list.add(saved);
         }
         tag.put("Additions", list);
@@ -367,6 +446,7 @@ public class StewPotBlockEntity extends BlockEntity {
         water = Math.clamp(tag.getInt("Water"), 0, MAX_WATER);
         bowls = Math.clamp(tag.getInt("Bowls"), 0, getMaxBowls());
         stirs = Math.max(tag.getInt("Stirs"), 0);
+        simmered = Math.clamp(tag.getInt("Simmered"), 0, SIMMER_TICKS);
         additions.clear();
         for (Tag entry : tag.getList("Additions", Tag.TAG_COMPOUND)) {
             CompoundTag saved = (CompoundTag) entry;
@@ -374,7 +454,7 @@ public class StewPotBlockEntity extends BlockEntity {
             saved.getList("Used", Tag.TAG_COMPOUND).forEach(stack -> ItemStack.parse(registries, stack).ifPresent(used::add));
             Dish.Ingredient.CODEC.parse(NbtOps.INSTANCE, saved.get("Ingredient")).result()
                     .filter(ingredient -> additions.size() < MAX_ADDITIONS)
-                    .ifPresent(ingredient -> additions.add(new Addition(ingredient, used)));
+                    .ifPresent(ingredient -> additions.add(new Addition(ingredient, used, Mth.clamp(saved.getFloat("Cooked"), 0, 1))));
         }
         if (level != null && level.isClientSide && additions.size() > before) {
             addedAt = level.getGameTime();

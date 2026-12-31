@@ -6,6 +6,7 @@ import com.mcmodders.foodways.DishText;
 import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.Weight;
 import com.mcmodders.foodways.meal.Meals;
+import com.mcmodders.foodways.stew.Dumpling;
 import com.mcmodders.foodways.stew.StewItem;
 import com.mcmodders.foodways.stew.StewPotBlock;
 import com.mcmodders.foodways.stew.StewPotBlockEntity;
@@ -14,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -39,7 +41,12 @@ public class StewClient {
 
     @SubscribeEvent
     public static void onSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> SettingRenderer.register(Foodways.STEW.get(), StewRenderer::renderBowl));
+        event.enqueueWork(() -> {
+            SettingRenderer.register(Foodways.STEW.get(), StewRenderer::renderBowl);
+            // Its model shows fewer pieces for a soup
+            ItemProperties.register(Foodways.STEW.get(), Foodways.id("soup"), (stack, level, holder, seed) ->
+                    stack.has(Foodways.DISH) && StewItem.isSoup(stack.get(Foodways.DISH)) ? 1 : 0);
+        });
     }
 
     @SubscribeEvent
@@ -77,6 +84,9 @@ public class StewClient {
             OverlayPanel.draw(graphics, lines);
         } else if (!pot.isCooking()) {
             OverlayPanel.drawBelow(graphics, lines);
+        } else if (pot.getBlockState().getValue(StewPotBlock.LIT) && pot.isStirred()) {
+            lines.add(Component.translatable("overlay.foodways.stew.simmer").withStyle(ChatFormatting.GRAY));
+            OverlayPanel.drawBelow(graphics, lines, lines.size() - 1, pot.getSimmered());
         } else if (pot.getBlockState().getValue(StewPotBlock.LIT)) {
             lines.add(Component.translatable("overlay.foodways.stew.stir", pot.getStirs(), pot.getStirsNeeded()).withStyle(ChatFormatting.GRAY));
             OverlayPanel.drawBelow(graphics, lines, lines.size() - 1, (float) pot.getStirs() / pot.getStirsNeeded());
@@ -94,12 +104,9 @@ public class StewClient {
             if (problem != null) {
                 lines.add(problem.copy().withStyle(ChatFormatting.RED));
             } else {
-                int grams = pot.getGrams(held);
-                int leftover = Weight.leftover(player, held, grams);
-                lines.add(Component.translatable("overlay.foodways.stew.add", Weight.describe(grams), held.getHoverName()));
-                if (leftover > 0) {
-                    lines.add(Component.translatable("overlay.foodways.stew.leftover", Weight.describe(leftover),
-                            ChoppedItem.of(held, Weight.STEP).getHoverName()).withStyle(ChatFormatting.GRAY));
+                addAmount(lines, pot, player, held);
+                if (StewItem.is(Stewing.toIngredient(held), Foodways.THICKENERS)) {
+                    lines.add(Component.translatable("overlay.foodways.stew.thickens").withStyle(ChatFormatting.GRAY));
                 }
                 dish = pot.getDishWith(held);
             }
@@ -107,12 +114,30 @@ public class StewClient {
         if (!dish.items().isEmpty()) {
             lines.add(StewItem.getName(dish));
             lines.add(DishText.describe(dish));
+            if (StewItem.lacksThickener(dish) && pot.getBowls() == pot.getMaxBowls()) {
+                lines.add(Component.translatable("overlay.foodways.stew.no_thickener").withStyle(ChatFormatting.GRAY));
+            }
         }
         lines.add(getStatus(pot).withStyle(ChatFormatting.GRAY));
         if (pot.getWater() == 0 && held.isEmpty()) {
             lines.add(Component.translatable("overlay.foodways.stew.lift", Component.keybind("key.sneak")).withStyle(ChatFormatting.GRAY));
         }
         return lines;
+    }
+
+    /** How much of it would go in, and what would be left over. */
+    private static void addAmount(List<Component> lines, StewPotBlockEntity pot, Player player, ItemStack held) {
+        if (Dumpling.is(held)) {
+            lines.add(Component.translatable("overlay.foodways.stew.add_dumplings", Dumpling.getItemsFor(pot.getMaxBowls()), held.getHoverName()));
+            return;
+        }
+        int grams = pot.getGrams(held);
+        int leftover = Weight.leftover(player, held, grams);
+        lines.add(Component.translatable("overlay.foodways.stew.add", Weight.describe(grams), held.getHoverName()));
+        if (leftover > 0) {
+            lines.add(Component.translatable("overlay.foodways.stew.leftover", Weight.describe(leftover),
+                    ChoppedItem.of(held, Weight.STEP).getHoverName()).withStyle(ChatFormatting.GRAY));
+        }
     }
 
     private static MutableComponent getStatus(StewPotBlockEntity pot) {

@@ -40,6 +40,8 @@ public class FoodwaysData extends DataMapProvider {
             @Override
             protected void addTags(HolderLookup.Provider registries) {
                 tag(Foodways.NOT_CHOPPED).add(Items.HONEY_BOTTLE, Items.SUGAR, Items.EGG);
+                tag(Foodways.THICKENERS).add(Items.POTATO, Items.BAKED_POTATO);
+                tag(Foodways.DISSOLVES).add(Items.HONEY_BOTTLE, Items.SUGAR, Items.COCOA_BEANS);
                 tag(Tags.Items.FOODS_SOUP).add(Foodways.STEW.get());
                 tag(Foodways.HOT_FOODS).add(Items.BAKED_POTATO).addTags(Tags.Items.FOODS_SOUP,
                         Tags.Items.FOODS_COOKED_MEAT, Tags.Items.FOODS_COOKED_FISH);

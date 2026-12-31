@@ -8,6 +8,7 @@ import com.mcmodders.foodways.Part;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
@@ -24,10 +25,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** A bowl of stew. Everything about it follows from the {@link Dish} in it, and like any food it only feeds. */
+/** A bowl of stew, or of soup if the broth is thin. Everything about it follows from the {@link Dish} in it, and like any food it only feeds. */
 public class StewItem extends Item {
 
     public static final FoodProperties PLAIN = new FoodProperties.Builder().nutrition(1).saturationModifier(0.6F).build();
+    /** With less than this in the broth it is a soup. */
+    public static final int MIN_STEW_INGREDIENTS = 4;
+    private static final String SOUP = "soup";
     private static final int FULL = 20;
     /** Saturation for each point of hunger, for what can't be eaten outside a stew. As in Minecraft's own stews. */
     private static final float SATURATION = 1.2F;
@@ -41,13 +45,36 @@ public class StewItem extends Item {
         ItemStack stew = new ItemStack(Foodways.STEW.get());
         stew.set(Foodways.DISH, dish);
         stew.set(DataComponents.FOOD, getFood(level, dish));
+        if (isSoup(dish)) {
+            // A meal counts soup and stew as different foods, even of the same ingredients
+            stew.set(Foodways.VARIETY, SOUP);
+        }
         return stew;
+    }
+
+    /** A stew has a lot in its broth, and something that thickens it. Anything else is a soup. */
+    public static boolean isSoup(Dish dish) {
+        return dish.ingredients().size() < MIN_STEW_INGREDIENTS || lacksThickener(dish);
+    }
+
+    /** Whether there is enough in it for a stew, but nothing that thickens it. */
+    public static boolean lacksThickener(Dish dish) {
+        return dish.ingredients().size() >= MIN_STEW_INGREDIENTS && dish.ingredients().stream().noneMatch(ingredient -> is(ingredient, Foodways.THICKENERS));
+    }
+
+    public static boolean is(Dish.Ingredient ingredient, TagKey<Item> tag) {
+        return ingredient.item().map(ItemStack::new).filter(stack -> stack.is(tag)).isPresent();
     }
 
     private static FoodProperties getFood(Level level, Dish dish) {
         int nutrition = 0;
         float saturation = 0;
         for (Item item : dish.items()) {
+            if (item instanceof Dumpling) {
+                nutrition += Dumpling.FILLING;
+                saturation += Dumpling.FILLING * SATURATION;
+                continue;
+            }
             FoodIngredient kind = FoodIngredient.get(item);
             if (kind == null) {
                 continue;
@@ -58,7 +85,7 @@ public class StewItem extends Item {
                 saturation += kind.saturation(cooked);
             } else {
                 // Mushrooms, eggs and the like are no food on their own, but they are in a stew
-                int filling = kind.part() == Part.MAIN ? 2 : kind.part() == Part.SIDE ? 1 : 0;
+                int filling = kind.part() == Part.MAIN ? 2 : kind.part() == Part.SIDE || kind.part() == Part.BASE ? 1 : 0;
                 nutrition += filling;
                 saturation += filling * SATURATION;
             }
@@ -80,20 +107,28 @@ public class StewItem extends Item {
         return dish == null || dish.items().isEmpty() ? super.getName(stack) : getName(dish);
     }
 
-    /** Named after the two things there is most of, such as "Beef and Potato Stew". Accents only count when there is nothing else. */
+    /** Named after the two things there is most of, such as "Beef and Potato Stew" or "Beef Soup with Dumplings". Accents and flour only count when there is nothing else. */
     public static Component getName(Dish dish) {
-        List<Item> named = dish.items().stream().filter(item -> !isAccent(item)).toList();
+        boolean dumplings = dish.ingredients().stream().anyMatch(Dumpling::is);
+        List<Item> others = dish.items().stream().filter(item -> !(item instanceof Dumpling)).toList();
+        if (others.isEmpty()) {
+            // Only of dumplings, so they are what it is named after
+            others = dish.items();
+            dumplings = false;
+        }
+        List<Item> named = others.stream().filter(item -> !isMinor(item)).toList();
         Map<Item, Integer> portions = new LinkedHashMap<>();
-        (named.isEmpty() ? dish.items() : named).forEach(item -> portions.merge(item, 1, Integer::sum));
+        (named.isEmpty() ? others : named).forEach(item -> portions.merge(item, 1, Integer::sum));
         // The sort is stable, so on a tie the one that went in first counts
         List<Item> most = portions.keySet().stream()
                 .sorted(Comparator.comparing(portions::get, Comparator.reverseOrder())).limit(2).toList();
-        return Component.translatable("item.foodways.stew.of", DishText.list(most));
+        Component name = Component.translatable(isSoup(dish) ? "item.foodways.stew.soup_of" : "item.foodways.stew.of", DishText.list(most));
+        return dumplings ? Component.translatable("item.foodways.stew.with_dumplings", name) : name;
     }
 
-    private static boolean isAccent(Item item) {
+    private static boolean isMinor(Item item) {
         FoodIngredient kind = FoodIngredient.get(item);
-        return kind != null && kind.part() == Part.ACCENT;
+        return kind != null && (kind.part() == Part.ACCENT || kind.part() == Part.BASE);
     }
 
     // Not in the food component, because two bowls of the same stew would then never be equal

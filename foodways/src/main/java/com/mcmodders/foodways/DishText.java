@@ -66,6 +66,10 @@ public final class DishText {
                 MutableComponent line = Component.empty().append(ingredient.variety()
                         .map(variety -> Component.translatable("ingredient.foodways.variety", variety, kind))
                         .orElseGet(kind::copy).withStyle(ChatFormatting.GRAY));
+                if (!ingredient.mixedIn().isEmpty()) {
+                    line = Component.translatable("ingredient.foodways.with", line, list(ingredient.mixedIn().stream()
+                            .flatMap(mixedIn -> mixedIn.item().stream()).toList())).withStyle(ChatFormatting.GRAY);
+                }
                 if (count > 1) {
                     line.append(Component.literal(" ×" + count).withStyle(ChatFormatting.GRAY));
                 }

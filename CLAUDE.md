@@ -155,7 +155,9 @@ The `meal/` package of Foodways. A meal has a host, which is Minecraft's own can
 The `stew/` package of Foodways, the only dish Foodways has itself (Benji's call: it belongs there and not in Baker's Bounty). It must work without the other mods.
 
 - `Stewing` turns a campfire and a cauldron used on it into `StewPotBlock`, one block, because a cauldron standing above a campfire is too high to look into. It extends `CampfireBlock` and is in `minecraft:campfires`, so lighting, dousing and meals work as at any campfire. An empty hand stirs as long as the stew needs it, and only then starts a meal.
-- `StewPotBlockEntity` holds water, up to 6 additions (each one portion for every bowl, the same one again is allowed) and stirs. `getProblemAdding` has the rules, for `StewClient`'s preview and the server both.
+- `StewPotBlockEntity` holds water, up to 6 additions (each one portion for every bowl, the same one again is allowed), stirs and simmering. Stirring comes first, then it simmers while the fire burns (`SIMMER_TICKS`), and only then it can be served. Its `tick` runs the same on both sides, as in the stone oven. `getProblemAdding` has the rules, for `StewClient`'s preview and the server both.
+- `StewItem.isSoup` tells soup from stew (Benji's rule): a stew has at least 4 additions and one of them is in the item tag `foodways:thickeners`, which any mod or datapack can add to. We add our flours. Things in `foodways:dissolves` leave no pieces. They are the same item, and `foodways:variety` makes a meal count them as different foods.
+- Dough balls cook as dumplings (Benji's idea): 2 for a full pot, as one addition. An item does that by implementing `Dumpling`, which is counted, not weighed. `Dish.Ingredient.mixedIn` keeps what is in the dough.
 - `StewItem.of` makes a bowl from a `Dish`: food values, name and look all follow from it. Anything a campfire can cook counts as cooked. A stew gives no effect.
 
 ### Client / Server Split
@@ -200,7 +202,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Ingredients in dough: up to 2, dropped into the well before kneading, vanilla items only. Starter doesn't count as one. No meat or fish. New plants wait for Benji | Implemented |
 | Foodways: ingredient data and flavors as taste | Implemented |
 | Weights: ingredients in grams, dough takes a weight, the rest is given back chopped | First version, to be judged by playing |
-| Stew in Foodways: cauldron on a campfire, water, up to 6 ingredients by weight, stirred by hand, served in bowls | First version, to be judged by playing |
+| Soup and stew in Foodways: cauldron on a campfire, water, up to 6 ingredients by weight, stirred by hand, simmered, served in bowls. A stew needs a thickener. Dough balls become dumplings | First version, to be judged by playing |
 | Meals: set food around an unlit candle and light it, or around a campfire and use it with an empty hand, eat in bites (when full, one bite of each food for half the effect time), effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
 | Chili in the plants mod: wild in savannas, bred toward your climate by planting the seeds of the best plants, picked 2 to 6 times. Size, form, color and spice are bred as well. Can be picked green | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |

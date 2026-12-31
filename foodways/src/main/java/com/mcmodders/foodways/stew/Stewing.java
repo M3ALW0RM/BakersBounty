@@ -1,5 +1,6 @@
 package com.mcmodders.foodways.stew;
 
+import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.FoodIngredient;
 import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.Weight;
@@ -28,15 +29,23 @@ public final class Stewing {
     private Stewing() {
     }
 
-    /** Whether this goes in a stew. Anything does that is weighed. */
+    /** Whether this goes in a stew. Anything does that is weighed, and dumplings. */
     public static boolean isIngredient(ItemStack stack) {
+        if (Dumpling.is(stack)) {
+            return true;
+        }
         FoodIngredient ingredient = FoodIngredient.get(stack);
         return ingredient != null && ingredient.gramsFor(1) > 0 && Weight.of(stack) > 0;
     }
 
+    /** What this is once it is in a stew. */
+    public static Dish.Ingredient toIngredient(ItemStack stack) {
+        return Dumpling.is(stack) ? ((Dumpling) stack.getItem()).getIngredient(stack) : Dish.Ingredient.of(stack);
+    }
+
     /** Whether there is a stew here that an empty hand would stir further. */
     public static boolean needsStirring(BlockGetter level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof StewPotBlockEntity pot && pot.isCooking();
+        return level.getBlockEntity(pos) instanceof StewPotBlockEntity pot && pot.takesStirring();
     }
 
     /** Whether the held item would go on the campfire here. */

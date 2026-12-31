@@ -106,6 +106,12 @@ public class Foodways {
     /** Ingredients that nobody would call chopped, such as honey. */
     public static final TagKey<Item> NOT_CHOPPED = TagKey.create(Registries.ITEM, id("not_chopped"));
 
+    /** What can turn a full soup into a stew. Any mod or datapack can add to it. */
+    public static final TagKey<Item> THICKENERS = TagKey.create(Registries.ITEM, id("thickeners"));
+
+    /** These leave no pieces in a stew. */
+    public static final TagKey<Item> DISSOLVES = TagKey.create(Registries.ITEM, id("dissolves"));
+
     /** Foods that make a meal a hot supper. */
     public static final TagKey<Item> HOT_FOODS = TagKey.create(Registries.ITEM, id("hot_foods"));
 

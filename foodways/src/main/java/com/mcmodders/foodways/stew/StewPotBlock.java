@@ -77,7 +77,7 @@ public class StewPotBlock extends CampfireBlock {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? createTickerHelper(type, Foodways.STEW_POT_ENTITY.get(), (l, p, s, pot) -> pot.animate()) : null;
+        return createTickerHelper(type, Foodways.STEW_POT_ENTITY.get(), (l, p, s, pot) -> pot.tick());
     }
 
     @Override
@@ -143,7 +143,7 @@ public class StewPotBlock extends CampfireBlock {
             return;
         }
         double y = pos.getY() + pot.getSurface() + 0.02;
-        // They are the color of water, so they stop once it is stew
+        // They are the color of water. The renderer draws the ones in stew
         for (int i = 0; i < 2 && pot.getStirs() == 0; i++) {
             level.addParticle(ParticleTypes.BUBBLE_POP, pos.getX() + 0.2 + random.nextDouble() * 0.6, y,
                     pos.getZ() + 0.2 + random.nextDouble() * 0.6, 0, 0.01, 0);
@@ -152,7 +152,7 @@ public class StewPotBlock extends CampfireBlock {
             level.addParticle(ParticleTypes.WHITE_SMOKE, pos.getX() + 0.3 + random.nextDouble() * 0.4, y + 0.1,
                     pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.02, 0);
         }
-        if (random.nextInt(8) == 0) {
+        if (random.nextInt(pot.isStirred() && !pot.isReady() ? 3 : 8) == 0) {
             level.playLocalSound(pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.5F, 0.6F + random.nextFloat() * 0.3F, false);
         }
     }

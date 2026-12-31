@@ -5,5 +5,13 @@
     "layer1": "foodways:item/stew_liquid",
     "layer2": "foodways:item/stew_pieces_1",
     "layer3": "foodways:item/stew_pieces_2"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "foodways:soup": 1
+      },
+      "model": "foodways:item/soup"
+    }
+  ]
 }
