@@ -59,7 +59,7 @@ public record MealReading(MealKind kind, int foods, int eaters, boolean snack) {
         if (dish != null) {
             for (Item item : dish.items()) {
                 FoodIngredient ingredient = FoodIngredient.get(item);
-                if (ingredient != null && ingredient.part() != Part.BASE) {
+                if (ingredient == null || ingredient.part() != Part.BASE) {
                     additions.add(item);
                 }
             }

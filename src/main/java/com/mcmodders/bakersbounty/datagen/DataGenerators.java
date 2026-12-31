@@ -2,9 +2,11 @@ package com.mcmodders.bakersbounty.datagen;
 
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.blockentities.StoneOvenBlockEntity;
+import com.mcmodders.bakersbounty.dough.Grain;
 import com.mcmodders.bakersbounty.items.BreadItem;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModItems;
+import com.mcmodders.foodways.Foodways;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
@@ -64,6 +66,10 @@ public class DataGenerators {
             protected void addTags(HolderLookup.Provider registries) {
                 ModItems.ITEMS.getEntries().stream().map(DeferredHolder::get).filter(BreadItem.class::isInstance)
                         .forEach(tag(Tags.Items.FOODS_BREAD)::add);
+                for (Grain grain : Grain.values()) {
+                    tag(Foodways.THICKENERS).add(grain.getFlour());
+                    tag(Foodways.DISSOLVES).add(grain.getFlour());
+                }
                 tag(StoneOvenBlockEntity.FUEL).addTags(ItemTags.LOGS_THAT_BURN, ItemTags.COALS);
             }
         });

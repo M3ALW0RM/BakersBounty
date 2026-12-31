@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/bowl",
+    "layer1": "foodways:item/stew_liquid",
+    "layer2": "foodways:item/stew_pieces_1"
+  }
+}

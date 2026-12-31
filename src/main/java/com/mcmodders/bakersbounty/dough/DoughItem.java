@@ -4,10 +4,15 @@ import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModDataComponents;
 import com.mcmodders.bakersbounty.registry.ModItems;
+import com.mcmodders.foodways.Dish;
+import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.InDish;
+import com.mcmodders.foodways.stew.Dumpling;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -25,15 +30,19 @@ import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Raw dough. Holding use on it opens the shaping wheel (see ShapingWheelScreen), which can also reshape
- * dough that already has a shape. Shaped dough with starter in it is set down on a block to rise.
+ * dough that already has a shape. Balls also cook as dumplings in a stew. Shaped dough with starter in it is set down on a block to rise.
  */
-public class DoughItem extends Item {
+public class DoughItem extends Item implements Dumpling {
 
     /** How long use must be held before the wheel opens. A shorter tap does nothing. */
     public static final int HOLD_TICKS = 5;
+
+    /** Our dough pictures are about this color before the grains tint them. */
+    private static final int DUMPLING_COLOR = 0xFFEBE1AD;
 
     private final Grind grind;
     private final DoughShape shape;
@@ -76,6 +85,19 @@ public class DoughItem extends Item {
             case LONG_LOAF -> (gritty ? ModItems.GRITTY_LONG_LOAF_DOUGH : ModItems.COARSE_LONG_LOAF_DOUGH).get();
             case BUN -> (gritty ? ModItems.GRITTY_BUN_DOUGH : ModItems.COARSE_BUN_DOUGH).get();
         };
+    }
+
+    @Override
+    public boolean isDumpling(ItemStack stack) {
+        return shape == DoughShape.BALL;
+    }
+
+    /** The grind makes no difference in a stew. */
+    @Override
+    public Dish.Ingredient getIngredient(ItemStack stack) {
+        return new Dish.Ingredient(ModItems.GRITTY_DOUGH_BALL.getId(),
+                Optional.of(new InDish(0, Optional.empty(), FastColor.ARGB32.multiply(DUMPLING_COLOR, Blend.of(stack).getColor()) & 0xFFFFFF)), Optional.empty(),
+                DoughTraits.getAdditions(stack.get(Foodways.DISH)));
     }
 
     @Override
@@ -128,6 +150,9 @@ public class DoughItem extends Item {
         tooltip.add((shape == DoughShape.BALL
                 ? Component.translatable("tooltip.bakersbounty.dough.shape", Component.keybind("key.use"))
                 : shape.getBakingPlace().copy()).withStyle(ChatFormatting.GRAY));
+        if (shape == DoughShape.BALL) {
+            tooltip.add(Component.translatable("tooltip.bakersbounty.dough.dumpling").withStyle(ChatFormatting.GRAY));
+        }
         tooltip.add(DoughTraits.describeFlour(grind, Blend.of(stack)).copy().withStyle(ChatFormatting.GRAY));
         Rise rise = Rise.of(stack);
         if (rise != null) {

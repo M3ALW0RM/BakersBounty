@@ -2,7 +2,7 @@
   "values": {
     "bakersbounty:einkorn_flour": {
       "part": "base",
-      "weight": 0
+      "weight": 10
     },
     "bakersbounty:starter": {
       "flavor": "sour",
@@ -11,7 +11,7 @@
     },
     "bakersbounty:wheat_flour": {
       "part": "base",
-      "weight": 0
+      "weight": 10
     }
   }
 }
