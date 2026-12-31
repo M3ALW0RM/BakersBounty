@@ -6,6 +6,7 @@ import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.Part;
 import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.kithplants.KithPlants;
+import com.mcmodders.kithplants.RoastingRecipe;
 import com.mcmodders.kithplants.TakeApartRecipe;
 import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliPart;
@@ -25,6 +26,7 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.tags.BiomeTagsProvider;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -38,6 +40,8 @@ import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
@@ -157,6 +161,11 @@ public class PlantsData {
                         .requires(KithPlants.GARLIC_BULB)
                         .unlockedBy("has_garlic_bulb", has(KithPlants.GARLIC_BULB))
                         .save(TakeApartRecipe.wrap(recipes));
+                // The serializer here only picks the page of the recipe book
+                SimpleCookingRecipeBuilder.generic(Ingredient.of(KithPlants.GARLIC_BULB), RecipeCategory.FOOD, KithPlants.GARLIC_ROASTED_BULB,
+                                0, KithPlants.CAMPFIRE_TIME, RecipeSerializer.CAMPFIRE_COOKING_RECIPE, RoastingRecipe::new)
+                        .unlockedBy("has_garlic_bulb", has(KithPlants.GARLIC_BULB))
+                        .save(recipes);
                 ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, KithPlants.GARLIC_ROASTED_CLOVE, GarlicLooks.bredCloves(Looks.WILD))
                         .requires(KithPlants.GARLIC_ROASTED_BULB)
                         .unlockedBy("has_garlic_roasted_bulb", has(KithPlants.GARLIC_ROASTED_BULB))
