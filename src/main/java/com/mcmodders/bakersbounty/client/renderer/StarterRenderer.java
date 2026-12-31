@@ -30,10 +30,10 @@ public class StarterRenderer implements BlockEntityRenderer<StarterBlockEntity> 
     private static final int[] SPOTS = {4, 0, 5, 6, 2, 7, 3, 8, 1};
     private static final int SPOTS_ACROSS = 3;
     private static final float SPOT = INSIDE / SPOTS_ACROSS;
-    private static final int MIN_GROW_TICKS = 60;
-    private static final int MORE_GROW_TICKS = 70;
-    private static final int POP_TICKS = 7;
-    private static final int REST_TICKS = 12;
+    private static final int MIN_GROW_TICKS = 160;
+    private static final int MORE_GROW_TICKS = 160;
+    private static final int POP_TICKS = 10;
+    private static final int REST_TICKS = 30;
 
     public StarterRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -62,8 +62,10 @@ public class StarterRenderer implements BlockEntityRenderer<StarterBlockEntity> 
             boxes.color = quiet ? QUIET_COLOR : FastColor.ARGB32.lerp(lively, MIXED_COLOR, LIVELY_COLOR);
             fill(boxes, surface);
             float time = (bowl.getLevel().getGameTime() % 24000) + partialTick;
-            for (int i = 0; i < Math.round(lively * SPOTS.length); i++) {
-                bubble(boxes, i, time, surface);
+            float bubbles = lively * SPOTS.length;
+            for (int i = 0; i < bubbles; i++) {
+                // The newest one starts out small, so that none appears out of nowhere
+                bubble(boxes, i, time, surface, Math.min(bubbles - i, 1));
             }
         }
         boxes.color = Boxes.WHITE;
@@ -75,7 +77,7 @@ public class StarterRenderer implements BlockEntityRenderer<StarterBlockEntity> 
     }
 
     /** Swells up slowly, pops, and after a moment another one of a different size comes up nearby. */
-    private static void bubble(Boxes boxes, int number, float time, float surface) {
+    private static void bubble(Boxes boxes, int number, float time, float surface, float scale) {
         float growTicks = MIN_GROW_TICKS + MORE_GROW_TICKS * Boxes.random(number + 50);
         float allTicks = growTicks + POP_TICKS + REST_TICKS;
         float turns = time / allTicks + Boxes.random(number);
@@ -85,7 +87,7 @@ public class StarterRenderer implements BlockEntityRenderer<StarterBlockEntity> 
         }
         int seed = number * 31 + Mth.floor(turns) % 100;
         // More small ones than big ones
-        float size = Mth.lerp(Mth.square(Boxes.random(seed)), 0.45F, 0.95F) * SPOT;
+        float size = Mth.lerp(Mth.square(Boxes.random(seed)), 0.45F, 0.95F) * SPOT * scale;
         int spot = SPOTS[number];
         float x = middleOf(spot % SPOTS_ACROSS) + (Boxes.random(seed + 7) * 2 - 1) * (SPOT - size);
         float z = middleOf(spot / SPOTS_ACROSS) + (Boxes.random(seed + 13) * 2 - 1) * (SPOT - size);

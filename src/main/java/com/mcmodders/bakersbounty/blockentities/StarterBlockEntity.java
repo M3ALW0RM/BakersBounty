@@ -63,17 +63,17 @@ public class StarterBlockEntity extends BlockEntity {
         return 1 - (float) waterUsed / WaterBowlItem.USES;
     }
 
-    /** How much it bubbles, from 0 to 1. */
+    /** How much it bubbles, from 0 to 1. Very little at first, then more and more until it is ready or full. */
     public float getLiveliness() {
         if (starter == null) {
             return 0;
         }
         return switch (starter.getStage()) {
             case MIXED, QUIET -> 0;
-            case FIRST_BUBBLES -> Mth.lerp(2F * starter.catching() / Starter.DAY, 0.7F, 0.1F);
-            case HUNGRY -> 0.4F;
-            case FULL -> 0.8F;
-            case GROWING -> 1;
+            case FIRST_BUBBLES -> Mth.lerp(Mth.square(1 - 2F * starter.catching() / Starter.DAY), 0.1F, 1);
+            case HUNGRY -> 0.15F;
+            case GROWING -> Mth.lerp(Mth.square(starter.getFullness()), 0.15F, 1);
+            case FULL -> 1;
         };
     }
 
