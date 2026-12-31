@@ -21,7 +21,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import org.jetbrains.annotations.Nullable;
 
-/** A shapeless recipe that takes a harvest apart into what can be planted, which is of the strain that the harvest grew on. */
+/** A shapeless recipe that takes a harvest apart into seeds or cloves, which are of the strain that the harvest grew on. */
 public class TakeApartRecipe extends ShapelessRecipe {
 
     public TakeApartRecipe(ShapelessRecipe base) {

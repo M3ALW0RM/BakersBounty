@@ -1,10 +1,16 @@
 package com.mcmodders.kithplants.garlic;
 
 import com.mcmodders.foodways.Flavor;
+import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.InDish;
 import com.mcmodders.foodways.breeding.Looks;
+import com.mcmodders.kithplants.KithPlants;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FastColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
 
@@ -41,6 +47,11 @@ public final class GarlicLooks {
     /** Whatever the skin, garlic is pale inside. */
     private static final int FLESH = 0xF3E8C4;
 
+    /** What roasting turns the skin and the inside toward. */
+    private static final int ROASTED = 0xFFA8692E;
+    private static final float ROASTED_SHARE = 0.55F;
+    private static final int ROASTED_FLESH = 0xC98F45;
+
     /** From the wild one, which is strong, to mild. */
     private static final int[] DOTS = {3, 2, 1};
     private static final String[] STRENGTH_NAMES = {"strong", "medium", "mild"};
@@ -62,8 +73,9 @@ public final class GarlicLooks {
         return looks.color() % SKINS.length;
     }
 
-    private static int strength(Looks looks) {
-        return Math.min(looks.taste(), DOTS.length - 1);
+    /** Roasting takes a step off, but never all of it (Benji's rule). */
+    private static int strength(Looks looks, boolean roasted) {
+        return Math.min(looks.taste() + (roasted ? 1 : 0), DOTS.length - 1);
     }
 
     /** Grams of one clove. */
@@ -95,10 +107,24 @@ public final class GarlicLooks {
         return FILLING_TIMES[size(looks)] * FILLING_TIMES_BY_CLOVES[form(looks)];
     }
 
-    /** Mild garlic is a little sweet. */
-    public static InDish inDish(Looks looks) {
-        int dots = DOTS[strength(looks)];
-        return new InDish(dots, dots == 1 ? Optional.of(Flavor.SWEET) : Optional.empty(), FLESH);
+    /** Mild garlic is a little sweet, and so is any that is roasted. */
+    public static InDish inDish(Looks looks, boolean roasted) {
+        int dots = DOTS[strength(looks, roasted)];
+        return new InDish(dots, roasted || dots == 1 ? Optional.of(Flavor.SWEET) : Optional.empty(), roasted ? ROASTED_FLESH : FLESH);
+    }
+
+    /** Everything about a clove follows from its strain. This writes it down for recipes. */
+    static void applyTo(ItemStack clove, boolean roasted) {
+        Looks looks = clove.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks();
+        int weight = weight(looks);
+        clove.set(Foodways.WEIGHT, weight);
+        clove.set(DataComponents.MAX_STACK_SIZE, Math.min(Item.DEFAULT_MAX_STACK_SIZE, KithPlants.MAX_STACK_WEIGHT / weight));
+        clove.set(Foodways.IN_DISH, inDish(looks, roasted));
+    }
+
+    /** What a color of the skin looks like after so much roasting, from 0 to 1. */
+    public static int roast(int color, float roasted) {
+        return FastColor.ARGB32.lerp(roasted * ROASTED_SHARE, color, ROASTED);
     }
 
     /** Opaque ARGB. */
@@ -116,10 +142,10 @@ public final class GarlicLooks {
     }
 
     /** Such as "Small cloves, 4 to a bulb, streaked white, strong". */
-    static Component describe(Looks looks) {
+    static Component describe(Looks looks, boolean roasted) {
         Component skin = name("skin", SKIN_NAMES[skin(looks)]);
         return Component.translatable("garlic.kithplants", name("size", SIZE_NAMES[size(looks)]), bredCloves(looks),
-                isStreaked(looks) ? Component.translatable("garlic.kithplants.streaked", skin) : skin, name("strength", STRENGTH_NAMES[strength(looks)])).withStyle(ChatFormatting.GRAY);
+                isStreaked(looks) ? Component.translatable("garlic.kithplants.streaked", skin) : skin, name("strength", STRENGTH_NAMES[strength(looks, roasted)])).withStyle(ChatFormatting.GRAY);
     }
 
     private static Component name(String trait, String value) {

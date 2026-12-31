@@ -64,6 +64,7 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - `Looks.pattern` is on top of the color, and only garlic has any: streaked skin.
 - Crowding is only `GarlicPlant.crowd` and `GarlicLooks.BY_CROWD`. `GarlicLooks.cloves` turns strain, climate and crowd into the cloves in a bulb, which the model, the text and the harvest all use. A bulb keeps only its strain and that number (`kithplants:cloves`).
 - The clove is the ingredient, not the bulb, so every clove is either cooked or planted. `TakeApartRecipe` splits bulbs and opens chilies.
+- Only whole bulbs roast, in the stone oven (Benji's call). `garlic_roasted_clove` is an ingredient of its own: sweet, and one step less strong, but never below one (`GarlicLooks.strength`). Benji may want to squeeze it into sauces or pastes later.
 - `PlantModel` is the base for plants drawn from parts.
 
 ### Entry Points
@@ -152,6 +153,8 @@ A loaf needs starter (`DoughShaping.needsStarter`), so loaf dough has the `risen
 
 `StoneOvenBlockEntity` holds the fuel, the heat and up to four things on the floor (`Loaf`). Its `tick` runs the same on both sides, so browning is smooth without updates; the server syncs whenever something happens. `StoneOvenBlock` turns world positions into oven positions (mouth at -z, fire at +z) and has a hollow shape, so the player can aim at what is inside. What bakes is the recipe type `bakersbounty:oven_baking` (`OvenBakingRecipe`), whose time is until golden by a hot fire.
 
+Anything else goes in by implementing `Roastable` from Foodways, so that the oven knows no other mod. It is raw until bread would be golden and then stays the same. `RoastRenderer.register` lets its mod draw it in there. Check `Loaf.isRoast` before `getDoughItem`.
+
 `Bake` is how far bread is baked: soft, golden or crusty. Golden is plain bread. The others are in `foodways:variety`, together with how far the bread has risen, which is what makes a meal count them as different foods. Baking color changes no food values. Bread in the oven never burns or gets lost.
 
 `Breads` and `Boxes` draw dough and bread for every renderer. A food with `foodways:slices` is cut at the table, and `SettingRenderer.register` lets a mod draw its food in 3D there.
@@ -217,7 +220,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Soup and stew in Foodways: cauldron on a campfire, water, up to 6 ingredients by weight, stirred by hand, simmered, served in bowls. A stew needs a thickener. Dough balls become dumplings | First version, to be judged by playing |
 | Meals: set food around an unlit candle and light it, or around a campfire and use it with an empty hand, eat in bites (when full, one bite of each food for half the effect time), effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
 | Chili in Plant Plenitude: wild in savannas, bred toward your climate by planting the seeds of the best plants, picked 2 to 6 times. Size, form, color and spice are bred as well. Can be picked green | First version, to be judged by playing |
-| Garlic in Plant Plenitude: wild in forests and meadows, 1 to 3 to a block, pulled up in three tugs, cloves copy and seeds vary, crowding makes smaller bulbs. Scapes to cut, streaked skins, and plants left in the ground come back | First version, to be judged by playing |
+| Garlic in Plant Plenitude: wild in forests and meadows, 1 to 3 to a block, pulled up in three tugs, cloves copy and seeds vary, crowding makes smaller bulbs. Scapes to cut, streaked skins, and plants left in the ground come back. Whole bulbs roast in the stone oven | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |

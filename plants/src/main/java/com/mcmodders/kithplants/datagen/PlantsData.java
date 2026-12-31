@@ -121,6 +121,7 @@ public class PlantsData {
             protected void addTags(HolderLookup.Provider lookup) {
                 // Not for villagers: they plant without reading the strain
                 tag(Tags.Items.SEEDS).add(KithPlants.CHILI_SEEDS.get(), KithPlants.GARLIC_SEEDS.get());
+                tag(Foodways.NOT_PLANTABLE).add(KithPlants.GARLIC_ROASTED_BULB.get(), KithPlants.GARLIC_ROASTED_CLOVE.get());
                 tag(Tags.Items.CROPS).add(KithPlants.CHILI.get(), KithPlants.GARLIC_BULB.get());
                 tag(Tags.Items.FOODS_VEGETABLE).add(KithPlants.CHILI.get(), KithPlants.GARLIC_SCAPE.get());
             }
@@ -131,12 +132,15 @@ public class PlantsData {
                 builder(Foodways.INGREDIENT)
                         .add(KithPlants.CHILI, FoodIngredient.of(Part.ACCENT, Flavor.SPICY, 2, 10), false)
                         .add(KithPlants.GARLIC_CLOVE, FoodIngredient.of(Part.ACCENT, Flavor.SPICY, 2, 5), false)
+                        .add(KithPlants.GARLIC_ROASTED_CLOVE, FoodIngredient.of(Part.ACCENT, Flavor.SPICY, Flavor.SWEET, 5), false)
                         .add(KithPlants.GARLIC_SCAPE, FoodIngredient.of(Part.SIDE, Flavor.SPICY, 1, 20), false);
                 builder(NeoForgeDataMaps.COMPOSTABLES)
                         .add(KithPlants.CHILI, new Compostable(0.65F), false)
                         .add(KithPlants.CHILI_SEEDS, new Compostable(0.3F), false)
                         .add(KithPlants.GARLIC_BULB, new Compostable(0.65F), false)
                         .add(KithPlants.GARLIC_CLOVE, new Compostable(0.3F), false)
+                        .add(KithPlants.GARLIC_ROASTED_BULB, new Compostable(0.65F), false)
+                        .add(KithPlants.GARLIC_ROASTED_CLOVE, new Compostable(0.3F), false)
                         .add(KithPlants.GARLIC_SEEDS, new Compostable(0.3F), false)
                         .add(KithPlants.GARLIC_SCAPE, new Compostable(0.3F), false);
             }
@@ -152,6 +156,10 @@ public class PlantsData {
                 ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, KithPlants.GARLIC_CLOVE, GarlicLooks.bredCloves(Looks.WILD))
                         .requires(KithPlants.GARLIC_BULB)
                         .unlockedBy("has_garlic_bulb", has(KithPlants.GARLIC_BULB))
+                        .save(TakeApartRecipe.wrap(recipes));
+                ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, KithPlants.GARLIC_ROASTED_CLOVE, GarlicLooks.bredCloves(Looks.WILD))
+                        .requires(KithPlants.GARLIC_ROASTED_BULB)
+                        .unlockedBy("has_garlic_roasted_bulb", has(KithPlants.GARLIC_ROASTED_BULB))
                         .save(TakeApartRecipe.wrap(recipes));
             }
         });

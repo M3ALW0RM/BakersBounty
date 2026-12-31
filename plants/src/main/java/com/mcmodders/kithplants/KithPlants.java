@@ -12,6 +12,7 @@ import com.mcmodders.kithplants.garlic.GarlicBlockEntity;
 import com.mcmodders.kithplants.garlic.GarlicBulbItem;
 import com.mcmodders.kithplants.garlic.GarlicLooks;
 import com.mcmodders.kithplants.garlic.GarlicPlantingItem;
+import com.mcmodders.kithplants.garlic.RoastedCloveItem;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -93,14 +94,22 @@ public class KithPlants {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GarlicBlockEntity>> GARLIC_PLANT_ENTITY =
             BLOCK_ENTITIES.register("garlic_plant", () -> BlockEntityType.Builder.of(GarlicBlockEntity::new, GARLIC_PLANT.get()).build(null));
 
-    public static final DeferredItem<Item> GARLIC_BULB = ITEMS.register("garlic_bulb", () -> new GarlicBulbItem(new Item.Properties()
+    public static final DeferredItem<Item> GARLIC_BULB = ITEMS.register("garlic_bulb", () -> new GarlicBulbItem(false, new Item.Properties()
             .component(Foodways.STRAIN, GarlicBlock.WILD)
             .component(CLOVES, GarlicLooks.bredCloves(Looks.WILD))));
     public static final DeferredItem<Item> GARLIC_CLOVE = ITEMS.register("garlic_clove", () -> new GarlicPlantingItem(
             GARLIC_PLANT.get(), false, new Item.Properties()
             .component(Foodways.STRAIN, GarlicBlock.WILD)
             .component(Foodways.WEIGHT, GarlicLooks.weight(Looks.WILD))
-            .component(Foodways.IN_DISH, GarlicLooks.inDish(Looks.WILD))));
+            .component(Foodways.IN_DISH, GarlicLooks.inDish(Looks.WILD, false))));
+    public static final DeferredItem<Item> GARLIC_ROASTED_BULB = ITEMS.register("garlic_roasted_bulb", () -> new GarlicBulbItem(true, new Item.Properties()
+            .component(Foodways.STRAIN, GarlicBlock.WILD)
+            .component(CLOVES, GarlicLooks.bredCloves(Looks.WILD))));
+    public static final DeferredItem<Item> GARLIC_ROASTED_CLOVE = ITEMS.register("garlic_roasted_clove", () -> new RoastedCloveItem(new Item.Properties()
+            .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.6F).fast().build())
+            .component(Foodways.STRAIN, GarlicBlock.WILD)
+            .component(Foodways.WEIGHT, GarlicLooks.weight(Looks.WILD))
+            .component(Foodways.IN_DISH, GarlicLooks.inDish(Looks.WILD, true))));
     public static final DeferredItem<Item> GARLIC_SEEDS = ITEMS.register("garlic_seeds", () -> new GarlicPlantingItem(
             GARLIC_PLANT.get(), true, new Item.Properties().component(Foodways.STRAIN, GarlicBlock.WILD)));
     /** The same from every plant: it says nothing about a strain that hasn't made a bulb yet, and they all stack. */
@@ -118,6 +127,8 @@ public class KithPlants {
                     output.accept(GARLIC_CLOVE);
                     output.accept(GARLIC_SEEDS);
                     output.accept(GARLIC_SCAPE);
+                    output.accept(GARLIC_ROASTED_BULB);
+                    output.accept(GARLIC_ROASTED_CLOVE);
                 }).build());
     }
 

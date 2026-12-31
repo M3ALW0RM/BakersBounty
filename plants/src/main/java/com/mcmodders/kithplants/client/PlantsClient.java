@@ -2,6 +2,7 @@ package com.mcmodders.kithplants.client;
 
 import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.breeding.Looks;
+import com.mcmodders.foodways.client.RoastRenderer;
 import com.mcmodders.kithplants.KithPlants;
 import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliBlockEntity;
@@ -50,10 +51,11 @@ public class PlantsClient {
         event.enqueueWork(() -> {
             ItemProperties.register(KithPlants.CHILI.get(), KithPlants.id("looks"),
                     (stack, level, entity, seed) -> getIcon(stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks()));
-            for (ItemLike garlic : List.of(KithPlants.GARLIC_BULB, KithPlants.GARLIC_CLOVE)) {
+            for (ItemLike garlic : List.of(KithPlants.GARLIC_BULB, KithPlants.GARLIC_CLOVE, KithPlants.GARLIC_ROASTED_BULB, KithPlants.GARLIC_ROASTED_CLOVE)) {
                 ItemProperties.register(garlic.asItem(), KithPlants.id("looks"),
                         (stack, level, entity, seed) -> getGarlicIcon(stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks()));
             }
+            RoastRenderer.register(KithPlants.GARLIC_BULB.get(), GarlicModel::renderRoast);
         });
     }
 
@@ -125,11 +127,12 @@ public class PlantsClient {
         event.register((stack, layer) -> layer == 0 ? ChiliLooks.itemColor(stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks(), ChiliItem.isGreen(stack)) : WHITE, KithPlants.CHILI);
         event.register((stack, layer) -> {
             Looks looks = stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks();
+            float roasted = stack.is(KithPlants.GARLIC_ROASTED_BULB) || stack.is(KithPlants.GARLIC_ROASTED_CLOVE) ? 1 : 0;
             return switch (layer) {
-                case 0 -> GarlicLooks.skinColor(looks);
-                case GARLIC_STREAKS -> GarlicLooks.streakColor(looks);
+                case 0 -> GarlicLooks.roast(GarlicLooks.skinColor(looks), roasted);
+                case GARLIC_STREAKS -> GarlicLooks.roast(GarlicLooks.streakColor(looks), roasted);
                 default -> WHITE;
             };
-        }, KithPlants.GARLIC_BULB, KithPlants.GARLIC_CLOVE);
+        }, KithPlants.GARLIC_BULB, KithPlants.GARLIC_CLOVE, KithPlants.GARLIC_ROASTED_BULB, KithPlants.GARLIC_ROASTED_CLOVE);
     }
 }

@@ -49,7 +49,7 @@ public class FoodTooltips {
                     .withStyle(ChatFormatting.GRAY));
         }
         Strain strain = stack.get(Foodways.STRAIN);
-        if (strain != null && !(stack.getItem() instanceof ChoppedItem)) {
+        if (strain != null && !(stack.getItem() instanceof ChoppedItem) && !stack.is(Foodways.NOT_PLANTABLE)) {
             lines.add(Component.translatable("climate.foodways.suits", strain.suits().describe()).withStyle(ChatFormatting.GRAY));
             Player player = event.getEntity();
             if (player != null) {

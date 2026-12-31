@@ -1,15 +1,27 @@
 package com.mcmodders.kithplants.client;
 
+import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.breeding.Looks;
+import com.mcmodders.kithplants.KithPlants;
+import com.mcmodders.kithplants.garlic.GarlicBlock;
 import com.mcmodders.kithplants.garlic.GarlicBlockEntity;
 import com.mcmodders.kithplants.garlic.GarlicLooks;
 import com.mcmodders.kithplants.garlic.GarlicPlant;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
@@ -38,6 +50,9 @@ public class GarlicModel extends PlantModel {
     private static final float LIFT_PER_TUG = 1.2F;
     private static final float SMALLER_PER_STEP_OFF = 0.08F;
     private static final int MOST_STEPS_OFF = 5;
+    /** How far the roots are below the ground, in pixels. */
+    private static final float ROOTS = 3.3F;
+    private static final float ROAST_SIZE = 0.75F;
 
     GarlicModel(BakedModel original, Map<ModelResourceLocation, BakedModel> models) {
         super(original, models, FOLDER);
@@ -66,9 +81,9 @@ public class GarlicModel extends PlantModel {
                     .rotateY(angle);
             add(quads, getLeaves(plant.age()), scaled(standing, height), random, tint);
             if (plant.age() >= GarlicPlant.RIPE) {
-                add(quads, "bulb", scaled(standing, getBulbSize(plant)), random, tint);
+                add(quads, "bulb", scaled(standing, getBulbSize(plant.looks(), plant.cloves())), random, tint);
                 if (GarlicLooks.isStreaked(plant.looks())) {
-                    add(quads, "bulb_streaks", scaled(standing, getBulbSize(plant)), random, tint);
+                    add(quads, "bulb_streaks", scaled(standing, getBulbSize(plant.looks(), plant.cloves())), random, tint);
                 }
             }
             if (plant.age() >= GarlicPlant.IN_SCAPE && !plant.cut()) {
@@ -97,8 +112,32 @@ public class GarlicModel extends PlantModel {
         };
     }
 
+    /** A whole bulb in an oven, which browns as it roasts. */
+    static void renderRoast(ItemStack bulb, float roasted, PoseStack pose, MultiBufferSource buffers, int light) {
+        Looks looks = bulb.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks();
+        float brown = Math.min(roasted, 1);
+        float size = ROAST_SIZE * getBulbSize(looks, bulb.getOrDefault(KithPlants.CLOVES, GarlicLooks.bredCloves(looks)));
+        VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
+        pose.pushPose();
+        pose.scale(size, size, size);
+        pose.translate(-0.5F, ROOTS / 16, -0.5F);
+        for (String part : GarlicLooks.isStreaked(looks) ? List.of("bulb", "bulb_streaks") : List.of("bulb")) {
+            BakedModel model = Minecraft.getInstance().getModelManager().getModel(part(FOLDER, part));
+            for (BakedQuad quad : model.getQuads(null, null, RandomSource.create(), ModelData.EMPTY, null)) {
+                int color = switch (quad.getTintIndex()) {
+                    case SKIN_TINT -> GarlicLooks.roast(GarlicLooks.skinColor(looks), brown);
+                    case STREAK_TINT -> GarlicLooks.roast(GarlicLooks.streakColor(looks), brown);
+                    default -> 0xFFFFFFFF;
+                };
+                buffer.putBulkData(pose.last(), quad, FastColor.ARGB32.red(color) / 255F, FastColor.ARGB32.green(color) / 255F,
+                        FastColor.ARGB32.blue(color) / 255F, 1, light, OverlayTexture.NO_OVERLAY);
+            }
+        }
+        pose.popPose();
+    }
+
     /** By how big its cloves are and how many there are. */
-    private static float getBulbSize(GarlicBlockEntity.Shown plant) {
-        return (0.7F + 0.15F * GarlicLooks.size(plant.looks())) * (0.75F + 0.04F * plant.cloves());
+    private static float getBulbSize(Looks looks, int cloves) {
+        return (0.7F + 0.15F * GarlicLooks.size(looks)) * (0.75F + 0.04F * cloves);
     }
 }

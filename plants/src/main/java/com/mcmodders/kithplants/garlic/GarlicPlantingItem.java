@@ -1,11 +1,9 @@
 package com.mcmodders.kithplants.garlic;
 
 import com.mcmodders.foodways.Foodways;
-import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.foodways.breeding.Strain;
 import com.mcmodders.kithplants.KithPlants;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -86,14 +84,10 @@ public class GarlicPlantingItem extends ItemNameBlockItem {
         describe(stack);
     }
 
-    /** Everything about a clove follows from its strain. This writes it down for recipes. Seeds aren't cooked. */
+    /** Seeds aren't cooked. */
     private static void describe(ItemStack stack) {
         if (stack.is(KithPlants.GARLIC_CLOVE)) {
-            Looks looks = stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks();
-            int weight = GarlicLooks.weight(looks);
-            stack.set(Foodways.WEIGHT, weight);
-            stack.set(DataComponents.MAX_STACK_SIZE, Math.min(DEFAULT_MAX_STACK_SIZE, KithPlants.MAX_STACK_WEIGHT / weight));
-            stack.set(Foodways.IN_DISH, GarlicLooks.inDish(looks));
+            GarlicLooks.applyTo(stack, false);
         }
     }
 
@@ -107,6 +101,6 @@ public class GarlicPlantingItem extends ItemNameBlockItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
-        lines.add(GarlicLooks.describe(stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks()));
+        lines.add(GarlicLooks.describe(stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks(), false));
     }
 }
