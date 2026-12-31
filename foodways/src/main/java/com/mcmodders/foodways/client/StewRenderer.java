@@ -42,9 +42,15 @@ public class StewRenderer implements BlockEntityRenderer<StewPotBlockEntity> {
     private static final float PIXEL = 1 / 16F;
     private static final float POT_RADIUS = 6 * PIXEL;
     private static final float BOWL_RADIUS = 2.2F;
+    private static final float BOWL_CORNER = 1.6F;
     private static final int WATER_ALPHA = 0xC0;
     /** Stirs until no water shows any more. */
     private static final float STIRS_UNTIL_THICK = 4;
+    /** Of one ingredient, floating in the pot. */
+    private static final int MAX_PIECES = 5;
+    private static final float HEIGHT_STEP = 0.03F * PIXEL;
+    /** The pieces in a bowl each have a place in a grid this wide. */
+    private static final int BOWL_PLACES = 4;
     private static final float DROP_TICKS = 6;
     private static final float DROP_HEIGHT = 0.6F;
 
@@ -78,12 +84,12 @@ public class StewRenderer implements BlockEntityRenderer<StewPotBlockEntity> {
         VertexConsumer liquid = buffers.getBuffer(Sheets.translucentCullBlockSheet());
         if (thick < 1) {
             int color = BiomeColors.getAverageWaterColor(level, pot.getBlockPos());
-            drawSurface(pose, liquid, light, sprite(WATER), FastColor.ARGB32.color(WATER_ALPHA, color), POT_RADIUS, POT_RADIUS, 0, 0);
+            drawSurface(pose, liquid, light, sprite(WATER), FastColor.ARGB32.color(WATER_ALPHA, color), -POT_RADIUS, -POT_RADIUS, POT_RADIUS, POT_RADIUS, 0, 0);
         }
         int stirredIn = Math.min(Mth.ceil((float) pot.getStirs() / StewPotBlockEntity.STIRS_PER_ADDITION), cooked.size());
         if (stirredIn > 0) {
             int color = IngredientColors.blend(cooked.subList(0, stirredIn));
-            drawSurface(pose, liquid, light, sprite(STEW), FastColor.ARGB32.color(Math.round(255 * thick), color), POT_RADIUS, POT_RADIUS, angle, 0.002F);
+            drawSurface(pose, liquid, light, sprite(STEW), FastColor.ARGB32.color(Math.round(255 * thick), color), -POT_RADIUS, -POT_RADIUS, POT_RADIUS, POT_RADIUS, angle, 0.002F);
         }
         pose.popPose();
     }
@@ -92,19 +98,21 @@ public class StewRenderer implements BlockEntityRenderer<StewPotBlockEntity> {
     private static void drawPieces(PoseStack pose, VertexConsumer buffer, int light, Dish.Ingredient raw, Dish.Ingredient cooked,
                                    float done, int number, float angle, float time, float height) {
         boolean accent = raw.item().map(FoodIngredient::get).filter(kind -> kind.part() == Part.ACCENT).isPresent();
-        int count = accent ? 5 : 4;
+        int count = accent ? MAX_PIECES : MAX_PIECES - 1;
         TextureAtlasSprite sprite = sprite(PIECE);
         for (int i = 0; i < count; i++) {
             int seed = number * 17 + i * 5 + 3;
             float out = (1.2F + 3.4F * Mth.sqrt(random(seed))) * PIXEL;
             float turn = random(seed + 1) * 360 + angle * (1.25F - out * 1.6F);
-            float size = (accent ? 0.45F : 0.8F + 0.35F * random(seed + 2)) * PIXEL;
+            float size = (accent ? 0.45F : 1) * PIXEL;
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(-turn));
-            pose.translate(out, height * (0.7F + 0.6F * random(seed + 3)) + Mth.sin(time * 0.08F + seed) * 0.15F * PIXEL, 0);
+            // Every top has a height of its own and they all bob together, or pieces that overlap would flicker
+            float top = size * 0.6F + (number * MAX_PIECES + i) * HEIGHT_STEP;
+            pose.translate(out, height * (0.7F + 0.6F * random(seed + 3)) + Mth.sin(time * 0.08F) * 0.15F * PIXEL, 0);
             pose.mulPose(Axis.YP.rotationDegrees(random(seed + 4) * 90));
             int color = FastColor.ARGB32.lerp(done, IngredientColors.get(raw, i), IngredientColors.get(cooked, i));
-            drawBox(pose, buffer, light, sprite, color, -size, -size, -size, size, size * 0.6F, size);
+            drawBox(pose, buffer, light, sprite, color, -size, -size, -size, size, top, size);
             pose.popPose();
         }
     }
@@ -125,13 +133,14 @@ public class StewRenderer implements BlockEntityRenderer<StewPotBlockEntity> {
         VertexConsumer solid = buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
         TextureAtlasSprite wood = sprite(BOWL);
         drawBox(pose, solid, light, wood, 0xFFFFFFFF, -1.4F * PIXEL, 0, -1.4F * PIXEL, 1.4F * PIXEL, 0.6F * PIXEL, 1.4F * PIXEL);
+        drawBox(pose, solid, light, wood, 0xFFFFFFFF, -BOWL_CORNER * PIXEL, 0.6F * PIXEL, -BOWL_CORNER * PIXEL, BOWL_CORNER * PIXEL, 1.1F * PIXEL, BOWL_CORNER * PIXEL);
         for (int side = 0; side < 4; side++) {
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(side * 90));
-            // Half of the floor, then one side of the wall and one of its corners
-            drawBox(pose, solid, light, wood, 0xFFFFFFFF, -1.6F * PIXEL, 0.6F * PIXEL, 0, 1.6F * PIXEL, 1.1F * PIXEL, BOWL_RADIUS * PIXEL);
-            drawBox(pose, solid, light, wood, 0xFFFFFFFF, -1.6F * PIXEL, 0.8F * PIXEL, BOWL_RADIUS * PIXEL, 1.6F * PIXEL, 2.7F * PIXEL, (BOWL_RADIUS + 0.5F) * PIXEL);
-            drawBox(pose, solid, light, wood, 0xFFFFFFFF, 1.6F * PIXEL, 0.8F * PIXEL, 1.6F * PIXEL, BOWL_RADIUS * PIXEL, 2.7F * PIXEL, BOWL_RADIUS * PIXEL);
+            // One side of the floor, one side of the wall and one of its corners
+            drawBox(pose, solid, light, wood, 0xFFFFFFFF, -BOWL_CORNER * PIXEL, 0.6F * PIXEL, BOWL_CORNER * PIXEL, BOWL_CORNER * PIXEL, 1.1F * PIXEL, BOWL_RADIUS * PIXEL);
+            drawBox(pose, solid, light, wood, 0xFFFFFFFF, -BOWL_CORNER * PIXEL, 0.8F * PIXEL, BOWL_RADIUS * PIXEL, BOWL_CORNER * PIXEL, 2.7F * PIXEL, (BOWL_RADIUS + 0.5F) * PIXEL);
+            drawBox(pose, solid, light, wood, 0xFFFFFFFF, BOWL_CORNER * PIXEL, 0.8F * PIXEL, BOWL_CORNER * PIXEL, BOWL_RADIUS * PIXEL, 2.7F * PIXEL, BOWL_RADIUS * PIXEL);
             pose.popPose();
         }
         Dish dish = stew.getOrDefault(Foodways.DISH, new Dish(List.of()));
@@ -144,34 +153,41 @@ public class StewRenderer implements BlockEntityRenderer<StewPotBlockEntity> {
         pose.translate(0, (2.2F - 1.4F * eaten) * PIXEL, 0);
         for (int i = 0; i < cooked.size(); i++) {
             for (int piece = 0; piece < 2; piece++) {
-                int seed = i * 11 + piece * 7 + 2;
+                int number = i * 2 + piece;
                 // Fewer are left with every bite
-                if (random(seed + 3) < eaten) {
+                if (random(number * 7 + 5) < eaten) {
                     continue;
                 }
-                float size = 0.4F * PIXEL;
-                float x = (random(seed) * 2.8F - 1.4F) * PIXEL;
-                float z = (random(seed + 1) * 2.8F - 1.4F) * PIXEL;
-                drawBox(pose, solid, light, sprite(PIECE), IngredientColors.get(cooked.get(i), piece), x - size, -size, z - size, x + size, size * 0.8F, z + size);
+                // 7 and 16 share no factor, so no two pieces get the same place
+                int place = (number * 7 + 5) % (BOWL_PLACES * BOWL_PLACES);
+                float size = 0.38F * PIXEL;
+                float x = (place % BOWL_PLACES - 1.5F) * 0.85F * PIXEL;
+                float z = (place / BOWL_PLACES - 1.5F) * 0.85F * PIXEL;
+                float top = (0.15F + 0.3F * random(number * 7 + 6)) * PIXEL;
+                drawBox(pose, solid, light, sprite(PIECE), IngredientColors.get(cooked.get(i), piece), x - size, -size, z - size, x + size, top, z + size);
             }
         }
-        // Two that overlap, so that it is as round as the bowl
+        // Three strips side by side, so that it is as round as the bowl
         int color = IngredientColors.blend(cooked);
-        drawSurface(pose, solid, light, sprite(STEW), color, 1.6F * PIXEL, BOWL_RADIUS * PIXEL, 0, 0);
-        drawSurface(pose, solid, light, sprite(STEW), color, BOWL_RADIUS * PIXEL, 1.6F * PIXEL, 0, 0);
+        for (int strip = -1; strip <= 1; strip++) {
+            float x0 = (strip < 0 ? -BOWL_RADIUS : strip == 0 ? -BOWL_CORNER : BOWL_CORNER) * PIXEL;
+            float x1 = (strip < 0 ? -BOWL_CORNER : strip == 0 ? BOWL_CORNER : BOWL_RADIUS) * PIXEL;
+            float z = (strip == 0 ? BOWL_RADIUS : BOWL_CORNER) * PIXEL;
+            drawSurface(pose, solid, light, sprite(STEW), color, x0, -z, x1, z, 0, 0);
+        }
         pose.popPose();
     }
 
     /** A rectangle seen from above. Its picture is turned by the angle, but not the rectangle itself. */
-    private static void drawSurface(PoseStack pose, VertexConsumer buffer, int light, TextureAtlasSprite sprite, int color, float halfX, float halfZ, float angle, float y) {
+    private static void drawSurface(PoseStack pose, VertexConsumer buffer, int light, TextureAtlasSprite sprite, int color, float x0, float z0, float x1, float z1, float angle, float y) {
         // The largest one, the pot, fits in the picture whichever way that is turned
         float scale = 0.35F / POT_RADIUS;
         float cos = Mth.cos(angle * Mth.DEG_TO_RAD) * scale;
         float sin = Mth.sin(angle * Mth.DEG_TO_RAD) * scale;
-        int[][] corners = {{-1, -1}, {-1, 1}, {1, 1}, {1, -1}};
-        for (int[] corner : corners) {
-            float x = corner[0] * halfX;
-            float z = corner[1] * halfZ;
+        float[][] corners = {{x0, z0}, {x0, z1}, {x1, z1}, {x1, z0}};
+        for (float[] corner : corners) {
+            float x = corner[0];
+            float z = corner[1];
             vertex(pose, buffer, light, sprite, color, x, y, z, 0.5F + x * cos + z * sin, 0.5F + z * cos - x * sin, 0, 1, 0);
         }
     }
