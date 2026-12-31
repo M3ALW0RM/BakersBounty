@@ -59,6 +59,9 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - Pointing up means growing, hanging down means ripe. Leaves and stems use the grass color. Picked chilies and seeds hold only what follows from their strain, so that they stack (Benji's call): never save anything about the place or the harvest on them. `ChiliItem.of` makes them, and its `verifyComponentsAfterLoad` brings older ones up to date.
 - Garlic (`garlic/`) breeds the other way round: a clove is a copy of its parent, and only plants grown from seed go through `Strain.vary`. A ripe plant left standing flowers and sets seed. There is no crossing (Benji's call).
 - One to three garlic plants share a block, each with its own strain and age (Benji's idea). `GarlicPlant` is one of them, and `GarlicBlockEntity` holds them by spot, because the block state has nothing. Whatever a player does to the block goes to the plant they aim at (`GarlicBlockEntity.getAimed`).
+- The scape (Benji's idea) comes up before the bulb is ripe. Crouching and using cuts it: early for a fuller bulb, later only for the scape, and never a flower after that. `garlic_scape` has no strain, so it tells nothing about a plant from seed.
+- Garlic that is never pulled up withers and sprouts again (`GarlicPlant.old`), with one scape each time round and a small bulb (Benji's call). Bone meal never makes a plant die back.
+- `Looks.pattern` is on top of the color, and only garlic has any: streaked skin.
 - Crowding is only `GarlicPlant.crowd` and `GarlicLooks.BY_CROWD`. `GarlicLooks.cloves` turns strain, climate and crowd into the cloves in a bulb, which the model, the text and the harvest all use. A bulb keeps only its strain and that number (`kithplants:cloves`).
 - The clove is the ingredient, not the bulb, so every clove is either cooked or planted. `TakeApartRecipe` splits bulbs and opens chilies.
 - `PlantModel` is the base for plants drawn from parts.
@@ -212,7 +215,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Soup and stew in Foodways: cauldron on a campfire, water, up to 6 ingredients by weight, stirred by hand, simmered, served in bowls. A stew needs a thickener. Dough balls become dumplings | First version, to be judged by playing |
 | Meals: set food around an unlit candle and light it, or around a campfire and use it with an empty hand, eat in bites (when full, one bite of each food for half the effect time), effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
 | Chili in Plant Plenitude: wild in savannas, bred toward your climate by planting the seeds of the best plants, picked 2 to 6 times. Size, form, color and spice are bred as well. Can be picked green | First version, to be judged by playing |
-| Garlic in Plant Plenitude: wild in forests and meadows, 1 to 3 to a block, pulled up in three tugs, cloves copy and seeds vary, crowding makes smaller bulbs | First version, to be judged by playing |
+| Garlic in Plant Plenitude: wild in forests and meadows, 1 to 3 to a block, pulled up in three tugs, cloves copy and seeds vary, crowding makes smaller bulbs. Scapes to cut, streaked skins, and plants left in the ground come back | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |

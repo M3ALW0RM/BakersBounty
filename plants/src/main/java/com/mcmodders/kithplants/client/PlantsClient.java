@@ -39,6 +39,8 @@ public class PlantsClient {
 
     /** In the plant's part models: 0 for leaves and stems, and 1 for the chili. */
     private static final int CHILI_TINT = 1;
+    /** The layer in the icons that has them. */
+    private static final int GARLIC_STREAKS = 2;
     private static final int DEEPER = 0xFFB4DC8C;
     private static final int DRY_LEAVES = 0xFFD9BE62;
     private static final int WHITE = 0xFFFFFFFF;
@@ -50,7 +52,7 @@ public class PlantsClient {
                     (stack, level, entity, seed) -> getIcon(stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks()));
             for (ItemLike garlic : List.of(KithPlants.GARLIC_BULB, KithPlants.GARLIC_CLOVE)) {
                 ItemProperties.register(garlic.asItem(), KithPlants.id("looks"),
-                        (stack, level, entity, seed) -> GarlicLooks.size(stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks()));
+                        (stack, level, entity, seed) -> getGarlicIcon(stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks()));
             }
         });
     }
@@ -58,6 +60,11 @@ public class PlantsClient {
     /** Picks one of the icons: three sizes of the first form, then of the next. */
     private static float getIcon(Looks looks) {
         return ChiliLooks.form(looks) * 3 + ChiliLooks.size(looks);
+    }
+
+    /** Three sizes with a plain skin, then the same with streaks. */
+    private static float getGarlicIcon(Looks looks) {
+        return (GarlicLooks.isStreaked(looks) ? 3 : 0) + GarlicLooks.size(looks);
     }
 
     @SubscribeEvent
@@ -102,6 +109,7 @@ public class PlantsClient {
         GarlicBlockEntity.Shown plant = view == null ? null : view.at(tint / GarlicModel.TINTS);
         return plant == null ? leaves : switch (tint % GarlicModel.TINTS) {
             case GarlicModel.SKIN_TINT -> GarlicLooks.skinColor(plant.looks());
+            case GarlicModel.STREAK_TINT -> GarlicLooks.streakColor(plant.looks());
             case GarlicModel.DRY_TINT -> DRY_LEAVES;
             default -> leaves;
         };
@@ -115,7 +123,13 @@ public class PlantsClient {
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, layer) -> layer == 0 ? ChiliLooks.itemColor(stack.getOrDefault(Foodways.STRAIN, ChiliBlock.WILD).looks(), ChiliItem.isGreen(stack)) : WHITE, KithPlants.CHILI);
-        event.register((stack, layer) -> layer == 0 ? GarlicLooks.skinColor(stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks()) : WHITE,
-                KithPlants.GARLIC_BULB, KithPlants.GARLIC_CLOVE);
+        event.register((stack, layer) -> {
+            Looks looks = stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks();
+            return switch (layer) {
+                case 0 -> GarlicLooks.skinColor(looks);
+                case GARLIC_STREAKS -> GarlicLooks.streakColor(looks);
+                default -> WHITE;
+            };
+        }, KithPlants.GARLIC_BULB, KithPlants.GARLIC_CLOVE);
     }
 }

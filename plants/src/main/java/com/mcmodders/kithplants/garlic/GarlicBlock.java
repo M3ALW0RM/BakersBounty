@@ -38,6 +38,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -61,7 +63,8 @@ public class GarlicBlock extends BushBlock implements EntityBlock, BonemealableB
     private static final float POOR_SOIL_GROWTH_CHANCE = 1 / 9F;
     private static final int LIGHT = 9;
 
-    private static final int PLANTING_DELAY = 20;
+    /** Before what was just harvested can be used, which would happen by itself while use is held. */
+    private static final int HARVEST_DELAY = 20;
 
     public GarlicBlock(Properties properties) {
         super(properties);
@@ -112,9 +115,9 @@ public class GarlicBlock extends BushBlock implements EntityBlock, BonemealableB
         boolean fertile = level.getBlockState(pos.below()).isFertile(level, pos.below());
         for (int spot = 0; spot < GarlicBlockEntity.SPOTS; spot++) {
             GarlicPlant plant = bed.get(spot);
-            if (plant != null && plant.canGrow() && CommonHooks.canCropGrow(level, pos, state,
+            if (plant != null && CommonHooks.canCropGrow(level, pos, state,
                     random.nextFloat() * plant.growingTime() < (fertile ? GROWTH_CHANCE : POOR_SOIL_GROWTH_CHANCE))) {
-                bed.set(spot, plant.grow(random, bed.getClimate()));
+                bed.grow(spot, random);
                 CommonHooks.fireCropGrowPost(level, pos, state);
             }
         }
@@ -124,7 +127,7 @@ public class GarlicBlock extends BushBlock implements EntityBlock, BonemealableB
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         GarlicBlockEntity bed = getBed(level, pos);
         for (int spot = 0; bed != null && spot < GarlicBlockEntity.SPOTS; spot++) {
-            if (bed.get(spot) != null && bed.get(spot).canGrow()) {
+            if (bed.get(spot) != null && !bed.get(spot).isFinished()) {
                 return true;
             }
         }
@@ -136,7 +139,7 @@ public class GarlicBlock extends BushBlock implements EntityBlock, BonemealableB
         return true;
     }
 
-    /** One step for each plant. While any bulb is still growing, those that are ripe don't go on to flower. */
+    /** One step for each plant. While any bulb is still growing, those that are ripe don't go on to flower. It never makes one die back. */
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
         GarlicBlockEntity bed = getBed(level, pos);
@@ -149,13 +152,27 @@ public class GarlicBlock extends BushBlock implements EntityBlock, BonemealableB
         }
         for (int spot = 0; spot < GarlicBlockEntity.SPOTS; spot++) {
             GarlicPlant plant = bed.get(spot);
-            if (plant != null && plant.canGrow() && !(unripe && plant.isRipe())) {
-                bed.set(spot, plant.grow(random, bed.getClimate()));
+            if (plant != null && !plant.isFinished() && !(unripe && plant.isRipe())) {
+                bed.grow(spot, random);
             }
         }
     }
 
-    // Pulling up
+    // Cutting scapes and pulling up
+
+    /** Crouching, as with green chilies, so that nobody gives up the flowers by accident. */
+    private static boolean canCut(GarlicPlant plant, Player player) {
+        return plant.canCut() && player.isSecondaryUseActive();
+    }
+
+    /** Crouching with something in hand would use that instead, and the first scape lands in the hand. */
+    public static void onUse(PlayerInteractEvent.RightClickBlock event) {
+        GarlicBlockEntity bed = event.getItemStack().is(Items.BONE_MEAL) ? null : getBed(event.getLevel(), event.getPos());
+        int spot = bed == null ? -1 : bed.getAimed(event.getHitVec().getLocation());
+        if (spot >= 0 && canCut(bed.get(spot), event.getEntity())) {
+            event.setUseBlock(TriState.TRUE);
+        }
+    }
 
     /** Bone meal would otherwise pull up a ripe plant instead of making it flower. */
     @Override
@@ -169,7 +186,17 @@ public class GarlicBlock extends BushBlock implements EntityBlock, BonemealableB
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         GarlicBlockEntity bed = getBed(level, pos);
         int spot = bed == null ? -1 : bed.getAimed(hit.getLocation());
-        if (spot < 0 || !bed.get(spot).isRipe()) {
+        if (spot >= 0 && canCut(bed.get(spot), player)) {
+            if (!level.isClientSide) {
+                bed.set(spot, bed.get(spot).withoutScape());
+                popResource(level, pos, new ItemStack(KithPlants.GARLIC_SCAPE.get()));
+                player.getCooldowns().addCooldown(KithPlants.GARLIC_SCAPE.get(), HARVEST_DELAY);
+                level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1, 0.9F + level.random.nextFloat() * 0.3F);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        // Otherwise holding use to cut would go on and pull the plant up
+        if (spot < 0 || !bed.get(spot).isRipe() || player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
         }
         if (level instanceof ServerLevel server) {
@@ -182,8 +209,8 @@ public class GarlicBlock extends BushBlock implements EntityBlock, BonemealableB
                     0.8F, 0.8F + 0.15F * plant.tugs() + level.random.nextFloat() * 0.1F);
             if (out) {
                 take(level, pos, bed, spot, true);
-                // Seeds land in the hand, and would be planted right there while use is held
-                player.getCooldowns().addCooldown(KithPlants.GARLIC_SEEDS.get(), PLANTING_DELAY);
+                player.getCooldowns().addCooldown(KithPlants.GARLIC_SEEDS.get(), HARVEST_DELAY);
+                player.getCooldowns().addCooldown(KithPlants.GARLIC_SCAPE.get(), HARVEST_DELAY);
             } else {
                 bed.set(spot, plant.tug());
             }

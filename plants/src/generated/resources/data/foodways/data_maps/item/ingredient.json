@@ -11,6 +11,11 @@
       "part": "accent",
       "strength": 2,
       "weight": 5
+    },
+    "kithplants:garlic_scape": {
+      "flavor": "spicy",
+      "part": "side",
+      "weight": 20
     }
   }
 }

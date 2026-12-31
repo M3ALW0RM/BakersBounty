@@ -35,7 +35,7 @@ import java.util.Objects;
 public class GarlicBlockEntity extends BlockEntity {
 
     /** What the model needs to know about one plant. */
-    public record Shown(int spot, int age, int off, int cloves, int tugs, Looks looks) {
+    public record Shown(int spot, int age, int off, int cloves, int tugs, boolean cut, Looks looks) {
     }
 
     public record View(List<Shown> plants, long seed) {
@@ -53,7 +53,10 @@ public class GarlicBlockEntity extends BlockEntity {
     public static final int SPOTS = CENTERS.length;
     private static final double HALF_WIDTH = 2.5;
     /** In pixels, by age. */
-    private static final int[] HEIGHTS = {3, 5, 7, 9, 10, 10, 13, 15, 15};
+    private static final int[] HEIGHTS = {3, 5, 7, 9, 13, 13, 15, 15, 15, 15};
+
+    /** Without its scape. */
+    private static final int MOST_HEIGHT_OF_LEAVES = 10;
 
     /** Null where nothing grows. */
     private final GarlicPlant[] plants = new GarlicPlant[SPOTS];
@@ -97,8 +100,9 @@ public class GarlicBlockEntity extends BlockEntity {
     /** What a player aims at, within this block. */
     public AABB getBox(int spot) {
         double half = HALF_WIDTH / 16;
+        int height = plants[spot].isCut() ? MOST_HEIGHT_OF_LEAVES : HEIGHTS[plants[spot].age()];
         return new AABB(centerX(spot) - half, 0, centerZ(spot) - half,
-                centerX(spot) + half, HEIGHTS[plants[spot].age()] / 16.0, centerZ(spot) + half);
+                centerX(spot) + half, height / 16.0, centerZ(spot) + half);
     }
 
     /** The plant nearest to a point in the world, or -1 if there is none. */
@@ -135,6 +139,11 @@ public class GarlicBlockEntity extends BlockEntity {
             }
         }
         changed();
+    }
+
+    /** One step. A plant that sprouts again shares the block with whatever is there by then. */
+    void grow(int spot, RandomSource random) {
+        set(spot, plants[spot].grow(random, getClimate()).crowded(count()));
     }
 
     void set(int spot, @Nullable GarlicPlant plant) {
@@ -232,7 +241,7 @@ public class GarlicBlockEntity extends BlockEntity {
         for (int spot = 0; spot < SPOTS; spot++) {
             GarlicPlant plant = plants[spot];
             if (plant != null) {
-                shown.add(new Shown(spot, plant.age(), plant.strain().suits().distance(getClimate()), getCloves(spot), plant.tugs(), plant.strain().looks()));
+                shown.add(new Shown(spot, plant.age(), plant.strain().suits().distance(getClimate()), getCloves(spot), plant.tugs(), plant.isCut(), plant.strain().looks()));
             }
         }
         return ModelData.builder().with(VIEW, new View(List.copyOf(shown), Mth.getSeed(worldPosition))).build();

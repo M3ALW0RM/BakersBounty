@@ -103,6 +103,9 @@ public class KithPlants {
             .component(Foodways.IN_DISH, GarlicLooks.inDish(Looks.WILD))));
     public static final DeferredItem<Item> GARLIC_SEEDS = ITEMS.register("garlic_seeds", () -> new GarlicPlantingItem(
             GARLIC_PLANT.get(), true, new Item.Properties().component(Foodways.STRAIN, GarlicBlock.WILD)));
+    /** The same from every plant: it says nothing about a strain that hasn't made a bulb yet, and they all stack. */
+    public static final DeferredItem<Item> GARLIC_SCAPE = ITEMS.registerSimpleItem("garlic_scape", new Item.Properties()
+            .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.3F).build()));
 
     static {
         TABS.register("plants", () -> CreativeModeTab.builder()
@@ -114,6 +117,7 @@ public class KithPlants {
                     output.accept(GARLIC_BULB);
                     output.accept(GARLIC_CLOVE);
                     output.accept(GARLIC_SEEDS);
+                    output.accept(GARLIC_SCAPE);
                 }).build());
     }
 
@@ -125,6 +129,7 @@ public class KithPlants {
         TABS.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(ChiliBlock::onUse);
+        NeoForge.EVENT_BUS.addListener(GarlicBlock::onUse);
     }
 
     public static ResourceLocation id(String path) {

@@ -21,15 +21,16 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * Up to three garlic plants. Each has {@code leaves} by its age, a {@code bulb} in the ground once it is ripe, and then
- * a {@code scape}, the flower stalk. A plant that suits the place is taller, and pulling lifts it out of the ground.
+ * Up to three garlic plants. Each has {@code leaves} by its age, a {@code scape}, the flower stalk, unless that was cut
+ * off, and a {@code bulb} in the ground once it is ripe. A plant that suits the place is taller, and pulling lifts it out of the ground.
  */
 public class GarlicModel extends PlantModel {
 
     // Tints in the parts, for each plant
     static final int SKIN_TINT = 1;
     static final int DRY_TINT = 2;
-    static final int TINTS = 3;
+    static final int STREAK_TINT = 3;
+    static final int TINTS = 4;
 
     private static final String FOLDER = "garlic";
     /** Farmland is a pixel lower than a block. */
@@ -43,7 +44,8 @@ public class GarlicModel extends PlantModel {
     }
 
     static Stream<ModelResourceLocation> parts() {
-        return Stream.of("leaves_0", "leaves_1", "leaves_2", "leaves_3", "leaves_ripe", "bulb", "scape_bud", "scape_flower", "scape_seeds")
+        return Stream.of("leaves_0", "leaves_1", "leaves_2", "leaves_3", "leaves_ripe", "leaves_withered", "bulb", "bulb_streaks",
+                        "scape_curl", "scape_ripe", "scape_bud", "scape_flower", "scape_seeds")
                 .map(name -> part(FOLDER, name));
     }
 
@@ -65,8 +67,11 @@ public class GarlicModel extends PlantModel {
             add(quads, getLeaves(plant.age()), scaled(standing, height), random, tint);
             if (plant.age() >= GarlicPlant.RIPE) {
                 add(quads, "bulb", scaled(standing, getBulbSize(plant)), random, tint);
+                if (GarlicLooks.isStreaked(plant.looks())) {
+                    add(quads, "bulb_streaks", scaled(standing, getBulbSize(plant)), random, tint);
+                }
             }
-            if (plant.age() >= GarlicPlant.IN_BUD) {
+            if (plant.age() >= GarlicPlant.IN_SCAPE && !plant.cut()) {
                 add(quads, getScape(plant.age()), scaled(standing, height), random, tint);
             }
         }
@@ -79,11 +84,13 @@ public class GarlicModel extends PlantModel {
     }
 
     private static String getLeaves(int age) {
-        return age >= GarlicPlant.RIPE ? "leaves_ripe" : "leaves_" + Math.min(age, 3);
+        return age == GarlicPlant.WITHERED ? "leaves_withered" : age >= GarlicPlant.RIPE ? "leaves_ripe" : "leaves_" + Math.min(age, 3);
     }
 
     private static String getScape(int age) {
         return switch (age) {
+            case GarlicPlant.IN_SCAPE -> "scape_curl";
+            case GarlicPlant.RIPE -> "scape_ripe";
             case GarlicPlant.IN_BUD -> "scape_bud";
             case GarlicPlant.IN_FLOWER -> "scape_flower";
             default -> "scape_seeds";

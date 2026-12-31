@@ -30,6 +30,7 @@ public record Strain(Climate suits, Looks looks) {
     private static final float FORM_CHANCE = 0.06F;
     private static final float COLOR_CHANCE = 0.06F;
     private static final float TASTE_CHANCE = 0.06F;
+    private static final float PATTERN_CHANCE = 0.06F;
 
     public static final Codec<Strain> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Climate.CODEC.fieldOf("suits").forGetter(Strain::suits),
@@ -88,6 +89,7 @@ public record Strain(Climate suits, Looks looks) {
         int form = looks.form();
         int color = looks.color();
         int taste = looks.taste();
+        int pattern = looks.pattern();
         if (random.nextFloat() < SIZE_CHANCE) {
             size = step(random, size, kinds.sizes());
         }
@@ -100,7 +102,10 @@ public record Strain(Climate suits, Looks looks) {
         if (random.nextFloat() < TASTE_CHANCE) {
             taste = step(random, taste, kinds.tastes());
         }
-        Looks varied = new Looks(size, form, color, taste, "");
+        if (random.nextFloat() < PATTERN_CHANCE) {
+            pattern = other(random, pattern, kinds.patterns());
+        }
+        Looks varied = new Looks(size, form, color, taste, pattern, "");
         return varied.equals(looks.named("")) ? looks : varied;
     }
 

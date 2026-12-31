@@ -49,6 +49,24 @@
         "kithplants:looks": 2
       },
       "model": "kithplants:item/garlic_bulb_large"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 3
+      },
+      "model": "kithplants:item/garlic_bulb_streaked"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 4
+      },
+      "model": "kithplants:item/garlic_bulb_medium_streaked"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 5
+      },
+      "model": "kithplants:item/garlic_bulb_large_streaked"
     }
   ]
 }

@@ -25,7 +25,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Shows how far a garlic plant is once it is ripe, and what planting another one next to it does. */
+/** Shows when a scape can be cut, how far a garlic plant is once it is ripe, and what planting another one next to it does. */
 @EventBusSubscriber(modid = KithPlants.MODID, value = Dist.CLIENT)
 public class GarlicOverlay {
 
@@ -47,8 +47,8 @@ public class GarlicOverlay {
         }
         List<Component> lines = new ArrayList<>();
         int spot = atSoil ? -1 : bed.getAimed(hit.getLocation());
-        if (spot >= 0 && bed.get(spot).isRipe()) {
-            lines.add(describe(bed.get(spot).age(), bed.getCloves(spot)));
+        if (spot >= 0) {
+            describe(lines, bed.get(spot), bed.getCloves(spot));
         }
         ItemStack held = minecraft.player.getMainHandItem();
         Strain strain = Strain.of(held);
@@ -57,15 +57,40 @@ public class GarlicOverlay {
             lines.add(Component.translatable("overlay.kithplants.garlic.planted", count, GarlicBlockEntity.SPOTS));
             if (bed.hasRoom()) {
                 int off = strain.suits().distance(bed.getClimate());
-                lines.add(Component.translatable("overlay.kithplants.garlic.one_more", GarlicLooks.cloves(strain.looks(), off, count + 1)));
-                lines.add(Component.translatable("overlay.kithplants.garlic.alone", GarlicLooks.cloves(strain.looks(), off, 1)).withStyle(ChatFormatting.GRAY));
+                lines.add(Component.translatable("overlay.kithplants.garlic.one_more", GarlicLooks.cloves(strain.looks(), off, count + 1, false, false)));
+                lines.add(Component.translatable("overlay.kithplants.garlic.alone", GarlicLooks.cloves(strain.looks(), off, 1, false, false)).withStyle(ChatFormatting.GRAY));
             }
         }
         OverlayPanel.drawBelow(graphics, lines);
     }
 
-    private static Component describe(int age, int cloves) {
-        return switch (age) {
+    private static void describe(List<Component> lines, GarlicPlant plant, int cloves) {
+        if (plant.isRipe()) {
+            lines.add(describeRipe(plant, cloves));
+        }
+        if (plant.canCut()) {
+            Component cut = Component.translatable("overlay.kithplants.garlic.scape", Component.keybind("key.sneak"), Component.keybind("key.use"));
+            // Without numbers before it is ripe, which would tell what a plant from seed turned out to be
+            if (plant.isRipe()) {
+                lines.add(cut.copy().withStyle(ChatFormatting.GRAY));
+            } else {
+                lines.add(cut);
+                lines.add(Component.translatable("overlay.kithplants.garlic.cut").withStyle(ChatFormatting.GRAY));
+            }
+        }
+        if (plant.age() == GarlicPlant.WITHERED) {
+            lines.add(Component.translatable("overlay.kithplants.garlic.next").withStyle(ChatFormatting.GRAY));
+        } else if (plant.old()) {
+            lines.add(Component.translatable("overlay.kithplants.garlic.old").withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    private static Component describeRipe(GarlicPlant plant, int cloves) {
+        if (plant.age() == GarlicPlant.WITHERED) {
+            return plant.isCut() ? Component.translatable("overlay.kithplants.garlic.withered", cloves)
+                    : Component.translatable("overlay.kithplants.garlic.withered_seed", GarlicPlant.SEEDS, cloves);
+        }
+        return switch (plant.isCut() ? GarlicPlant.RIPE : plant.age()) {
             case GarlicPlant.RIPE -> Component.translatable("overlay.kithplants.garlic.ripe", cloves);
             case GarlicPlant.IN_BUD -> Component.translatable("overlay.kithplants.garlic.bud", cloves);
             case GarlicPlant.IN_FLOWER -> Component.translatable("overlay.kithplants.garlic.flower", cloves);

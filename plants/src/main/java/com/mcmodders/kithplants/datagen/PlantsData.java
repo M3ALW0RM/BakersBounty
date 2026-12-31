@@ -122,7 +122,7 @@ public class PlantsData {
                 // Not for villagers: they plant without reading the strain
                 tag(Tags.Items.SEEDS).add(KithPlants.CHILI_SEEDS.get(), KithPlants.GARLIC_SEEDS.get());
                 tag(Tags.Items.CROPS).add(KithPlants.CHILI.get(), KithPlants.GARLIC_BULB.get());
-                tag(Tags.Items.FOODS_VEGETABLE).add(KithPlants.CHILI.get());
+                tag(Tags.Items.FOODS_VEGETABLE).add(KithPlants.CHILI.get(), KithPlants.GARLIC_SCAPE.get());
             }
         });
         generator.addProvider(server, new DataMapProvider(output, registries) {
@@ -130,13 +130,15 @@ public class PlantsData {
             protected void gather(HolderLookup.Provider lookup) {
                 builder(Foodways.INGREDIENT)
                         .add(KithPlants.CHILI, FoodIngredient.of(Part.ACCENT, Flavor.SPICY, 2, 10), false)
-                        .add(KithPlants.GARLIC_CLOVE, FoodIngredient.of(Part.ACCENT, Flavor.SPICY, 2, 5), false);
+                        .add(KithPlants.GARLIC_CLOVE, FoodIngredient.of(Part.ACCENT, Flavor.SPICY, 2, 5), false)
+                        .add(KithPlants.GARLIC_SCAPE, FoodIngredient.of(Part.SIDE, Flavor.SPICY, 1, 20), false);
                 builder(NeoForgeDataMaps.COMPOSTABLES)
                         .add(KithPlants.CHILI, new Compostable(0.65F), false)
                         .add(KithPlants.CHILI_SEEDS, new Compostable(0.3F), false)
                         .add(KithPlants.GARLIC_BULB, new Compostable(0.65F), false)
                         .add(KithPlants.GARLIC_CLOVE, new Compostable(0.3F), false)
-                        .add(KithPlants.GARLIC_SEEDS, new Compostable(0.3F), false);
+                        .add(KithPlants.GARLIC_SEEDS, new Compostable(0.3F), false)
+                        .add(KithPlants.GARLIC_SCAPE, new Compostable(0.3F), false);
             }
         });
         generator.addProvider(server, new RecipeProvider(output, registries) {
