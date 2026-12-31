@@ -1,7 +1,7 @@
 package com.mcmodders.kithplants.client;
 
 import com.mcmodders.kithplants.thyme.ThymeBunchBlockEntity;
-import com.mcmodders.kithplants.thyme.ThymeLooks;
+import com.mcmodders.kithplants.thyme.ThymeSide;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
@@ -18,11 +18,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** One {@code hanging} part for each sprig, fanned out around the middle. */
+/** Sprigs of a thyme bush, hanging upside down and fanned out a little around the middle. */
 public class ThymeBunchModel extends PlantModel {
 
     /** Goes around so that a few of them don't all hang on one side. */
-    private static final float TURN = Mth.TWO_PI * 0.382F;
+    private static final float TURN = 137.5F;
+    private static final float SPREAD = 1 / 16F;
 
     ThymeBunchModel(BakedModel original, Map<ModelResourceLocation, BakedModel> models) {
         super(original, models, ThymeModel.FOLDER);
@@ -36,8 +37,9 @@ public class ThymeBunchModel extends PlantModel {
         }
         List<BakedQuad> quads = new ArrayList<>();
         for (int i = 0; i < view.count(); i++) {
-            Matrix4f matrix = new Matrix4f().translate(0.5F, 0, 0.5F).rotateY(i * TURN).translate(-0.5F, 0, -0.5F);
-            add(quads, ThymeLooks.isEdged(view.looks()) ? "hanging" + ThymeModel.EDGED : "hanging", matrix, random, 0);
+            // The first ones hang nearly straight, and the rest around them
+            Matrix4f matrix = new Matrix4f().translate(0, 1, 0).scale(1, -1, 1).mul(ThymeModel.fan(i * TURN, 8 + 2.5F * i, SPREAD, 1, i));
+            add(quads, ThymeModel.sprig(ThymeSide.LONGEST, view.looks()), matrix, random, 0);
         }
         return quads;
     }

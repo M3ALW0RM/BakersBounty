@@ -1,8 +1,6 @@
 {
   "parent": "kithplants:block/thyme/thin_2",
   "textures": {
-    "leaves": "kithplants:block/thyme_leaves_edged",
-    "sparse": "kithplants:block/thyme_leaves_sparse_edged",
-    "twigs": "kithplants:block/thyme_twigs_edged"
+    "leaves": "kithplants:block/thyme_thin_edged"
   }
 }

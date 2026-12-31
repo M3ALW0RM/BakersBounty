@@ -39,8 +39,8 @@ public class ThymeBlockEntity extends BlockEntity implements Spots {
     /** Which way each side points, in quarter turns around the middle. */
     private static final int[][] SIDES = {{1, 1}, {1, -1}, {-1, -1}, {-1, 1}};
     // In pixels, by length
-    private static final double[] REACH = {2.5, 4.5, 6, 7.5};
-    private static final double[] HEIGHTS = {2, 4, 6.5, 9};
+    private static final double[] REACH = {3, 4.5, 6.5, 8};
+    private static final double[] HEIGHTS = {2, 5, 8, 11};
 
     /** A click this soon after the last is taken for the same one being held, which comes every 4 ticks. */
     private static final int HOLDING_TICKS = 6;

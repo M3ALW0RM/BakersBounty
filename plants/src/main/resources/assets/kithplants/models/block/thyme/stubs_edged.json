@@ -1,8 +1,0 @@
-{
-  "parent": "kithplants:block/thyme/stubs",
-  "textures": {
-    "leaves": "kithplants:block/thyme_leaves_edged",
-    "sparse": "kithplants:block/thyme_leaves_sparse_edged",
-    "twigs": "kithplants:block/thyme_twigs_edged"
-  }
-}

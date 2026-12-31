@@ -1,0 +1,6 @@
+{
+  "parent": "kithplants:block/thyme/sprig_2",
+  "textures": {
+    "leaves": "kithplants:block/thyme_sprig_edged"
+  }
+}

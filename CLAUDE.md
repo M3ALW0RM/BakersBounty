@@ -69,6 +69,7 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - Thyme has no seeds. Now and then a side grows one odd branch (`Strain.sport`), and planting that sprig is the only way to a new kind. Bone meal never brings one. Kinds are a scent (`Looks.form`) and a leaf color (`Looks.color`), and the flowers go with the leaves (Benji's call).
 - Thyme grows the same in every climate, so its strain always holds the same one, and the item tag `foodways:hides_climate` keeps that out of the tooltip.
 - The same `ThymeBlock` grows in a flower pot (`ThymeBlock.Potted`), smaller. Sprigs used on the underside of a block hang as `ThymeBunchBlock` and are dry after a day (`SlowClock` in Foodways).
+- A thyme bush is drawn as single stems with gaps between them, because a leafy cushion looked too dense (Benji). `ThymeModel.FAN` places them, and the parts are one upright stem each.
 - `Spots` is for blocks where only the part a player aims at counts: `SpotOutline` outlines it.
 - `PlantModel` is the base for plants drawn from parts.
 
