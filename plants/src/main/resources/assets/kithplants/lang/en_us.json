@@ -33,6 +33,7 @@
   "item.kithplants.named_clove": "%s Clove",
   "ingredient.kithplants.garlic_clove": "Garlic",
   "garlic.kithplants": "%s cloves, %s to a bulb, %s, %s",
+  "garlic.kithplants.cloves": "Cloves in it: %s",
   "garlic.kithplants.size.small": "Small",
   "garlic.kithplants.size.medium": "Medium",
   "garlic.kithplants.size.large": "Large",

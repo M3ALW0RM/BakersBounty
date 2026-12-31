@@ -179,7 +179,7 @@ The `stew/` package of Foodways, the only dish Foodways has itself (Benji's call
 
 Text in the game states information and never talks to the player: "Too dry to knead | Water 1/2", not "You need to add more water".
 
-Leave consequences for the player to discover (Benji's call). Say what state something is in and which keys act on it, not what comes of it: "Dying back", not "Sprouts again, smaller bulb" or how many cloves are in the bulb.
+Leave consequences for the player to discover (Benji's call). Say what state something is in and which keys act on it, not what comes of it: "Dying back", not "Sprouts again, smaller bulb" or how many cloves are in a bulb still in the ground. A harvested bulb does say how many.
 
 Never show hunger, saturation or eating time. AppleSkin and other mods do that (Benji's call), and read them from the `FOOD` component, so that must always hold the real values. A few words such as "Rustic: more filling" are fine.
 
