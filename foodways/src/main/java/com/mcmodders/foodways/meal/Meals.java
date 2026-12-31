@@ -1,6 +1,7 @@
 package com.mcmodders.foodways.meal;
 
 import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.stew.Stewing;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -44,7 +45,8 @@ import java.util.WeakHashMap;
  * Meals around Minecraft's own candles and campfires, their hosts. Near an unlit candle or any campfire food can be
  * set out. Lighting the candle starts the meal, and so does an empty hand on the campfire, which is usually lit
  * already. It lasts until the food is gone or nobody has eaten for a while. Then the candle goes out, but the campfire
- * burns on, since bread may be baking on it.
+ * burns on, since bread may be baking on it. A campfire with a cauldron on it is a host like any other, once its stew needs no
+ * more stirring.
  */
 @EventBusSubscriber(modid = Foodways.MODID)
 public final class Meals {
@@ -173,7 +175,7 @@ public final class Meals {
             accept(event);
         } else if (event.getHand() == InteractionHand.MAIN_HAND && event.getItemStack().isEmpty() && player.mayBuild()
                 && isHost(level.getBlockState(event.getPos())) && !findSettings(level, event.getPos()).isEmpty()
-                && !isInMeal(level, event.getPos())) {
+                && !isInMeal(level, event.getPos()) && !Stewing.needsStirring(level, event.getPos())) {
             if (level instanceof ServerLevel server) {
                 startByHand(server, event.getPos());
             }

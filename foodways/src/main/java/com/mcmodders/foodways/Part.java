@@ -7,8 +7,8 @@ import java.util.Locale;
 
 /** The place an ingredient fills in a meal. */
 public enum Part implements StringRepresentable {
-    /** Flour and the like, which each food mod measures in its own way. */
-    BASE(0),
+    /** Flour and the like. Each food mod measures what it bases its food on in its own way, and this is for other dishes. */
+    BASE(5),
     MAIN(20),
     SIDE(20),
     ACCENT(5),

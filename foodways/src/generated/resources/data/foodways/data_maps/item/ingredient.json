@@ -7,6 +7,15 @@
       "strength": 2,
       "weight": 40
     },
+    "minecraft:baked_potato": {
+      "part": "side",
+      "weight": 60
+    },
+    "minecraft:beef": {
+      "flavor": "salty",
+      "part": "main",
+      "weight": 80
+    },
     "minecraft:beetroot": {
       "flavor": "sweet",
       "part": "side",
@@ -26,11 +35,51 @@
       "part": "side",
       "weight": 40
     },
+    "minecraft:chicken": {
+      "part": "main",
+      "weight": 60
+    },
     "minecraft:cocoa_beans": {
       "flavor": "bitter",
       "part": "accent",
       "strength": 2,
       "weight": 10
+    },
+    "minecraft:cod": {
+      "part": "main",
+      "weight": 60
+    },
+    "minecraft:cooked_beef": {
+      "flavor": "salty",
+      "part": "main",
+      "weight": 80
+    },
+    "minecraft:cooked_chicken": {
+      "part": "main",
+      "weight": 60
+    },
+    "minecraft:cooked_cod": {
+      "part": "main",
+      "weight": 60
+    },
+    "minecraft:cooked_mutton": {
+      "flavor": "bitter",
+      "part": "main",
+      "weight": 60
+    },
+    "minecraft:cooked_porkchop": {
+      "flavor": "sweet",
+      "part": "main",
+      "weight": 80
+    },
+    "minecraft:cooked_rabbit": {
+      "part": "main",
+      "weight": 60
+    },
+    "minecraft:cooked_salmon": {
+      "flavor": "salty",
+      "part": "main",
+      "weight": 60
     },
     "minecraft:crimson_fungus": {
       "flavor": "spicy",
@@ -77,6 +126,20 @@
       "part": "side",
       "weight": 40
     },
+    "minecraft:mutton": {
+      "flavor": "bitter",
+      "part": "main",
+      "weight": 60
+    },
+    "minecraft:porkchop": {
+      "flavor": "sweet",
+      "part": "main",
+      "weight": 80
+    },
+    "minecraft:potato": {
+      "part": "side",
+      "weight": 60
+    },
     "minecraft:pumpkin": {
       "flavor": "sweet",
       "part": "side",
@@ -85,6 +148,20 @@
     "minecraft:pumpkin_seeds": {
       "part": "side",
       "weight": 20
+    },
+    "minecraft:rabbit": {
+      "part": "main",
+      "weight": 60
+    },
+    "minecraft:red_mushroom": {
+      "flavor": "salty",
+      "part": "main",
+      "weight": 20
+    },
+    "minecraft:salmon": {
+      "flavor": "salty",
+      "part": "main",
+      "weight": 60
     },
     "minecraft:sugar": {
       "flavor": "sweet",

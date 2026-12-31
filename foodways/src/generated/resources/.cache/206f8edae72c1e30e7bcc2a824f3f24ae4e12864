@@ -1,2 +1,6 @@
-// 1.21.1	2026-12-29T02:08:50.659275842	Tags for minecraft:item mod id foodways
+// 1.21.1	2026-12-31T00:27:32.63747719	Tags for minecraft:item mod id foodways
+ef20fdfeacecad7262fc893b06d777dad7ca4dfc data/c/tags/item/foods/soup.json
+89bfd262bf8795c503708f6926dac135bfb9f511 data/foodways/tags/item/dissolves.json
 1937c9b43d1f5eb901a419ff6b0b31eb3fe18741 data/foodways/tags/item/hot_foods.json
+f9ea66e65706cf9e9540bcb73429c7f211de3117 data/foodways/tags/item/not_chopped.json
+1de9ad16fe2b56b9a0dc8d540b5aee987c8823f0 data/foodways/tags/item/thickeners.json

@@ -79,7 +79,7 @@ public class MealClient {
             return List.of();
         }
         BlockPos host = Meals.findHost(level, pos);
-        if (host == null || Meals.isInMeal(level, host)) {
+        if (host == null || Meals.isInMeal(level, host) || place == null && StewClient.isAbove(level, pos, held)) {
             return List.of();
         }
         List<ItemStack> spread = new ArrayList<>();

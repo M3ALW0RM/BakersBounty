@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** The ingredients of a food, in the order they went in. */
 public record Dish(List<Ingredient> ingredients) {
@@ -30,29 +31,54 @@ public record Dish(List<Ingredient> ingredients) {
      *
      * @param inDish  how it differs from others of its kind, if it does
      * @param variety the name of its variety, if a player gave it one
+     * @param mixedIn what is in it, for something that was made before it went in, such as a dumpling
      */
-    public record Ingredient(ResourceLocation id, Optional<InDish> inDish, Optional<String> variety) {
+    public record Ingredient(ResourceLocation id, Optional<InDish> inDish, Optional<String> variety, List<Ingredient> mixedIn) {
 
-        private static final Codec<Ingredient> FULL_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+        // What is mixed in can't have something mixed in itself
+        private static final Codec<Ingredient> MIXED_IN_CODEC = orJustId(RecordCodecBuilder.create(instance -> instance.group(
                 ResourceLocation.CODEC.fieldOf("id").forGetter(Ingredient::id),
                 InDish.CODEC.optionalFieldOf("in_dish").forGetter(Ingredient::inDish),
                 Codec.STRING.optionalFieldOf("variety").forGetter(Ingredient::variety)
-        ).apply(instance, Ingredient::new));
+        ).apply(instance, Ingredient::new)));
 
         /** Usually just the id. */
-        public static final Codec<Ingredient> CODEC = Codec.either(ResourceLocation.CODEC, FULL_CODEC).xmap(
-                either -> either.map(Ingredient::new, ingredient -> ingredient),
-                ingredient -> ingredient.inDish.isEmpty() && ingredient.variety.isEmpty() ? Either.left(ingredient.id) : Either.right(ingredient));
+        public static final Codec<Ingredient> CODEC = orJustId(RecordCodecBuilder.create(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("id").forGetter(Ingredient::id),
+                InDish.CODEC.optionalFieldOf("in_dish").forGetter(Ingredient::inDish),
+                Codec.STRING.optionalFieldOf("variety").forGetter(Ingredient::variety),
+                MIXED_IN_CODEC.sizeLimitedListOf(MAX_INGREDIENTS).optionalFieldOf("mixed_in", List.of()).forGetter(Ingredient::mixedIn)
+        ).apply(instance, Ingredient::new)));
 
-        public static final StreamCodec<ByteBuf, Ingredient> STREAM_CODEC = StreamCodec.composite(
+        private static final StreamCodec<ByteBuf, Ingredient> MIXED_IN_STREAM_CODEC = StreamCodec.composite(
                 ResourceLocation.STREAM_CODEC, Ingredient::id,
                 ByteBufCodecs.optional(InDish.STREAM_CODEC), Ingredient::inDish,
                 ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), Ingredient::variety,
                 Ingredient::new);
 
+        public static final StreamCodec<ByteBuf, Ingredient> STREAM_CODEC = StreamCodec.composite(
+                ResourceLocation.STREAM_CODEC, Ingredient::id,
+                ByteBufCodecs.optional(InDish.STREAM_CODEC), Ingredient::inDish,
+                ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), Ingredient::variety,
+                MIXED_IN_STREAM_CODEC.apply(ByteBufCodecs.list(MAX_INGREDIENTS)), Ingredient::mixedIn,
+                Ingredient::new);
+
+        public Ingredient {
+            mixedIn = List.copyOf(mixedIn);
+        }
+
+        public Ingredient(ResourceLocation id, Optional<InDish> inDish, Optional<String> variety) {
+            this(id, inDish, variety, List.of());
+        }
+
         /** One like any other of its kind. */
         public Ingredient(ResourceLocation id) {
             this(id, Optional.empty(), Optional.empty());
+        }
+
+        private static Codec<Ingredient> orJustId(Codec<Ingredient> full) {
+            return Codec.either(ResourceLocation.CODEC, full).xmap(either -> either.map(Ingredient::new, ingredient -> ingredient),
+                    ingredient -> ingredient.equals(new Ingredient(ingredient.id)) ? Either.left(ingredient.id) : Either.right(ingredient));
         }
 
         public static Ingredient of(Item item) {
@@ -103,7 +129,9 @@ public record Dish(List<Ingredient> ingredients) {
     /** How strong each flavor is, strongest first. On a tie, the one that went in first leads. */
     public Map<Flavor, Integer> flavors() {
         Map<Flavor, Integer> counted = new LinkedHashMap<>();
-        for (Ingredient ingredient : ingredients) {
+        List<Ingredient> tasted = ingredients.stream()
+                .flatMap(ingredient -> Stream.concat(Stream.of(ingredient), ingredient.mixedIn.stream())).toList();
+        for (Ingredient ingredient : tasted) {
             FoodIngredient kind = ingredient.item().map(FoodIngredient::get).orElse(null);
             if (kind == null) {
                 continue;
