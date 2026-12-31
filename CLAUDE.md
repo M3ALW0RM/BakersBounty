@@ -190,7 +190,7 @@ A finished bread says in its name what it is (puffy, dense, tangy, soft, crusty)
 
 ## Update Page
 
-`docs/` is the public update page for players, built by GitHub Pages. When a pull request changes something players will notice, add a post to `docs/_posts/` in the same pull request, with a line or two on why. `docs/README.md` says how.
+`docs/` is the public page for players, built by GitHub Pages: a home page and one page for each mod. When a pull request makes a line on a mod's page wrong, or adds a big feature, change `docs/_mods/<mod>.md` in the same pull request. Don't write posts, except for the milestones listed in `docs/README.md` (Benji's call).
 
 ## AI-Generated Art
 
