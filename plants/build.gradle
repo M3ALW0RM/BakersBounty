@@ -1,4 +1,4 @@
-// The plants of Kith & Kitchen, a mod of its own so that no food mod has to bring its own chili.
+// Plant Plenitude, the plants of Kith & Kitchen: a mod of its own so that no food mod has to bring its own chili.
 // It must not depend on Baker's Bounty, nor the other way around.
 plugins {
     id 'java-library'

@@ -11,6 +11,7 @@ a{color:var(--link)}
 a:focus-visible,video:focus-visible{outline:3px solid var(--link);outline-offset:3px}
 h1,h2,h3{font-family:Jersey,ui-monospace,monospace;font-weight:400;font-variant-ligatures:none;line-height:1;margin:0;text-wrap:balance}
 h1{font-size:clamp(56px,9vw,96px)}
+.suite{display:block;font-size:.5em}
 h2{font-size:clamp(36px,5vw,48px)}
 h3{font-size:30px}
 .band{padding:clamp(32px,5vw,64px) max(5vw,20px,calc((100vw - 1120px)/2))}
@@ -36,8 +37,8 @@ time{color:var(--soft);font-size:15px}
 .why{background:var(--panel);padding:12px 16px}
 
 .bar{background:var(--spruce);padding-block:8px;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.bar a{color:var(--on-dark);padding-block:10px}
-.bar .home{font:400 30px Jersey,ui-monospace,monospace;text-decoration:none}
+.bar a{color:var(--on-dark);padding-block:10px;white-space:nowrap}
+.bar .home{font:400 30px Jersey,ui-monospace,monospace;text-decoration:none;white-space:normal;text-wrap:balance}
 .update{max-width:820px;margin:auto}
 .update h1{margin:6px 0 12px;font-size:clamp(44px,7vw,66px)}
 .lead{font-size:20px;margin:0 0 24px}
