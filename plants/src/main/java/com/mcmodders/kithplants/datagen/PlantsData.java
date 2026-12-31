@@ -11,6 +11,8 @@ import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliPart;
 import com.mcmodders.kithplants.garlic.GarlicBlock;
 import com.mcmodders.kithplants.garlic.GarlicLooks;
+import com.mcmodders.kithplants.thyme.ThymeBlock;
+import com.mcmodders.kithplants.thyme.ThymeLooks;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -39,6 +41,8 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -82,12 +86,18 @@ public class PlantsData {
     /** Where garlic does: the climate it suits, but not in every such place. */
     private static final TagKey<Biome> HAS_WILD_GARLIC = TagKey.create(Registries.BIOME, KithPlants.id("has_wild_garlic"));
 
+    /** Where thyme does: dry, open hills and plains with a lot of sun. */
+    private static final TagKey<Biome> HAS_WILD_THYME = TagKey.create(Registries.BIOME, KithPlants.id("has_wild_thyme"));
+
     private static final ResourceKey<ConfiguredFeature<?, ?>> WILD_CHILI = ResourceKey.create(Registries.CONFIGURED_FEATURE, KithPlants.id("wild_chili"));
     private static final ResourceKey<PlacedFeature> WILD_CHILI_PATCH = ResourceKey.create(Registries.PLACED_FEATURE, KithPlants.id("wild_chili"));
     private static final ResourceKey<BiomeModifier> ADD_WILD_CHILI = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, KithPlants.id("wild_chili"));
     private static final ResourceKey<ConfiguredFeature<?, ?>> WILD_GARLIC = ResourceKey.create(Registries.CONFIGURED_FEATURE, KithPlants.id("wild_garlic"));
     private static final ResourceKey<PlacedFeature> WILD_GARLIC_PATCH = ResourceKey.create(Registries.PLACED_FEATURE, KithPlants.id("wild_garlic"));
     private static final ResourceKey<BiomeModifier> ADD_WILD_GARLIC = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, KithPlants.id("wild_garlic"));
+    private static final ResourceKey<ConfiguredFeature<?, ?>> WILD_THYME = ResourceKey.create(Registries.CONFIGURED_FEATURE, KithPlants.id("wild_thyme"));
+    private static final ResourceKey<PlacedFeature> WILD_THYME_PATCH = ResourceKey.create(Registries.PLACED_FEATURE, KithPlants.id("wild_thyme"));
+    private static final ResourceKey<BiomeModifier> ADD_WILD_THYME = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, KithPlants.id("wild_thyme"));
 
     /** On average one patch in this many chunks. */
     private static final int CHUNKS_PER_PATCH = 12;
@@ -107,6 +117,7 @@ public class PlantsData {
             protected void addTags(HolderLookup.Provider lookup) {
                 tag(HAS_WILD_CHILI).addTag(BiomeTags.IS_SAVANNA);
                 tag(HAS_WILD_GARLIC).add(Biomes.FOREST, Biomes.FLOWER_FOREST, Biomes.DARK_FOREST, Biomes.MEADOW);
+                tag(HAS_WILD_THYME).add(Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS, Biomes.WINDSWEPT_SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.SUNFLOWER_PLAINS);
             }
         });
         BlockTagsProvider blockTags = generator.addProvider(server, new BlockTagsProvider(output, registries, KithPlants.MODID, files) {
@@ -114,6 +125,7 @@ public class PlantsData {
             protected void addTags(HolderLookup.Provider lookup) {
                 tag(BlockTags.CROPS).add(KithPlants.CHILI_PLANT.get(), KithPlants.GARLIC_PLANT.get());
                 tag(BlockTags.MAINTAINS_FARMLAND).add(KithPlants.CHILI_PLANT.get(), KithPlants.GARLIC_PLANT.get());
+                tag(BlockTags.FLOWER_POTS).add(KithPlants.POTTED_THYME.get());
             }
         });
         generator.addProvider(server, new ItemTagsProvider(output, registries, blockTags.contentsGetter(), KithPlants.MODID, files) {
@@ -121,7 +133,8 @@ public class PlantsData {
             protected void addTags(HolderLookup.Provider lookup) {
                 // Not for villagers: they plant without reading the strain
                 tag(Tags.Items.SEEDS).add(KithPlants.CHILI_SEEDS.get(), KithPlants.GARLIC_SEEDS.get());
-                tag(Foodways.NOT_PLANTABLE).add(KithPlants.GARLIC_ROASTED_BULB.get(), KithPlants.GARLIC_ROASTED_CLOVE.get());
+                tag(Foodways.HIDES_CLIMATE).add(KithPlants.GARLIC_ROASTED_BULB.get(), KithPlants.GARLIC_ROASTED_CLOVE.get(),
+                        KithPlants.THYME_SPRIG.get(), KithPlants.DRIED_THYME.get());
                 tag(Tags.Items.CROPS).add(KithPlants.CHILI.get(), KithPlants.GARLIC_BULB.get());
                 tag(Tags.Items.FOODS_VEGETABLE).add(KithPlants.CHILI.get(), KithPlants.GARLIC_SCAPE.get());
             }
@@ -133,7 +146,9 @@ public class PlantsData {
                         .add(KithPlants.CHILI, FoodIngredient.of(Part.ACCENT, Flavor.SPICY, 2, 10), false)
                         .add(KithPlants.GARLIC_CLOVE, FoodIngredient.of(Part.ACCENT, Flavor.SPICY, 2, 5), false)
                         .add(KithPlants.GARLIC_ROASTED_CLOVE, FoodIngredient.of(Part.ACCENT, Flavor.SPICY, Flavor.SWEET, 5), false)
-                        .add(KithPlants.GARLIC_SCAPE, FoodIngredient.of(Part.SIDE, Flavor.SPICY, 1, 20), false);
+                        .add(KithPlants.GARLIC_SCAPE, FoodIngredient.of(Part.SIDE, Flavor.SPICY, 1, 20), false)
+                        .add(KithPlants.THYME_SPRIG, FoodIngredient.of(Part.ACCENT, Flavor.BITTER, 2, ThymeLooks.WEIGHT), false)
+                        .add(KithPlants.DRIED_THYME, FoodIngredient.of(Part.ACCENT, Flavor.BITTER, 2, ThymeLooks.WEIGHT), false);
                 builder(NeoForgeDataMaps.COMPOSTABLES)
                         .add(KithPlants.CHILI, new Compostable(0.65F), false)
                         .add(KithPlants.CHILI_SEEDS, new Compostable(0.3F), false)
@@ -142,7 +157,9 @@ public class PlantsData {
                         .add(KithPlants.GARLIC_ROASTED_BULB, new Compostable(0.65F), false)
                         .add(KithPlants.GARLIC_ROASTED_CLOVE, new Compostable(0.3F), false)
                         .add(KithPlants.GARLIC_SEEDS, new Compostable(0.3F), false)
-                        .add(KithPlants.GARLIC_SCAPE, new Compostable(0.3F), false);
+                        .add(KithPlants.GARLIC_SCAPE, new Compostable(0.3F), false)
+                        .add(KithPlants.THYME_SPRIG, new Compostable(0.3F), false)
+                        .add(KithPlants.DRIED_THYME, new Compostable(0.3F), false);
             }
         });
         generator.addProvider(server, new RecipeProvider(output, registries) {
@@ -183,14 +200,21 @@ public class PlantsData {
                             PlacementUtils.filtered(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(KithPlants.GARLIC_PLANT.get())),
                                     BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE,
                                             BlockPredicate.matchesTag(Vec3i.ZERO.below(), BlockTags.DIRT))))));
+                    // Here too the block says what it is like
+                    BlockState thyme = KithPlants.THYME_BUSH.get().defaultBlockState();
+                    context.register(WILD_THYME, new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(18, 4, 2,
+                            PlacementUtils.filtered(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(thyme)),
+                                    BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.wouldSurvive(thyme, Vec3i.ZERO))))));
                 })
                 .add(Registries.PLACED_FEATURE, context -> {
                     context.register(WILD_CHILI_PATCH, patch(context, WILD_CHILI));
                     context.register(WILD_GARLIC_PATCH, patch(context, WILD_GARLIC));
+                    context.register(WILD_THYME_PATCH, patch(context, WILD_THYME));
                 })
                 .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, context -> {
                     context.register(ADD_WILD_CHILI, addTo(context, HAS_WILD_CHILI, WILD_CHILI_PATCH));
                     context.register(ADD_WILD_GARLIC, addTo(context, HAS_WILD_GARLIC, WILD_GARLIC_PATCH));
+                    context.register(ADD_WILD_THYME, addTo(context, HAS_WILD_THYME, WILD_THYME_PATCH));
                 });
     }
 
@@ -223,11 +247,18 @@ public class PlantsData {
                     .withPool(LootPool.lootPool().add(DynamicLoot.dynamicEntry(ChiliBlock.HARVEST))));
             add(KithPlants.GARLIC_PLANT.get(), LootTable.lootTable()
                     .withPool(LootPool.lootPool().add(DynamicLoot.dynamicEntry(GarlicBlock.HARVEST))));
+            add(KithPlants.THYME_BUSH.get(), LootTable.lootTable()
+                    .withPool(LootPool.lootPool().add(DynamicLoot.dynamicEntry(ThymeBlock.HARVEST))));
+            add(KithPlants.THYME_BUNCH.get(), LootTable.lootTable()
+                    .withPool(LootPool.lootPool().add(DynamicLoot.dynamicEntry(ThymeBlock.HARVEST))));
+            add(KithPlants.POTTED_THYME.get(), createSingleItemTable(Blocks.FLOWER_POT)
+                    .withPool(LootPool.lootPool().add(DynamicLoot.dynamicEntry(ThymeBlock.HARVEST))));
         }
 
         @Override
         protected Iterable<Block> getKnownBlocks() {
-            return List.of(KithPlants.CHILI_PLANT.get(), KithPlants.GARLIC_PLANT.get());
+            return List.of(KithPlants.CHILI_PLANT.get(), KithPlants.GARLIC_PLANT.get(), KithPlants.THYME_BUSH.get(),
+                    KithPlants.THYME_BUNCH.get(), KithPlants.POTTED_THYME.get());
         }
     }
 }

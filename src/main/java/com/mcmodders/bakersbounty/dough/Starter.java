@@ -1,5 +1,6 @@
 package com.mcmodders.bakersbounty.dough;
 
+import com.mcmodders.foodways.SlowClock;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -21,7 +22,7 @@ import java.util.Locale;
  */
 public record Starter(int catching, int amount, boolean growing, int awake) {
 
-    public static final int DAY = 24000;
+    public static final int DAY = SlowClock.DAY;
     /** Enough for as much dough as fits on a block, one for each ball. */
     public static final int MAX_PORTIONS = 4;
     public static final int PORTION_TICKS = 60 * 20;

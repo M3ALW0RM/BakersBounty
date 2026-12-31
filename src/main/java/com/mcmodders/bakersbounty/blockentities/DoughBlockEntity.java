@@ -21,6 +21,7 @@ import com.mcmodders.foodways.ChoppedItem;
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.DishText;
 import com.mcmodders.foodways.FoodIngredient;
+import com.mcmodders.foodways.SlowClock;
 import com.mcmodders.foodways.Weight;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

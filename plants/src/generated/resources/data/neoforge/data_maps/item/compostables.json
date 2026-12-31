@@ -6,6 +6,9 @@
     "kithplants:chili_seeds": {
       "chance": 0.3
     },
+    "kithplants:dried_thyme": {
+      "chance": 0.3
+    },
     "kithplants:garlic_bulb": {
       "chance": 0.65
     },
@@ -22,6 +25,9 @@
       "chance": 0.3
     },
     "kithplants:garlic_seeds": {
+      "chance": 0.3
+    },
+    "kithplants:thyme_sprig": {
       "chance": 0.3
     }
   }

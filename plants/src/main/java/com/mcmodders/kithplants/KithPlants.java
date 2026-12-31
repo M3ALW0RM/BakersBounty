@@ -13,6 +13,12 @@ import com.mcmodders.kithplants.garlic.GarlicBulbItem;
 import com.mcmodders.kithplants.garlic.GarlicLooks;
 import com.mcmodders.kithplants.garlic.GarlicPlantingItem;
 import com.mcmodders.kithplants.garlic.RoastedCloveItem;
+import com.mcmodders.kithplants.thyme.ThymeBlock;
+import com.mcmodders.kithplants.thyme.ThymeBlockEntity;
+import com.mcmodders.kithplants.thyme.ThymeBunchBlock;
+import com.mcmodders.kithplants.thyme.ThymeBunchBlockEntity;
+import com.mcmodders.kithplants.thyme.ThymeLooks;
+import com.mcmodders.kithplants.thyme.ThymeSprigItem;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -116,6 +122,29 @@ public class KithPlants {
     public static final DeferredItem<Item> GARLIC_SCAPE = ITEMS.registerSimpleItem("garlic_scape", new Item.Properties()
             .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.3F).build()));
 
+    public static final DeferredBlock<ThymeBlock> THYME_BUSH = BLOCKS.registerBlock("thyme_bush", ThymeBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak()
+                    .sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<ThymeBlock.Potted> POTTED_THYME = BLOCKS.registerBlock("potted_thyme", ThymeBlock.Potted::new,
+            BlockBehaviour.Properties.of().noOcclusion().randomTicks().instabreak().pushReaction(PushReaction.DESTROY));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ThymeBlockEntity>> THYME_ENTITY =
+            BLOCK_ENTITIES.register("thyme", () -> BlockEntityType.Builder.of(ThymeBlockEntity::new, THYME_BUSH.get(), POTTED_THYME.get()).build(null));
+    public static final DeferredBlock<ThymeBunchBlock> THYME_BUNCH = BLOCKS.registerBlock("thyme_bunch", ThymeBunchBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak()
+                    .sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ThymeBunchBlockEntity>> THYME_BUNCH_ENTITY =
+            BLOCK_ENTITIES.register("thyme_bunch", () -> BlockEntityType.Builder.of(ThymeBunchBlockEntity::new, THYME_BUNCH.get()).build(null));
+
+    public static final DeferredItem<Item> THYME_SPRIG = ITEMS.register("thyme_sprig", () -> new ThymeSprigItem(
+            THYME_BUSH.get(), new Item.Properties()
+            .component(Foodways.STRAIN, ThymeLooks.WILD)
+            .component(Foodways.WEIGHT, ThymeLooks.WEIGHT)
+            .component(Foodways.IN_DISH, ThymeLooks.inDish(Looks.WILD, false))));
+    public static final DeferredItem<Item> DRIED_THYME = ITEMS.register("dried_thyme", () -> new ThymeSprigItem.Dried(new Item.Properties()
+            .component(Foodways.STRAIN, ThymeLooks.WILD)
+            .component(Foodways.WEIGHT, ThymeLooks.WEIGHT)
+            .component(Foodways.IN_DISH, ThymeLooks.inDish(Looks.WILD, true))));
+
     static {
         TABS.register("plants", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.kithplants"))
@@ -129,6 +158,8 @@ public class KithPlants {
                     output.accept(GARLIC_SCAPE);
                     output.accept(GARLIC_ROASTED_BULB);
                     output.accept(GARLIC_ROASTED_CLOVE);
+                    output.accept(THYME_SPRIG);
+                    output.accept(DRIED_THYME);
                 }).build());
     }
 
@@ -141,6 +172,7 @@ public class KithPlants {
         RECIPE_SERIALIZERS.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(ChiliBlock::onUse);
         NeoForge.EVENT_BUS.addListener(GarlicBlock::onUse);
+        NeoForge.EVENT_BUS.addListener(ThymeBlock::onUse);
     }
 
     public static ResourceLocation id(String path) {

@@ -7,6 +7,7 @@ import com.mcmodders.bakersbounty.items.WaterBowlItem;
 import com.mcmodders.bakersbounty.registry.ModBlockEntities;
 import com.mcmodders.bakersbounty.registry.ModDataComponents;
 import com.mcmodders.bakersbounty.registry.ModItems;
+import com.mcmodders.foodways.SlowClock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ItemParticleOption;

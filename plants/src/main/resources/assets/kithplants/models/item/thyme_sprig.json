@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kithplants:item/thyme_sprig",
+    "layer1": "kithplants:item/thyme_sprig_stem"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "kithplants:looks": 1
+      },
+      "model": "kithplants:item/thyme_sprig_edged"
+    }
+  ]
+}

@@ -50,6 +50,11 @@ abstract class PlantModel extends BakedModelWrapper<BakedModel> implements IDyna
         }
     }
 
+    /** Quarter turns around the middle of the block, counterclockwise from above. */
+    static Matrix4f around(int turn) {
+        return new Matrix4f().translate(0.5F, 0, 0.5F).rotateY((float) (Math.PI / 2 * turn)).translate(-0.5F, 0, -0.5F);
+    }
+
     @Override
     public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
         return ChunkRenderTypeSet.of(RenderType.cutout());

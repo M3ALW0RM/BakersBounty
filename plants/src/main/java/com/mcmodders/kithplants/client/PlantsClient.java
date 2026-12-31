@@ -11,6 +11,11 @@ import com.mcmodders.kithplants.chili.ChiliLooks;
 import com.mcmodders.kithplants.garlic.GarlicBlock;
 import com.mcmodders.kithplants.garlic.GarlicBlockEntity;
 import com.mcmodders.kithplants.garlic.GarlicLooks;
+import com.mcmodders.kithplants.thyme.ThymeBlockEntity;
+import com.mcmodders.kithplants.thyme.ThymeBunchBlock;
+import com.mcmodders.kithplants.thyme.ThymeBunchBlockEntity;
+import com.mcmodders.kithplants.thyme.ThymeLooks;
+import com.mcmodders.kithplants.thyme.ThymeSide;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -33,6 +38,7 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
 
 @EventBusSubscriber(modid = KithPlants.MODID, value = Dist.CLIENT)
@@ -55,6 +61,9 @@ public class PlantsClient {
                 ItemProperties.register(garlic.asItem(), KithPlants.id("looks"),
                         (stack, level, entity, seed) -> getGarlicIcon(stack.getOrDefault(Foodways.STRAIN, GarlicBlock.WILD).looks()));
             }
+            for (ItemLike thyme : List.of(KithPlants.THYME_SPRIG, KithPlants.DRIED_THYME)) {
+                ItemProperties.register(thyme.asItem(), KithPlants.id("looks"), (stack, level, entity, seed) -> ThymeLooks.isEdged(ThymeLooks.of(stack)) ? 1 : 0);
+            }
             RoastRenderer.register(KithPlants.GARLIC_BULB.get(), GarlicModel::renderRoast);
         });
     }
@@ -73,12 +82,16 @@ public class PlantsClient {
     public static void registerParts(ModelEvent.RegisterAdditional event) {
         ChiliModel.parts().forEach(event::register);
         GarlicModel.parts().forEach(event::register);
+        ThymeModel.parts().forEach(event::register);
     }
 
     @SubscribeEvent
     public static void assemblePlants(ModelEvent.ModifyBakingResult event) {
         assemble(event, KithPlants.CHILI_PLANT.get(), ChiliModel::new);
         assemble(event, KithPlants.GARLIC_PLANT.get(), GarlicModel::new);
+        assemble(event, KithPlants.THYME_BUSH.get(), ThymeModel::new);
+        assemble(event, KithPlants.POTTED_THYME.get(), ThymeModel::new);
+        assemble(event, KithPlants.THYME_BUNCH.get(), ThymeBunchModel::new);
     }
 
     private static void assemble(ModelEvent.ModifyBakingResult event, Block plant,
@@ -93,6 +106,8 @@ public class PlantsClient {
     public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register(PlantsClient::getPlantColor, KithPlants.CHILI_PLANT.get());
         event.register(PlantsClient::getGarlicColor, KithPlants.GARLIC_PLANT.get());
+        event.register(PlantsClient::getThymeColor, KithPlants.THYME_BUSH.get(), KithPlants.POTTED_THYME.get());
+        event.register(PlantsClient::getBunchColor, KithPlants.THYME_BUNCH.get());
     }
 
     /** Leaves and stems take the color of the grass around them, only deeper, so that the plant stands out. */
@@ -117,6 +132,25 @@ public class PlantsClient {
         };
     }
 
+    private static int getThymeColor(BlockState state, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tint) {
+        int leaves = multiply(level == null || pos == null ? GrassColor.getDefaultColor() : BiomeColors.getAverageGrassColor(level, pos));
+        ThymeBlockEntity.View view = level == null || pos == null ? null : level.getModelData(pos).get(ThymeBlockEntity.VIEW);
+        if (view == null) {
+            return leaves;
+        }
+        return switch (tint) {
+            case ThymeModel.FLOWER_TINT -> ThymeLooks.flowerColor(view.looks());
+            case ThymeModel.ODD_TINT -> view.sides().stream().map(ThymeSide::odd).flatMap(Optional::stream).findFirst()
+                    .map(looks -> ThymeLooks.leafColor(looks, leaves)).orElse(leaves);
+            default -> ThymeLooks.leafColor(view.looks(), leaves);
+        };
+    }
+
+    private static int getBunchColor(BlockState state, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tint) {
+        ThymeBunchBlockEntity.View view = level == null || pos == null ? null : level.getModelData(pos).get(ThymeBunchBlockEntity.VIEW);
+        return ThymeLooks.leafColor(view == null ? Looks.WILD : view.looks(), state.getValue(ThymeBunchBlock.DRY));
+    }
+
     private static int multiply(int grass) {
         return FastColor.ARGB32.multiply(FastColor.ARGB32.opaque(grass), DEEPER);
     }
@@ -134,5 +168,7 @@ public class PlantsClient {
                 default -> WHITE;
             };
         }, KithPlants.GARLIC_BULB, KithPlants.GARLIC_CLOVE, KithPlants.GARLIC_ROASTED_BULB, KithPlants.GARLIC_ROASTED_CLOVE);
+        event.register((stack, layer) -> layer == 0 ? ThymeLooks.leafColor(ThymeLooks.of(stack), stack.is(KithPlants.DRIED_THYME)) : WHITE,
+                KithPlants.THYME_SPRIG, KithPlants.DRIED_THYME);
     }
 }

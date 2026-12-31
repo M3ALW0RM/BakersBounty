@@ -65,6 +65,11 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - Crowding is only `GarlicPlant.crowd` and `GarlicLooks.BY_CROWD`. `GarlicLooks.cloves` turns strain, climate and crowd into the cloves in a bulb, which the model, the text and the harvest all use. A bulb keeps only its strain and that number (`kithplants:cloves`).
 - The clove is the ingredient, not the bulb, so every clove is either cooked or planted. `TakeApartRecipe` splits bulbs and opens chilies.
 - Only whole bulbs roast, in the stone oven (Benji's call). `garlic_roasted_clove` is an ingredient of its own: sweet, and one step less strong, but never below one (`GarlicLooks.strength`). Benji may want to squeeze it into sauces or pastes later.
+- Thyme (`thyme/`) is a bush in one block that is shaped and kept, never replanted. `ThymeSide` is one of its four sides, trimmed by itself: lightly for a bushier one, or crouching to cut them all back. A side left alone for long turns to bare wood until it is cut back, but nothing ever kills a bush.
+- Thyme has no seeds. Now and then a side grows one odd branch (`Strain.sport`), and planting that sprig is the only way to a new kind. Bone meal never brings one. Kinds are a scent (`Looks.form`) and a leaf color (`Looks.color`), and the flowers go with the leaves (Benji's call).
+- Thyme grows the same in every climate, so its strain always holds the same one, and the item tag `foodways:hides_climate` keeps that out of the tooltip.
+- The same `ThymeBlock` grows in a flower pot (`ThymeBlock.Potted`), smaller. Sprigs used on the underside of a block hang as `ThymeBunchBlock` and are dry after a day (`SlowClock` in Foodways).
+- `Spots` is for blocks where only the part a player aims at counts: `SpotOutline` outlines it.
 - `PlantModel` is the base for plants drawn from parts.
 
 ### Entry Points
@@ -221,6 +226,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Meals: set food around an unlit candle and light it, or around a campfire and use it with an empty hand, eat in bites (when full, one bite of each food for half the effect time), effect at the end (Hot Supper or Cold Meal) | First version, to be judged by playing |
 | Chili in Plant Plenitude: wild in savannas, bred toward your climate by planting the seeds of the best plants, picked 2 to 6 times. Size, form, color and spice are bred as well. Can be picked green | First version, to be judged by playing |
 | Garlic in Plant Plenitude: wild in forests and meadows, 1 to 3 to a block, pulled up in three tugs, cloves copy and seeds vary, crowding makes smaller bulbs. Scapes to cut, streaked skins, and plants left in the ground come back. Whole bulbs roast in the stone oven | First version, to be judged by playing |
+| Thyme in Plant Plenitude: a bush trimmed side by side, turns woody when neglected, new kinds from odd branches, pots, drying. 4 scents and 3 leaves | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |
