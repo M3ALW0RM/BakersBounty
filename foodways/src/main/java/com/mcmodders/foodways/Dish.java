@@ -92,6 +92,12 @@ public record Dish(List<Ingredient> ingredients) {
                     Optional.ofNullable(Strain.of(stack)).map(strain -> strain.looks().name()).filter(name -> !name.isEmpty()));
         }
 
+        /** What is mixed into it other than its base, such as the flour of a dumpling. */
+        public List<Ingredient> additions() {
+            return mixedIn.stream().filter(mixed -> mixed.item().map(FoodIngredient::get)
+                    .filter(kind -> kind.part() == Part.BASE).isEmpty()).toList();
+        }
+
         /** Empty if its mod is gone. */
         public Optional<Item> item() {
             return BuiltInRegistries.ITEM.getOptional(id);

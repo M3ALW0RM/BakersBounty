@@ -1,10 +1,12 @@
 package com.mcmodders.bakersbounty.dough;
 
 import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity;
+import com.mcmodders.bakersbounty.items.FlourItem;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModDataComponents;
 import com.mcmodders.bakersbounty.registry.ModItems;
 import com.mcmodders.foodways.Dish;
+import com.mcmodders.foodways.DishText;
 import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.InDish;
 import com.mcmodders.foodways.stew.Dumpling;
@@ -30,6 +32,7 @@ import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Raw dough. Holding use on it opens the shaping wheel (see ShapingWheelScreen), which can also reshape
@@ -91,12 +94,22 @@ public class DoughItem extends Item implements Dumpling {
         return shape == DoughShape.BALL;
     }
 
-    /** The grind makes no difference in a stew. */
+    /** The grind makes no difference in a stew, but the grains do. */
     @Override
     public Dish.Ingredient getIngredient(ItemStack stack) {
+        Blend blend = Blend.of(stack);
         return new Dish.Ingredient(ModItems.GRITTY_DOUGH_BALL.getId(),
-                Optional.of(new InDish(0, Optional.empty(), FastColor.ARGB32.multiply(DUMPLING_COLOR, Blend.of(stack).getColor()) & 0xFFFFFF)), Optional.empty(),
-                DoughTraits.getAdditions(stack.get(Foodways.DISH)));
+                Optional.of(new InDish(0, Optional.empty(), FastColor.ARGB32.multiply(DUMPLING_COLOR, blend.getColor()) & 0xFFFFFF)), Optional.empty(),
+                Stream.concat(blend.getFlours().stream().map(Dish.Ingredient::of), DoughTraits.getAdditions(stack.get(Foodways.DISH)).stream()).toList());
+    }
+
+    /** Such as "Wheat and Chestnut Dumpling". Those cooked before the flour was kept are just dumplings. */
+    @Override
+    public Component getName(Dish.Ingredient ingredient) {
+        List<Component> grains = ingredient.mixedIn().stream().flatMap(mixed -> mixed.item().stream())
+                .filter(FlourItem.class::isInstance).map(flour -> ((FlourItem) flour).getGrain().getName()).toList();
+        Component dumpling = DishText.nameInDish(this);
+        return grains.isEmpty() ? dumpling : Component.translatable("ingredient.bakersbounty.dumpling_of", DishText.listNames(grains), dumpling);
     }
 
     @Override

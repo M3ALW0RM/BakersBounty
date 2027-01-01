@@ -11,6 +11,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FastColor;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -56,6 +57,13 @@ public final class TreeLooks {
     private static final String[] SKIN_NAMES = {"purple", "red", "golden", "green"};
     private static final String[] PLUM_TASTES = {"tart", "tangy", "sweet"};
 
+    /** How many wild plums are red, how many green, and how many a step sweeter. The rest has to be bred. */
+    private static final float WILD_RED = 0.15F;
+    private static final float WILD_GREEN = 0.15F;
+    private static final float WILD_TANGY = 0.2F;
+    private static final int RED = 1;
+    private static final int GREEN = 3;
+
     private static final Looks.Kinds CHESTNUTS = new Looks.Kinds(WEIGHTS.length, 1, SHELLS.length, NUT_TASTES.length, LEAF_NAMES.length, FRUITS.length);
     private static final Looks.Kinds PLUMS = new Looks.Kinds(WEIGHTS.length, 1, SKINS.length, PLUM_TASTES.length, LEAF_NAMES.length, FRUITS.length);
 
@@ -64,6 +72,18 @@ public final class TreeLooks {
 
     static Looks.Kinds kinds(TreeKind kind) {
         return kind == TreeKind.PLUM ? PLUMS : CHESTNUTS;
+    }
+
+    /** What a tree in the wild is like. Plums vary a little, so that each one is worth a look (Benji's call). */
+    static Strain wild(TreeKind kind, int strength, RandomSource random) {
+        Looks looks = kind.getWild().looks();
+        if (kind == TreeKind.PLUM) {
+            float roll = random.nextFloat();
+            int color = roll < WILD_RED ? RED : roll < WILD_RED + WILD_GREEN ? GREEN : looks.color();
+            int taste = random.nextFloat() < WILD_TANGY ? 1 : looks.taste();
+            looks = new Looks(looks.size(), looks.form(), color, taste, looks.pattern(), looks.name());
+        }
+        return new Strain(kind.getWild().suits(), looks, strength);
     }
 
     public static int size(Looks looks) {

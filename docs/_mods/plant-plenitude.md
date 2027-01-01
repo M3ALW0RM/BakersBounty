@@ -43,7 +43,7 @@ adds:
     image: /assets/updates/thyme/shelf.jpg
     alt: Three pots of thyme on a windowsill, with bunches of thyme hanging to dry on either side
   - title: Chestnut and plum trees
-    text: Chestnuts grow wild in forests and plums in plains. Plant a nut or a pit for a tree that can differ a little from its parent, then pick the fruit or shake it down. Chestnuts roast on a campfire, and a plum can be halved for its pit.
+    text: Chestnuts grow wild in forests and plums in plains, where a few plum trees bear red or green fruit. Plant a nut or a pit for a tree that can differ a little from its parent, then pick the fruit or shake it down. Chestnuts roast on a campfire, and a plum can be halved for its pit.
     wide: true
     image: /assets/updates/trees/fruit.png
     alt: Chestnuts in split, spiny burrs and red plums hanging from the same tree

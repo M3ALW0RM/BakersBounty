@@ -35,6 +35,7 @@ public class WildTreeFeature extends Feature<WildTreeFeature.Config> {
         WorldGenLevel level = context.level();
         BlockPos root = context.origin();
         RandomSource random = context.random();
+        TreeKind kind = context.config().kind();
         float roll = random.nextFloat();
         int strength = 0;
         while (roll >= STRENGTHS[strength]) {
@@ -51,7 +52,7 @@ public class WildTreeFeature extends Feature<WildTreeFeature.Config> {
         }
         level.setBlock(root, KithPlants.TREE_TRUNK.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         if (level.getBlockEntity(root) instanceof TreeBlockEntity tree) {
-            tree.growWild(context.config().kind(), strength, random);
+            tree.growWild(kind, TreeLooks.wild(kind, strength, random), random);
             tree.build(level);
             return true;
         }

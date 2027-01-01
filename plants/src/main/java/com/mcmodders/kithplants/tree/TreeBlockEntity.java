@@ -112,11 +112,11 @@ public class TreeBlockEntity extends BlockEntity {
     }
 
     /** Full-grown, by the world generator. */
-    void growWild(TreeKind kind, int strength, RandomSource random) {
+    void growWild(TreeKind kind, Strain strain, RandomSource random) {
         this.kind = kind;
-        strain = new Strain(kind.getWild().suits(), kind.getWild().looks(), strength);
+        this.strain = strain;
         proven = true;
-        grown = TreeShape.getMostGrown(strength);
+        grown = TreeShape.getMostGrown(TreeLooks.strength(strain));
         branches.clear();
         int season = random.nextInt(Branch.IN_FLOWER, Branch.RIPE + 1);
         for (int i = 0; i < getSlots().size(); i++) {
