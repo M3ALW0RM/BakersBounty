@@ -2,9 +2,7 @@ package com.mcmodders.bakersbounty.client.screen;
 
 import com.mcmodders.bakersbounty.client.DoughOverlay;
 import com.mcmodders.bakersbounty.client.screen.ShapingTarget.Choice;
-import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughShaping;
-import com.mcmodders.bakersbounty.dough.Rise;
 import com.mcmodders.bakersbounty.dough.Rustic;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -189,16 +187,14 @@ public class ShapingWheelScreen extends Screen {
         } else if (plan.sticksUsed() > 0) {
             Component cost = Component.translatable("screen.bakersbounty.shaping.uses", plan.sticksUsed(), Items.STICK.getDescription());
             graphics.drawCenteredString(font, cost, x, y + 12, TEXT_MUTED);
-        } else if (choice.shape() != DoughShape.BALL) {
-            graphics.drawCenteredString(font, choice.shape().getBakingPlace(Rise.hasStarter(target.getDough())), x, y + 12, TEXT_MUTED);
         }
     }
 
-    /** The name of the bread baked from this dough. Asks the recipe, so it is always right. */
+    /** The name of the bread baked from this dough, or of the dough if it is a ball. Asks the recipe, so it is always right. */
     private Component nameBread(ItemStack dough) {
         return DoughOverlay.bake(minecraft.level, dough)
                 .map(ItemStack::getHoverName)
-                .orElse(Component.translatable("screen.bakersbounty.shaping.unshaped"));
+                .orElse(dough.getHoverName());
     }
 
     /** Fills a ring slice. Angles are clockwise from the top, in radians. */

@@ -29,7 +29,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -147,21 +146,10 @@ public class DoughItem extends Item implements Dumpling {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add((shape == DoughShape.BALL
-                ? Component.translatable("tooltip.bakersbounty.dough.shape", Component.keybind("key.use"))
-                : shape.getBakingPlace().copy()).withStyle(ChatFormatting.GRAY));
-        if (shape == DoughShape.BALL) {
-            tooltip.add(Component.translatable("tooltip.bakersbounty.dough.dumpling").withStyle(ChatFormatting.GRAY));
-        }
-        tooltip.add(DoughTraits.describeFlour(grind, Blend.of(stack)).copy().withStyle(ChatFormatting.GRAY));
-        Rise rise = Rise.of(stack);
-        if (rise != null) {
-            String key = shape == DoughShape.BALL ? "ball" : rise == Rise.DENSE && stack.get(ModDataComponents.RISEN.get()) > 0
-                    ? "partly" : rise.name().toLowerCase(Locale.ROOT);
-            tooltip.add(Component.translatable("tooltip.bakersbounty.dough.rise." + key).withStyle(ChatFormatting.GRAY));
-        }
-        if (Rustic.is(stack)) {
-            tooltip.add(Component.translatable("tooltip.bakersbounty.rustic").withStyle(ChatFormatting.GRAY));
+        tooltip.add(grind.getName().copy().withStyle(ChatFormatting.GRAY));
+        // Everything else about it is in the name
+        if (Rise.of(stack) == Rise.DENSE && stack.get(ModDataComponents.RISEN.get()) > 0) {
+            tooltip.add(Component.translatable("tooltip.bakersbounty.dough.partly_risen").withStyle(ChatFormatting.GRAY));
         }
         Scoring scoring = Scoring.of(stack);
         if (scoring != null) {

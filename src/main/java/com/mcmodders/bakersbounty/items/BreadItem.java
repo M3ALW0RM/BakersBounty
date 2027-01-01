@@ -1,11 +1,9 @@
 package com.mcmodders.bakersbounty.items;
 
 import com.mcmodders.bakersbounty.dough.Bake;
-import com.mcmodders.bakersbounty.dough.Blend;
 import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.dough.Grind;
-import com.mcmodders.bakersbounty.dough.Rustic;
 import com.mcmodders.bakersbounty.dough.Scoring;
 import com.mcmodders.foodways.Foodways;
 import net.minecraft.ChatFormatting;
@@ -54,12 +52,9 @@ public class BreadItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(DoughTraits.describeFlour(grind, Blend.of(stack)).copy().withStyle(ChatFormatting.GRAY));
+        tooltip.add(grind.getName().copy().withStyle(ChatFormatting.GRAY));
         if (stack.has(Foodways.SLICES)) {
             tooltip.add(Component.translatable("tooltip.bakersbounty.slices", stack.get(Foodways.SLICES)).withStyle(ChatFormatting.GRAY));
-        }
-        if (Rustic.is(stack)) {
-            tooltip.add(Component.translatable("tooltip.bakersbounty.rustic").withStyle(ChatFormatting.GRAY));
         }
         Scoring scoring = Scoring.of(stack);
         if (scoring != null) {

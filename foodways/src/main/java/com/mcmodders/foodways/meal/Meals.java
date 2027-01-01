@@ -316,12 +316,10 @@ public final class Meals {
                 .withColor(reading.kind().getColor());
     }
 
-    /** What the meal would do with this on the table: its kind, its effect and what makes it last. */
+    /** What the meal would be with this on the table: its kind, its time and how many different foods there are. */
     public static List<Component> preview(MealReading reading) {
         return List.of(describe(reading),
-                reading.kind().getDescription().copy().withStyle(ChatFormatting.GRAY),
-                Component.translatable("overlay.foodways.meal.foods", Math.min(reading.foods(), MealReading.MAX_FOODS), MealReading.MAX_FOODS,
-                        MealReading.MINUTES_PER_FOOD).withStyle(ChatFormatting.GRAY),
-                Component.translatable("overlay.foodways.meal.company", MealReading.MINUTES_PER_COMPANION).withStyle(ChatFormatting.GRAY));
+                Component.translatable("overlay.foodways.meal.foods", Math.min(reading.foods(), MealReading.MAX_FOODS), MealReading.MAX_FOODS)
+                        .withStyle(ChatFormatting.GRAY));
     }
 }
