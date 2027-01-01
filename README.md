@@ -1,6 +1,6 @@
 # Kith & Kitchen: Baker's Bounty
 
-A Minecraft mod for 1.21.1 on NeoForge where bread is made by hand, from the field to the fire. News for players is on the [update page](https://m3alw0rm.github.io/BakersBounty/).
+A Minecraft mod for 1.21.1 on NeoForge where bread is made by hand, from the field to the fire. What each mod adds is on the [Kith & Kitchen page](https://m3alw0rm.github.io/BakersBounty/).
 
 This repository holds these mods:
 

@@ -61,7 +61,7 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - One to three garlic plants share a block, each with its own strain and age (Benji's idea). `GarlicPlant` is one of them, and `GarlicBlockEntity` holds them by spot, because the block state has nothing. Whatever a player does to the block goes to the plant they aim at (`GarlicBlockEntity.getAimed`).
 - The scape (Benji's idea) comes up before the bulb is ripe. Crouching and using cuts it: early for a fuller bulb, later only for the scape, and never a flower after that. `garlic_scape` has no strain, so it tells nothing about a plant from seed.
 - Garlic that is never pulled up withers and sprouts again (`GarlicPlant.old`), with one scape each time round and a small bulb (Benji's call). Bone meal never makes a plant die back.
-- `Looks.pattern` is on top of the color, and only garlic has any: streaked skin.
+- `Looks.pattern` is on top of the color: streaked skin on garlic, the leaf color on trees.
 - Crowding is only `GarlicPlant.crowd` and `GarlicLooks.BY_CROWD`. `GarlicLooks.cloves` turns strain, climate and crowd into the cloves in a bulb, which the model, the text and the harvest all use. A bulb keeps only its strain and that number (`kithplants:cloves`).
 - The clove is the ingredient, not the bulb, so every clove is either cooked or planted. `TakeApartRecipe` splits bulbs and opens chilies.
 - Only whole bulbs roast, in the stone oven (Benji's call). `garlic_roasted_clove` is an ingredient of its own: sweet, and one step less strong, but never below one (`GarlicLooks.strength`). Benji may want to squeeze it into sauces or pastes later.
@@ -74,7 +74,6 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - Trunk strength (`Strain.strength`) makes a tree taller with more branches, and each branch it grows bear less, which is why people graft (Benji's rule). Strength and climate count only for the trunk: a graft bears as much as it did at home, by the climate that its new trunk is in. Never let a graft's own climate or strength matter otherwise.
 - Our trees graft onto each other, whatever kind, and never onto Minecraft's (Benji's call). A graft copies its tree, while nuts and pits vary, by three generations at once because a tree takes so long.
 - A tree shows what it is worth only once it has borne: no cuttings from its own branches before that, and it gives back the planted seed, as with chilies.
-- The leaf color is `Looks.pattern`, the fruit's color is `Looks.color`.
 - `Spots` is for blocks where only the part a player aims at counts: `SpotOutline` outlines it.
 - `PlantModel` is the base for plants drawn from parts.
 
@@ -201,7 +200,7 @@ A finished bread says in its name what it is (puffy, dense, tangy, soft, crusty)
 
 ## Update Page
 
-`docs/` is the public update page for players, built by GitHub Pages. When a pull request changes something players will notice, add a post to `docs/_posts/` in the same pull request, with a line or two on why. `docs/README.md` says how.
+`docs/` is the public page for players, built by GitHub Pages: a home page and one page for each mod. When a pull request makes a line on a mod's page wrong, or adds a big feature, change `docs/_mods/<mod>.md` in the same pull request. Don't write posts, except for the milestones listed in `docs/README.md` (Benji's call).
 
 ## AI-Generated Art
 
