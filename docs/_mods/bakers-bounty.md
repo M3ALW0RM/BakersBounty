@@ -4,7 +4,7 @@ title: Baker's Bounty
 description: Bread made by hand, from the field to the fire.
 cover: Bread You Knead With Your Hands
 lead: Cut the grain, grind it, knead the dough on your counter and watch it brown in a stone oven. The shape, the crust and what goes in are up to you.
-note: Foodways comes inside it. Crafting bread from three wheat is switched off, but villagers and chests still have Minecraft's bread.
+note: Crafting bread from three wheat is switched off, but villagers and chests still have Minecraft's bread.
 adds:
   - title: Grain and flour
     text: "Cut ripe grain with a sickle and dry the sheaves in the sun. To build a quern, take:"
@@ -32,15 +32,11 @@ adds:
     take: [5 stone bricks, 3 bricks, 1 campfire]
     then: Feed it logs or coal, and put the bread where you want it by the fire. Take it out soft, golden or crusty. It never burns.
     art: oven
-with:
-  - mods: [foodways]
-    text: Loaves are cut into slices at a meal, so one feeds the whole table. Soft, crusty, airy and tangy bread count as different foods, and more kinds of food make the meal's effect last longer. Flour thickens a stew.
+  - title: At the table
+    text: Loaves are cut into slices at a meal, so one feeds everyone. Soft, crusty, airy and tangy bread count as different foods, and more kinds of food make the meal's effect last longer.
     art: meal
-  - mods: [plant-plenitude]
-    text: Chilies, garlic and thyme go into dough. Chilies make bread anything from mild to fiery and leave flecks in their own color. The oven also roasts whole bulbs of garlic, which turn sweet.
-    art: chili-bread
-  - mods: [foodways, plant-plenitude]
-    text: Knead a chili into your dough, then drop balls of it into a stew. They cook into dumplings that keep the chili's heat and flecks.
+  - title: Dumplings
+    text: Flour thickens a stew, and balls of dough dropped in it cook into dumplings. They keep the taste of what you kneaded into the dough.
     art: dumplings
 plates: [photo-table, photo-kneading, photo-quern, photo-dough, photo-oven, photo-breads]
 ---

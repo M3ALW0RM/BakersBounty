@@ -7,10 +7,10 @@ layout: default
 <h1>{{ page.title }}</h1>
 {% include art.html id=me %}
 <p class="lead">{{ page.lead }}</p>
-<p>{{ page.note }}</p>
+{% if page.note %}<p class="note">{{ page.note }}</p>{% endif %}
 </header>
 <div class="columns">
-{% for item in page.adds %}<section>
+{% for item in page.adds %}<section id="{{ item.title | slugify }}">
 <h2>{{ item.title }}</h2>
 <p>{{ item.text }}</p>
 {% if item.take %}<ul>{% for it in item.take %}<li>{{ it }}</li>{% endfor %}</ul>{% endif %}
@@ -18,14 +18,7 @@ layout: default
 <figure>{% include art.html id=item.art lazy=true %}</figure>
 </section>
 {% endfor %}</div>
-<h2 class="chapter">Together with other mods</h2>
-<div class="columns">
-{% for combo in page.with %}<section>
-<h3>With {% for slug in combo.mods %}{% assign url = slug | prepend: '/' | append: '/' %}{% assign other = site.mods | where: "url", url | first %}{% unless forloop.first %} and {% endunless %}<a href="{{ url | relative_url }}">{{ other.title }}</a>{% endfor %}</h3>
-<p>{{ combo.text }}</p>
-<figure>{% include art.html id=combo.art lazy=true %}</figure>
-</section>
-{% endfor %}</div>
+<p class="onward"><a href="{{ '/connections/' | relative_url }}">How the mods connect</a></p>
 <h2 class="chapter">From the game</h2>
 <div class="photos">
 {% for id in page.plates %}<figure>{% include art.html id=id lazy=true %}<figcaption>{{ site.data.art[id].alt }}</figcaption></figure>
