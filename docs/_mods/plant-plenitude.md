@@ -4,7 +4,7 @@ title: Plant Plenitude
 description: Plants you breed to suit the place you live.
 cover: Chilies Bred for Your Climate
 lead: Take wild chili, garlic and thyme home and keep whichever plants do best. After a few generations you have ones that belong to your garden.
-note: Foodways comes inside it. Baker's Bounty is not needed.
+note: Needs Foodways, a separate download. Works without Baker's Bounty.
 adds:
   - title: Chili
     text: It grows wild in savannas. The better your biome suits a plant, the taller it grows and the more it bears. Sow the seeds of your best one to get closer.

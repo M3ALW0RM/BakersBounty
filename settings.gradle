@@ -8,7 +8,7 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.9.0'
 }
 
-// The shared base mod of Kith & Kitchen. Baker's Bounty carries it inside its own jar
+// The shared base mod of Kith & Kitchen. It has its own jar, which the others require
 include 'foodways'
 // Plant Plenitude. A separate, optional mod that Baker's Bounty doesn't know about
 include 'plants'

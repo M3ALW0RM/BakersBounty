@@ -37,7 +37,7 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 
 ### Foodways
 
-`foodways/` is a second mod (`foodways`, package `com.mcmodders.foodways`): the shared base of the Kith & Kitchen food mods. It is a Gradle subproject, bundled into the Baker's Bounty jar with jarJar, and moves to its own repository when a second mod needs it, so it must never use anything from `bakersbounty`.
+`foodways/` is a second mod (`foodways`, package `com.mcmodders.foodways`): the shared base of the Kith & Kitchen food mods. It is a Gradle subproject with its own jar (`foodways/build/libs`), so it must never use anything from `bakersbounty`. It is a separate download that the other mods require in their `neoforge.mods.toml`, never packed into their jars (Benji's call). Once there is a release, raise `mod_version` in `foodways/gradle.properties` whenever a mod needs something new from it: the mods require at least the version they were built with, and that is all that stops players from using one that is too old.
 
 - It owns flavors, the counting of them (`Dish`), how they are described (`DishText`) and the ingredient data for vanilla items (`FoodwaysData`).
 - Food mods describe ingredients in the data map `foodways:ingredient` (ours: `ModDataMapProvider`) and put the `foodways:dish` component on food.

@@ -5,8 +5,10 @@ A Minecraft mod for 1.21.1 on NeoForge where bread is made by hand, from the fie
 This repository holds these mods:
 
 - **Kith & Kitchen: Baker's Bounty** (`bakersbounty`): grains, dough and bread.
-- **Kith & Kitchen: Plant Plenitude** (`kithplants`, in `plants/`): plants that can be bred to suit your home. Optional, with its own jar.
-- **Foodways** (`foodways`, in `foodways/`): the shared food rules under both. It comes inside the Baker's Bounty jar.
+- **Kith & Kitchen: Plant Plenitude** (`kithplants`, in `plants/`): plants that can be bred to suit your home. Optional.
+- **Foodways** (`foodways`, in `foodways/`): the shared food rules under both. Both need it, and it has its own jar.
+
+`./gradlew build` makes one jar for each: in `build/libs`, `plants/build/libs` and `foodways/build/libs`.
 
 Installation information
 =======

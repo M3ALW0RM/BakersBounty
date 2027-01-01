@@ -46,7 +46,8 @@ neoForge {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
-    jarJar(implementation(project(':foodways')))
+    // Players install it themselves: neoforge.mods.toml requires it
+    implementation(project(':foodways'))
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

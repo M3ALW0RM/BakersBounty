@@ -4,7 +4,7 @@ title: Foodways
 description: Shared meals and stew, and the base the other mods build on.
 cover: Stew for the Campfire
 lead: Set food around a candle or a campfire and sit down to eat it together. Foodways also decides what every ingredient tastes like and weighs, so food from all the mods works together.
-note: It comes inside the other mods, so there is nothing extra to install.
+note: A separate download that Baker's Bounty and Plant Plenitude both need.
 adds:
   - title: Meals
     text: "For a meal you need:"

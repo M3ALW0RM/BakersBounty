@@ -37,4 +37,4 @@ Anything you could eat on its own makes the bread more filling. Meat and fish do
 
 - Bread and dough you already have stay as they were.
 - There are no new plants or items. Everything above is already in Minecraft.
-- The flavors come from **Foodways**, a new base mod for our future food mods. It comes inside Baker's Bounty, so there is nothing extra to install.
+- The flavors come from **Foodways**, a new base mod for our future food mods. It is a separate download that Baker's Bounty needs.
