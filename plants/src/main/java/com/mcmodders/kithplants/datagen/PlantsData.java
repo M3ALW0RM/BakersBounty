@@ -6,6 +6,7 @@ import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.Part;
 import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.kithplants.KithPlants;
+import com.mcmodders.kithplants.RoastingRecipe;
 import com.mcmodders.kithplants.TakeApartRecipe;
 import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliPart;
@@ -13,7 +14,6 @@ import com.mcmodders.kithplants.garlic.GarlicBlock;
 import com.mcmodders.kithplants.garlic.GarlicLooks;
 import com.mcmodders.kithplants.thyme.ThymeBlock;
 import com.mcmodders.kithplants.thyme.ThymeLooks;
-import com.mcmodders.kithplants.tree.ChestnutRoastingRecipe;
 import com.mcmodders.kithplants.tree.TreeKind;
 import com.mcmodders.kithplants.tree.WildTreeFeature;
 import net.minecraft.core.Direction;
@@ -48,6 +48,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -223,6 +224,11 @@ public class PlantsData {
                         .requires(KithPlants.GARLIC_BULB)
                         .unlockedBy("has_garlic_bulb", has(KithPlants.GARLIC_BULB))
                         .save(TakeApartRecipe.wrap(recipes));
+                // The serializer here only picks the page of the recipe book
+                SimpleCookingRecipeBuilder.generic(Ingredient.of(KithPlants.GARLIC_BULB), RecipeCategory.FOOD, KithPlants.GARLIC_ROASTED_BULB,
+                                0, KithPlants.CAMPFIRE_TIME, RecipeSerializer.CAMPFIRE_COOKING_RECIPE, RoastingRecipe::new)
+                        .unlockedBy("has_garlic_bulb", has(KithPlants.GARLIC_BULB))
+                        .save(recipes);
                 ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, KithPlants.GARLIC_ROASTED_CLOVE, GarlicLooks.bredCloves(Looks.WILD))
                         .requires(KithPlants.GARLIC_ROASTED_BULB)
                         .unlockedBy("has_garlic_roasted_bulb", has(KithPlants.GARLIC_ROASTED_BULB))
@@ -232,7 +238,7 @@ public class PlantsData {
                         .unlockedBy("has_plum", has(KithPlants.PLUM))
                         .save(TakeApartRecipe.wrap(recipes));
                 SimpleCookingRecipeBuilder.generic(Ingredient.of(KithPlants.CHESTNUT), RecipeCategory.FOOD, new ItemStack(KithPlants.ROASTED_CHESTNUT.get()),
-                                ROASTING_EXPERIENCE, KithPlants.ROASTING_TIME, KithPlants.CHESTNUT_ROASTING.get(), ChestnutRoastingRecipe::new)
+                                ROASTING_EXPERIENCE, KithPlants.CHESTNUT_TIME, RecipeSerializer.CAMPFIRE_COOKING_RECIPE, RoastingRecipe::new)
                         .unlockedBy("has_chestnut", has(KithPlants.CHESTNUT))
                         .save(recipes);
             }

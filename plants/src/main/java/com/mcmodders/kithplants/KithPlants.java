@@ -19,7 +19,6 @@ import com.mcmodders.kithplants.thyme.ThymeBunchBlock;
 import com.mcmodders.kithplants.thyme.ThymeBunchBlockEntity;
 import com.mcmodders.kithplants.thyme.ThymeLooks;
 import com.mcmodders.kithplants.thyme.ThymeSprigItem;
-import com.mcmodders.kithplants.tree.ChestnutRoastingRecipe;
 import com.mcmodders.kithplants.tree.LimbBlock;
 import com.mcmodders.kithplants.tree.TreeBlockEntity;
 import com.mcmodders.kithplants.tree.TreeItem;
@@ -72,11 +71,13 @@ public class KithPlants {
 
     public static final DeferredHolder<RecipeSerializer<?>, TakeApartRecipe.Serializer> TAKE_APART =
             RECIPE_SERIALIZERS.register("take_apart", TakeApartRecipe.Serializer::new);
+    /** Ticks on a campfire, as for most of Minecraft's food. */
+    public static final int CAMPFIRE_TIME = 600;
+    public static final DeferredHolder<RecipeSerializer<?>, SimpleCookingSerializer<RoastingRecipe>> ROASTING =
+            RECIPE_SERIALIZERS.register("roasting", () -> new SimpleCookingSerializer<>(RoastingRecipe::new, CAMPFIRE_TIME));
 
     /** Ticks for a chestnut on a campfire. */
-    public static final int ROASTING_TIME = 400;
-    public static final DeferredHolder<RecipeSerializer<?>, SimpleCookingSerializer<ChestnutRoastingRecipe>> CHESTNUT_ROASTING =
-            RECIPE_SERIALIZERS.register("chestnut_roasting", () -> new SimpleCookingSerializer<>(ChestnutRoastingRecipe::new, ROASTING_TIME));
+    public static final int CHESTNUT_TIME = 400;
 
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, MODID);
     public static final DeferredHolder<Feature<?>, WildTreeFeature> WILD_TREE = FEATURES.register("wild_tree", WildTreeFeature::new);

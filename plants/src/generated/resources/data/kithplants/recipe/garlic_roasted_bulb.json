@@ -1,0 +1,13 @@
+{
+  "type": "kithplants:roasting",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.0,
+  "ingredient": {
+    "item": "kithplants:garlic_bulb"
+  },
+  "result": {
+    "count": 1,
+    "id": "kithplants:garlic_roasted_bulb"
+  }
+}
