@@ -80,12 +80,17 @@ public final class DishText {
         return lines;
     }
 
-    /** "Honey", "Honey and Apple", "Honey, Apple and Egg". */
+    /** "Honey", "Honey and Apple", "Honey, Apple, and Egg". */
     public static Component list(List<Item> items) {
+        return listNames(items.stream().map(DishText::nameInDish).toList());
+    }
+
+    /** The same for anything else that is listed in a name. */
+    public static Component listNames(List<Component> names) {
         Component list = Component.empty();
-        for (int i = 0; i < items.size(); i++) {
-            Component name = nameInDish(items.get(i));
-            list = i == 0 ? name : Component.translatable(i == items.size() - 1 ? "list.foodways.last" : "list.foodways.next", list, name);
+        for (int i = 0; i < names.size(); i++) {
+            String key = i < names.size() - 1 ? "next" : i == 1 ? "two" : "last";
+            list = i == 0 ? names.get(i) : Component.translatable("list.foodways." + key, list, names.get(i));
         }
         return list;
     }

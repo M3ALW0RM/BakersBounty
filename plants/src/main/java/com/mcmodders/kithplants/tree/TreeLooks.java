@@ -131,6 +131,13 @@ public final class TreeLooks {
         return new FoodProperties.Builder().nutrition(1 + size(looks)).saturationModifier(0.4F).build();
     }
 
+    /** Half as filling, but never nothing. */
+    public static FoodProperties halfFood(Looks looks) {
+        FoodProperties whole = food(looks);
+        int nutrition = Math.max(1, whole.nutrition() / 2);
+        return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(whole.saturation() / 2 / (2 * nutrition)).fast().build();
+    }
+
     /** Everything about a fruit or nut follows from its strain. This writes it down for recipes. */
     static void applyTo(ItemStack stack, TreeKind kind, boolean roasted) {
         Looks looks = of(stack, kind).looks();

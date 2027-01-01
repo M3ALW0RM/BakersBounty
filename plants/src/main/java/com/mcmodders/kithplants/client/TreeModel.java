@@ -1,6 +1,8 @@
 package com.mcmodders.kithplants.client;
 
+import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.kithplants.KithPlants;
+import com.mcmodders.kithplants.garlic.GarlicLooks;
 import com.mcmodders.kithplants.tree.Branch;
 import com.mcmodders.kithplants.tree.LimbBlock;
 import com.mcmodders.kithplants.tree.TreeBlockEntity;
@@ -10,13 +12,22 @@ import com.mcmodders.kithplants.tree.TreeLooks;
 import com.mcmodders.kithplants.tree.TreePart;
 import com.mcmodders.kithplants.tree.TreeShape;
 import com.mcmodders.kithplants.tree.TrunkBlock;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -42,6 +53,11 @@ public class TreeModel extends PlantModel {
     static final int FRUIT_TINT = 1;
 
     private static final String FOLDER = "tree";
+    /** One that is out of its burr. */
+    private static final String NUT = "nut";
+    private static final float NUT_SIZE = 0.42F;
+    private static final int NUTS_BELOW = 5;
+    private static final float ROASTED_SHARE = 0.6F;
     /** Which branch a limb or leaves belong to. */
     private static final ModelProperty<Integer> SLOT = new ModelProperty<>();
     private static final int THICKEST = 4;
@@ -65,6 +81,7 @@ public class TreeModel extends PlantModel {
                 parts.add(part + "_" + kind.key());
             }
         }
+        parts.add(NUT);
         return parts.stream().map(name -> part(FOLDER, name));
     }
 
@@ -189,5 +206,35 @@ public class TreeModel extends PlantModel {
     @Override
     public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType renderType) {
         return TriState.DEFAULT;
+    }
+
+    /** A handful of chestnuts in an oven, which get darker as they roast. */
+    static void renderRoast(ItemStack nuts, float roasted, PoseStack pose, MultiBufferSource buffers, int light) {
+        Looks looks = TreeLooks.of(nuts, TreeKind.CHESTNUT).looks();
+        int color = GarlicLooks.roast(TreeLooks.fruitColor(TreeKind.CHESTNUT, looks), Math.min(roasted, 1) * ROASTED_SHARE);
+        float size = TreeLooks.scale(looks);
+        BakedModel model = Minecraft.getInstance().getModelManager().getModel(part(FOLDER, NUT));
+        List<BakedQuad> quads = model.getQuads(null, null, RandomSource.create(), ModelData.EMPTY, null);
+        VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
+        pose.pushPose();
+        pose.scale(size, size, size);
+        for (int i = 0; i < nuts.getCount(); i++) {
+            // A ring of them on the floor, and the others on top
+            boolean top = i >= NUTS_BELOW;
+            float around = top ? i * 120 + 20 : i * 360F / NUTS_BELOW;
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(around));
+            pose.translate(top ? 0.06F : 0.115F, top ? 0.075F : 0, 0);
+            pose.mulPose(Axis.YP.rotationDegrees(i * 137));
+            pose.scale(NUT_SIZE, NUT_SIZE, NUT_SIZE);
+            pose.translate(-0.5F, 0, -0.5F);
+            for (BakedQuad quad : quads) {
+                int tint = quad.isTinted() ? color : 0xFFFFFFFF;
+                buffer.putBulkData(pose.last(), quad, FastColor.ARGB32.red(tint) / 255F, FastColor.ARGB32.green(tint) / 255F,
+                        FastColor.ARGB32.blue(tint) / 255F, 1, light, OverlayTexture.NO_OVERLAY);
+            }
+            pose.popPose();
+        }
+        pose.popPose();
     }
 }

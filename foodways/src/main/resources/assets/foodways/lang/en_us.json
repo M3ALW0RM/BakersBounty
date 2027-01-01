@@ -72,7 +72,8 @@
   "ingredient.foodways.variety": "%s (%s)",
 
   "list.foodways.next": "%s, %s",
-  "list.foodways.last": "%s and %s",
+  "list.foodways.two": "%s and %s",
+  "list.foodways.last": "%s, and %s",
 
   "ingredient.minecraft.honey_bottle": "Honey",
   "ingredient.minecraft.cocoa_beans": "Cocoa",

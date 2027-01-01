@@ -39,6 +39,9 @@
     "kithplants:plum_branch": {
       "chance": 0.3
     },
+    "kithplants:plum_half": {
+      "chance": 0.3
+    },
     "kithplants:plum_pit": {
       "chance": 0.3
     },

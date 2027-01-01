@@ -171,10 +171,10 @@ public class PlantsData {
                 tag(Tags.Items.SEEDS).add(KithPlants.CHILI_SEEDS.get(), KithPlants.GARLIC_SEEDS.get());
                 tag(Foodways.HIDES_CLIMATE).add(KithPlants.GARLIC_ROASTED_BULB.get(), KithPlants.GARLIC_ROASTED_CLOVE.get(),
                         KithPlants.THYME_SPRIG.get(), KithPlants.DRIED_THYME.get(),
-                        KithPlants.ROASTED_CHESTNUT.get(), KithPlants.CHESTNUT_BRANCH.get(), KithPlants.PLUM_BRANCH.get());
+                        KithPlants.ROASTED_CHESTNUT.get(), KithPlants.CHESTNUT_BRANCH.get(), KithPlants.PLUM_BRANCH.get(), KithPlants.PLUM_HALF.get());
                 tag(CHESTNUTS).add(KithPlants.CHESTNUT.get());
                 tag(NUTS).addTag(CHESTNUTS);
-                tag(Tags.Items.FOODS_FRUIT).add(KithPlants.PLUM.get());
+                tag(Tags.Items.FOODS_FRUIT).add(KithPlants.PLUM.get(), KithPlants.PLUM_HALF.get());
                 tag(Foodways.HOT_FOODS).add(KithPlants.ROASTED_CHESTNUT.get());
                 tag(Tags.Items.CROPS).add(KithPlants.CHILI.get(), KithPlants.GARLIC_BULB.get());
                 tag(Tags.Items.FOODS_VEGETABLE).add(KithPlants.CHILI.get(), KithPlants.GARLIC_SCAPE.get());
@@ -199,6 +199,7 @@ public class PlantsData {
                         .add(KithPlants.ROASTED_CHESTNUT, new Compostable(0.3F), false)
                         .add(KithPlants.CHESTNUT_BRANCH, new Compostable(0.3F), false)
                         .add(KithPlants.PLUM, new Compostable(0.65F), false)
+                        .add(KithPlants.PLUM_HALF, new Compostable(0.3F), false)
                         .add(KithPlants.PLUM_PIT, new Compostable(0.3F), false)
                         .add(KithPlants.PLUM_BRANCH, new Compostable(0.3F), false)
                         .add(KithPlants.CHILI, new Compostable(0.65F), false)
@@ -234,7 +235,7 @@ public class PlantsData {
                         .requires(KithPlants.GARLIC_ROASTED_BULB)
                         .unlockedBy("has_garlic_roasted_bulb", has(KithPlants.GARLIC_ROASTED_BULB))
                         .save(TakeApartRecipe.wrap(recipes));
-                ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, KithPlants.PLUM_PIT)
+                ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, KithPlants.PLUM_HALF, 2)
                         .requires(KithPlants.PLUM)
                         .unlockedBy("has_plum", has(KithPlants.PLUM))
                         .save(TakeApartRecipe.wrap(recipes));

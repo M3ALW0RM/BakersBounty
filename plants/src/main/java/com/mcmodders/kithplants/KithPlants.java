@@ -202,6 +202,10 @@ public class KithPlants {
             () -> new TreeItem.Cutting(TreeKind.CHESTNUT, new Item.Properties().component(Foodways.STRAIN, TreeKind.CHESTNUT.getWild())));
     public static final DeferredItem<Item> PLUM = ITEMS.register("plum",
             () -> new TreeItem.Plum(fruit(TreeKind.PLUM, false).food(TreeLooks.food(Looks.WILD))));
+    public static final DeferredItem<Item> PLUM_HALF = ITEMS.register("plum_half",
+            () -> new TreeItem.PlumHalf(fruit(TreeKind.PLUM, false).food(TreeLooks.halfFood(Looks.WILD))
+                    .component(Foodways.WEIGHT, TreeLooks.weight(Looks.WILD) / 2)
+                    .component(Foodways.CHOPPED_FROM, PLUM.getId())));
     public static final DeferredItem<Item> PLUM_PIT = ITEMS.register("plum_pit",
             () -> new TreeItem.Seed(TreeKind.PLUM, TREE_TRUNK.get(), new Item.Properties().component(Foodways.STRAIN, TreeKind.PLUM.getWild())));
     public static final DeferredItem<Item> PLUM_BRANCH = ITEMS.register("plum_branch",
@@ -226,6 +230,7 @@ public class KithPlants {
                     output.accept(ROASTED_CHESTNUT);
                     output.accept(CHESTNUT_BRANCH);
                     output.accept(PLUM);
+                    output.accept(PLUM_HALF);
                     output.accept(PLUM_PIT);
                     output.accept(PLUM_BRANCH);
                 }).build());

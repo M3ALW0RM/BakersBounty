@@ -1,8 +1,11 @@
 package com.mcmodders.kithplants.tree;
 
 import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.Roastable;
+import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.foodways.breeding.Strain;
 import com.mcmodders.kithplants.KithPlants;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -37,7 +40,9 @@ public final class TreeItem {
     }
 
     /** A chestnut, which can also be roasted or ground, or a pit. It grows into something like the tree it is from. */
-    public static class Seed extends ItemNameBlockItem {
+    public static class Seed extends ItemNameBlockItem implements Roastable {
+
+        private static final int PILE_SIZE = 8;
 
         private final TreeKind kind;
 
@@ -55,6 +60,17 @@ public final class TreeItem {
                 tree.plant(kind, TreeLooks.of(context.getItemInHand(), kind));
             }
             return true;
+        }
+
+        /** Only chestnuts, and not pits. */
+        @Override
+        public ItemStack getRoasted(ItemStack stack) {
+            return isFruit() ? of(KithPlants.ROASTED_CHESTNUT.get(), TreeLooks.of(stack, kind), 1) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public int getPileSize() {
+            return PILE_SIZE;
         }
 
         private boolean isFruit() {
@@ -116,6 +132,34 @@ public final class TreeItem {
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             TreeLooks.describe(lines, TreeKind.PLUM, TreeLooks.of(stack, TreeKind.PLUM), false);
+        }
+    }
+
+    /** Without its pit. In a dish it is simply plum, and half the weight. */
+    public static class PlumHalf extends Item {
+
+        public PlumHalf(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public void verifyComponentsAfterLoad(ItemStack stack) {
+            super.verifyComponentsAfterLoad(stack);
+            TreeLooks.applyTo(stack, TreeKind.PLUM, false);
+            Looks looks = TreeLooks.of(stack, TreeKind.PLUM).looks();
+            stack.set(Foodways.WEIGHT, TreeLooks.weight(looks) / 2);
+            stack.set(DataComponents.MAX_STACK_SIZE, DEFAULT_MAX_STACK_SIZE);
+            stack.set(DataComponents.FOOD, TreeLooks.halfFood(looks));
+        }
+
+        @Override
+        public Component getName(ItemStack stack) {
+            return name(stack, TreeKind.PLUM, super.getName(stack), "item.kithplants.named_half");
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            lines.add(TreeLooks.describe(TreeKind.PLUM, TreeLooks.of(stack, TreeKind.PLUM).looks()));
         }
     }
 

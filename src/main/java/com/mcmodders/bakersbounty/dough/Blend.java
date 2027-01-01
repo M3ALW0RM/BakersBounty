@@ -1,5 +1,6 @@
 package com.mcmodders.bakersbounty.dough;
 
+import com.mcmodders.foodways.DishText;
 import com.mcmodders.bakersbounty.registry.ModDataComponents;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -105,8 +106,7 @@ public record Blend(Map<Grain, Integer> parts) {
 
     /** As in the name of bread, such as "Wheat and Einkorn". */
     public Component getName() {
-        return getGrains().stream().map(Grain::getName)
-                .reduce((list, name) -> Component.translatable("list.bakersbounty.and", list, name)).orElseThrow();
+        return DishText.listNames(getGrains().stream().map(Grain::getName).toList());
     }
 
     /** With how much there is of each, such as "Wheat 3/4, Einkorn 1/4". */

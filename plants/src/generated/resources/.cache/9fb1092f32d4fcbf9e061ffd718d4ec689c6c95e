@@ -1,13 +1,13 @@
-// 1.21.1	2027-01-01T05:40:36.282882211	Recipes
+// 1.21.1	2027-01-01T06:11:10.414678191	Recipes
 2f466b9350a7e5712d9c47e63c27a5a1f60fee38 data/kithplants/advancement/recipes/food/garlic_roasted_bulb.json
 2def6cdff5a1077a8386a5201b06389c24ad11f2 data/kithplants/advancement/recipes/food/garlic_roasted_clove.json
+803f00f2d55b303743afaca91217788e0c0c626d data/kithplants/advancement/recipes/food/plum_half.json
 4c1a5b9c7e8bd545d1ec79f8f98a1798fb63680a data/kithplants/advancement/recipes/food/roasted_chestnut.json
 9db0feff3712de49ba5081221ce329ba70f963a0 data/kithplants/advancement/recipes/misc/chili_seeds.json
 a8ff96c385614d26e9593d7cfce93362c68e4eda data/kithplants/advancement/recipes/misc/garlic_clove.json
-537bd8d3f107bf4f85b5f26831bd3be76c41b831 data/kithplants/advancement/recipes/misc/plum_pit.json
 92d1b465d55fb3fce2383d744c3f85df439606f0 data/kithplants/recipe/chili_seeds.json
 230f161b954c42c1d9040665baecd081ce7e4c65 data/kithplants/recipe/garlic_clove.json
 a6fdce05793de75c25a4fef5546be20e14d26282 data/kithplants/recipe/garlic_roasted_bulb.json
 c211c93fb080469a7d19091cb8a0250f4d6bf4d8 data/kithplants/recipe/garlic_roasted_clove.json
-22afd5f4e380bb4d48e6b95288332ebecdf78a98 data/kithplants/recipe/plum_pit.json
+c7405ab5acb2a5922bfd637f4a898130874f8369 data/kithplants/recipe/plum_half.json
 c8fea7061d8abec04d62a907c04b2238ea578cc7 data/kithplants/recipe/roasted_chestnut.json

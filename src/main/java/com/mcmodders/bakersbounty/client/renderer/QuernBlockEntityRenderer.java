@@ -18,7 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 public class QuernBlockEntityRenderer implements BlockEntityRenderer<QuernBlockEntity> {
@@ -76,7 +76,7 @@ public class QuernBlockEntityRenderer implements BlockEntityRenderer<QuernBlockE
         // The hole is in the middle of the stone, so the seeds turn with it
         float seeds = blockEntity.getSeedsLeft(partialTick);
         if (seeds > 0) {
-            renderSeeds(blockEntity.getInputItem().getItem(), seeds / QuernBlockEntity.CAPACITY, poseStack, buffer, packedLight);
+            renderSeeds(blockEntity.getInputItem(), seeds / QuernBlockEntity.CAPACITY, poseStack, buffer, packedLight);
         }
         poseStack.translate(-0.5, 0.0, -0.625);
 
@@ -91,14 +91,14 @@ public class QuernBlockEntityRenderer implements BlockEntityRenderer<QuernBlockE
     }
 
     /** Loose seeds in the hole, higher the fuller it is. Centered on the hole. */
-    private static void renderSeeds(Item seeds, float full, PoseStack poseStack, MultiBufferSource buffer, int light) {
+    private static void renderSeeds(ItemStack seeds, float full, PoseStack poseStack, MultiBufferSource buffer, int light) {
         Boxes boxes = new Boxes(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS)), light);
         // Plain white, so that only the color shows
         boxes.sprite = Boxes.sprite(ResourceLocation.withDefaultNamespace("block/snow"));
         float top = HOLE_BOTTOM + (HOLE_TOP - HOLE_BOTTOM) * full;
         if (full > 0.15F) {
             // Darker than the seeds on top, so that they stand out
-            boxes.color = FastColor.ARGB32.multiply(IngredientColors.get(seeds, 1), 0xFFA0A0A0);
+            boxes.color = FastColor.ARGB32.multiply(IngredientColors.getWhole(seeds, 1), 0xFFA0A0A0);
             box(boxes, -HOLE + 0.02F, HOLE_BOTTOM, -HOLE + 0.02F, HOLE - 0.02F, top - 0.3F, HOLE - 0.02F);
         }
         // Seeds on top, in layers that get narrower. Few seeds leave gaps, and a full load makes a heap.
@@ -116,7 +116,7 @@ public class QuernBlockEntityRenderer implements BlockEntityRenderer<QuernBlockE
                 float z = (Boxes.random(seed + 2) * 2 - 1) * (reach + 0.4F - halfZ);
                 float lift = 0.2F * Boxes.random(seed + 3);
                 // The first shade is the icon's brightest, which is too loud here
-                boxes.color = IngredientColors.get(seeds, 1 + i % (IngredientColors.SHADES - 1));
+                boxes.color = IngredientColors.getWhole(seeds, 1 + i % (IngredientColors.SHADES - 1));
                 box(boxes, x - halfX, y - 0.3F + lift, z - halfZ, x + halfX, y + 0.15F + lift, z + halfZ);
             }
         }

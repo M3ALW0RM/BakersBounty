@@ -43,7 +43,7 @@ adds:
     image: /assets/updates/thyme/shelf.jpg
     alt: Three pots of thyme on a windowsill, with bunches of thyme hanging to dry on either side
   - title: Chestnut and plum trees
-    text: Chestnuts grow wild in forests and plums in plains. Plant a nut or a pit for a tree that can differ a little from its parent, then pick the fruit or shake it down. Chestnuts roast on a campfire.
+    text: Chestnuts grow wild in forests and plums in plains. Plant a nut or a pit for a tree that can differ a little from its parent, then pick the fruit or shake it down. Chestnuts roast on a campfire, and a plum can be halved for its pit.
     wide: true
     image: /assets/updates/trees/fruit.png
     alt: Chestnuts in split, spiny burrs and red plums hanging from the same tree
@@ -55,7 +55,7 @@ with:
   - mods: [foodways]
     text: Chilies, garlic, scapes and thyme go into soup and stew. Chilies color the broth too, so purple ones make purple stew.
   - mods: [bakers-bounty]
-    text: All of them go into dough too. Hold Shift over a loaf to read which of your chilies is in it. Whole garlic bulbs also roast in the stone oven, next to your bread. The quern grinds chestnuts into sweet flour.
+    text: All of them go into dough too. Hold Shift over a loaf to read which of your chilies is in it. Whole garlic bulbs and handfuls of chestnuts also roast in the stone oven, next to your bread. The quern grinds chestnuts into sweet flour.
     image: /assets/updates/garlic/roasted.jpg
     alt: A stone oven with four garlic bulbs, freshly put in on the left and roasted brown on the right
   - mods: [foodways, bakers-bounty]

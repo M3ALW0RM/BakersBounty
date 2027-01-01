@@ -86,6 +86,8 @@
   "item.kithplants.plum": "Plum",
   "item.kithplants.plum_pit": "Plum Pit",
   "item.kithplants.plum_branch": "Plum Branch",
+  "item.kithplants.plum_half": "Plum Half",
+  "item.kithplants.named_half": "%s Half",
   "item.kithplants.named_fruit": "%s",
   "item.kithplants.named_pit": "%s Pit",
   "item.kithplants.named_branch": "%s Branch",

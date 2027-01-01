@@ -8,7 +8,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import java.util.Optional;
 
 /**
  * What is left of an ingredient after a recipe took only some of it. One item for every ingredient of every mod. Each piece
@@ -26,19 +25,22 @@ public class ChoppedItem extends Item {
             return ingredient.copyWithCount(grams / Weight.STEP);
         }
         ItemStack chopped = new ItemStack(Foodways.CHOPPED.get(), grams / Weight.STEP);
-        chopped.set(Foodways.CHOPPED_FROM, BuiltInRegistries.ITEM.getKey(ingredient.getItem()));
+        chopped.set(Foodways.CHOPPED_FROM, BuiltInRegistries.ITEM.getKey(getWhole(ingredient)));
         chopped.set(Foodways.IN_DISH, ingredient.get(Foodways.IN_DISH));
         chopped.set(Foodways.STRAIN, Strain.of(ingredient));
         return chopped;
     }
 
-    /** What this was chopped from, or the item itself if it is whole. Air if the mod it came from is gone. */
+    /**
+     * What this was chopped from, or the item itself if it is whole. Air if the mod it came from is gone. Other items can
+     * have the component too, such as half a fruit, and count as the whole one in a dish.
+     */
     public static Item getWhole(ItemStack stack) {
-        if (!(stack.getItem() instanceof ChoppedItem)) {
-            return stack.getItem();
-        }
         ResourceLocation id = stack.get(Foodways.CHOPPED_FROM);
-        return Optional.ofNullable(id).flatMap(BuiltInRegistries.ITEM::getOptional).orElse(Items.AIR);
+        if (id == null) {
+            return stack.getItem() instanceof ChoppedItem ? Items.AIR : stack.getItem();
+        }
+        return BuiltInRegistries.ITEM.getOptional(id).orElse(Items.AIR);
     }
 
     @Override

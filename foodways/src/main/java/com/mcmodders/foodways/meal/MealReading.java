@@ -1,5 +1,6 @@
 package com.mcmodders.foodways.meal;
 
+import com.mcmodders.foodways.ChoppedItem;
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.FoodIngredient;
 import com.mcmodders.foodways.Foodways;
@@ -64,7 +65,7 @@ public record MealReading(MealKind kind, int foods, int eaters, boolean snack) {
                 }
             }
         }
-        return new Sameness(food.is(Tags.Items.FOODS_BREAD) ? "bread" : food.getItem(), food.getOrDefault(Foodways.VARIETY, ""), additions);
+        return new Sameness(food.is(Tags.Items.FOODS_BREAD) ? "bread" : ChoppedItem.getWhole(food), food.getOrDefault(Foodways.VARIETY, ""), additions);
     }
 
     private record Sameness(Object food, String variety, Set<Item> additions) {

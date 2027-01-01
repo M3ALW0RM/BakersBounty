@@ -76,7 +76,9 @@ public class PlantsClient {
                 registerFruitSize(kind.getFruit(), kind);
             }
             registerFruitSize(KithPlants.ROASTED_CHESTNUT.get(), TreeKind.CHESTNUT);
+            registerFruitSize(KithPlants.PLUM_HALF.get(), TreeKind.PLUM);
             RoastRenderer.register(KithPlants.GARLIC_BULB.get(), GarlicModel::renderRoast);
+            RoastRenderer.register(KithPlants.CHESTNUT.get(), TreeModel::renderRoast);
         });
     }
 
@@ -204,6 +206,7 @@ public class PlantsClient {
             event.register((stack, layer) -> layer == 0 ? TreeLooks.leafColor(TreeLooks.of(stack, kind).looks(), GrassColor.getDefaultColor())
                     : layer == 2 && !stack.has(KithPlants.UNPROVEN) ? TreeLooks.fruitColor(kind, TreeLooks.of(stack, kind).looks()) : layer == 2 ? UNPROVEN_FRUIT : WHITE, kind.getBranch());
         }
+        event.register((stack, layer) -> layer == 0 ? TreeLooks.fruitColor(TreeKind.PLUM, TreeLooks.of(stack, TreeKind.PLUM).looks()) : WHITE, KithPlants.PLUM_HALF);
         event.register((stack, layer) -> layer == 0 ? GarlicLooks.roast(TreeLooks.fruitColor(TreeKind.CHESTNUT, TreeLooks.of(stack, TreeKind.CHESTNUT).looks()), ROASTED) : WHITE,
                 KithPlants.ROASTED_CHESTNUT);
     }

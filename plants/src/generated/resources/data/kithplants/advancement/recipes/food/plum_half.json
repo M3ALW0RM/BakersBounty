@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "kithplants:plum_pit"
+        "recipe": "kithplants:plum_half"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "kithplants:plum_pit"
+      "kithplants:plum_half"
     ]
   }
 }
