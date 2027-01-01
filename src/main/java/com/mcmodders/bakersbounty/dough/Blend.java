@@ -82,6 +82,11 @@ public record Blend(Map<Grain, Integer> parts) {
                 .mapToDouble(part -> property.applyAsDouble(part.getKey()) * part.getValue()).sum() / getTotal());
     }
 
+    /** At least half of the flour has to have gluten (Benji's rule). */
+    public boolean holdsTogether() {
+        return average(grain -> grain.hasGluten() ? 1 : 0) >= 0.5F;
+    }
+
     public int getKneads() {
         return Math.round(average(Grain::getKneads));
     }

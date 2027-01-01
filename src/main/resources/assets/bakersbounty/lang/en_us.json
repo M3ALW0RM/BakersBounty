@@ -101,6 +101,7 @@
   "message.bakersbounty.dough.dry": "Too dry to knead | Water %s/%s",
   "message.bakersbounty.dough.more_flour": "One dough takes %s flour",
   "message.bakersbounty.dough.other_grind": "Gritty and coarse flour don't mix",
+  "message.bakersbounty.dough.too_much": "Too much %s",
   "message.bakersbounty.dough.empty_hand": "Kneading takes an empty hand",
   "message.bakersbounty.dough.kneading": "Kneaded %s/%s",
   "message.bakersbounty.dough.rustic": "Kneaded %s/%s | Rustic: more filling | Hold %s: shapes",

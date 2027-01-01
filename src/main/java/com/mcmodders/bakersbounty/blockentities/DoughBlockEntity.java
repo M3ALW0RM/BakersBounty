@@ -316,7 +316,11 @@ public class DoughBlockEntity extends BlockEntity {
             if (water >= balls) {
                 hint(player, "empty_hand");
             } else if (!client) {
-                pour(player, hand, stack, bucket);
+                if (blend.holdsTogether()) {
+                    pour(player, hand, stack, bucket);
+                } else {
+                    player.displayClientMessage(tooMuch(Grain.CHESTNUT), true);
+                }
             }
             return ItemInteractionResult.sidedSuccess(client);
         }
@@ -371,8 +375,23 @@ public class DoughBlockEntity extends BlockEntity {
         if (starter || !additions.isEmpty()) {
             return message("flour_first");
         }
+        Grain grain = ((FlourItem) stack.getItem()).getGrain();
+        if (balls < MAX_BALLS && !hasRoomFor(grain)) {
+            return tooMuch(grain);
+        }
         return balls >= MAX_BALLS || stack.getCount() >= Grain.FLOUR_PER_BALL || player.hasInfiniteMaterials()
                 ? null : message("more_flour", Grain.FLOUR_PER_BALL);
+    }
+
+    /** A heap can start with flour that has no gluten, as long as there is room left for enough of one that has. */
+    private boolean hasRoomFor(Grain grain) {
+        return grain.hasGluten() || (heaped.stream().anyMatch(Grain::hasGluten)
+                ? getBlendWith(grain).holdsTogether() : heaped.size() < MAX_BALLS / 2);
+    }
+
+    /** Doesn't say how much is too much, which is for the player to find out (Benji's call). */
+    private static Component tooMuch(Grain grain) {
+        return message("too_much", grain.getName());
     }
 
     /** Heaps one ball's flour from the stack onto what is here. Server side. */
