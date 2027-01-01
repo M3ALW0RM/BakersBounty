@@ -124,9 +124,4 @@ public class ChiliModel extends PlantModel {
             ChiliModel.this.add(quads, part, matrix, random, 0);
         }
     }
-
-    /** Quarter turns around the middle of the block, counterclockwise from above. */
-    private static Matrix4f around(int turn) {
-        return new Matrix4f().translate(0.5F, 0, 0.5F).rotateY((float) (Math.PI / 2 * turn)).translate(-0.5F, 0, -0.5F);
-    }
 }

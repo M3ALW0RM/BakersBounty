@@ -1,3 +1,4 @@
-// 1.21.1	2026-12-31T06:03:06.669061191	Tags for minecraft:block mod id kithplants
+// 1.21.1	2026-12-31T07:42:59.104667723	Tags for minecraft:block mod id kithplants
 ce7cc513c15794958e4087469c24f6acd508487a data/minecraft/tags/block/crops.json
+6611879ca69d382ebd574d1344bba135c19bcb15 data/minecraft/tags/block/flower_pots.json
 ce7cc513c15794958e4087469c24f6acd508487a data/minecraft/tags/block/maintains_farmland.json

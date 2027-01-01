@@ -1,0 +1,6 @@
+{
+  "parent": "kithplants:block/thyme/thin_3",
+  "textures": {
+    "leaves": "kithplants:block/thyme_thin_edged"
+  }
+}

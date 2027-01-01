@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kithplants:item/dried_thyme_edged",
+    "layer1": "kithplants:item/dried_thyme_stem"
+  }
+}

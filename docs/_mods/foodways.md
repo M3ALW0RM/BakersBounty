@@ -25,7 +25,7 @@ with:
   - mods: [bakers-bounty]
     text: Bread joins the table, in slices to share. Flour thickens a stew as well as potato does, and balls of dough cook into dumplings.
   - mods: [plant-plenitude]
-    text: Chilies and garlic give soup and stew their heat. Chilies you bred yourself can turn a whole pot golden or purple.
+    text: Chilies and garlic give soup and stew their heat, and thyme makes them fragrant. Chilies you bred yourself can turn a whole pot golden or purple.
   - mods: [bakers-bounty, plant-plenitude]
     text: Dough with chili in it makes chili dumplings. Serve them with a loaf on the side, and every different food at the table makes the meal's effect last longer.
     image: /assets/updates/stew/dumplings.png

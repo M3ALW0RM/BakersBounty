@@ -4,6 +4,7 @@ import com.mcmodders.foodways.breeding.Climate;
 import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.foodways.breeding.Strain;
 import com.mcmodders.kithplants.KithPlants;
+import com.mcmodders.kithplants.Spots;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -32,7 +33,7 @@ import java.util.List;
 import java.util.Objects;
 
 /** Up to three garlic plants in one block, each with its own strain and age. It never ticks, so a big field costs nothing. */
-public class GarlicBlockEntity extends BlockEntity {
+public class GarlicBlockEntity extends BlockEntity implements Spots {
 
     /** What the model needs to know about one plant. */
     public record Shown(int spot, int age, int off, int cloves, int tugs, boolean cut, Looks looks) {
@@ -97,7 +98,7 @@ public class GarlicBlockEntity extends BlockEntity {
         return CENTERS[spot][1] / 16;
     }
 
-    /** What a player aims at, within this block. */
+    @Override
     public AABB getBox(int spot) {
         double half = HALF_WIDTH / 16;
         int height = plants[spot].isCut() ? MOST_HEIGHT_OF_LEAVES : HEIGHTS[plants[spot].age()];
@@ -105,7 +106,7 @@ public class GarlicBlockEntity extends BlockEntity {
                 centerX(spot) + half, height / 16.0, centerZ(spot) + half);
     }
 
-    /** The plant nearest to a point in the world, or -1 if there is none. */
+    @Override
     public int getAimed(Vec3 point) {
         return findNearest(point, true);
     }

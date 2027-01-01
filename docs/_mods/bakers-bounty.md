@@ -36,7 +36,7 @@ with:
   - mods: [foodways]
     text: Loaves are cut into slices at a meal, so one feeds the whole table. Soft, crusty, airy and tangy bread count as different foods, and more kinds of food make the meal's effect last longer. Flour thickens a stew, and balls of dough cook into dumplings.
   - mods: [plant-plenitude]
-    text: Chilies and garlic go into dough. Chilies make bread anything from mild to fiery and leave flecks in their own color. The stone oven roasts whole garlic bulbs next to your bread, and roasted garlic is sweet.
+    text: Chilies, garlic and thyme go into dough. Chilies make bread anything from mild to fiery and leave flecks in their own color. The stone oven roasts whole garlic bulbs next to your bread, and roasted garlic is sweet.
     image: /assets/updates/garlic/roasted.jpg
     alt: A stone oven with four garlic bulbs, freshly put in on the left and roasted brown on the right
   - mods: [foodways, plant-plenitude]

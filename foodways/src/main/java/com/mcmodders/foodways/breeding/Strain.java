@@ -64,6 +64,16 @@ public record Strain(Climate suits, Looks looks) {
         return new Strain(varyClimate(random, here), varyLooks(random, kinds));
     }
 
+    /**
+     * What an odd branch turns out to be: either its form or its color is another. For plants that are grown from cuttings,
+     * where that is the only way to something new.
+     */
+    public Strain sport(RandomSource random, Looks.Kinds kinds) {
+        boolean byForm = random.nextBoolean();
+        return new Strain(suits, new Looks(looks.size(), byForm ? other(random, looks.form(), kinds.forms()) : looks.form(),
+                byForm ? looks.color() : other(random, looks.color(), kinds.colors()), looks.taste(), looks.pattern(), ""));
+    }
+
     private Climate varyClimate(RandomSource random, Climate here) {
         float roll = random.nextFloat();
         int distance = suits.distance(here);

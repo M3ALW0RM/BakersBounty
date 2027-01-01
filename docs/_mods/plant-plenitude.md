@@ -32,9 +32,19 @@ adds:
     wide: true
     image: /assets/updates/garlic/scape.png
     alt: "A garlic plant with a curled scape, and the text: Scape, Left Shift + Right Button: cuts"
+  - title: Thyme you keep in shape
+    text: A bush that grows wild on windswept hills and sunflower plains, and needs no farmland or water. Trim it side by side and it grows back. Now and then a branch looks different from the rest, and planting it gives you a new kind.
+    wide: true
+    image: /assets/updates/thyme/garden.jpg
+    alt: A garden path lined with thyme bushes, green with purple flowers, golden with pink ones and silver-edged with white ones
+  - title: Herbs indoors
+    text: Thyme also grows in a flower pot, and sprigs hung under a block dry in a day. It comes in common, lemon, orange and caraway scents, and each tastes different.
+    wide: true
+    image: /assets/updates/thyme/shelf.jpg
+    alt: Three pots of thyme on a windowsill, with bunches of thyme hanging to dry on either side
 with:
   - mods: [foodways]
-    text: Chilies, garlic and scapes go into soup and stew. Chilies color the broth too, so purple ones make purple stew.
+    text: Chilies, garlic, scapes and thyme go into soup and stew. Chilies color the broth too, so purple ones make purple stew.
   - mods: [bakers-bounty]
     text: All of them go into dough too. Hold Shift over a loaf to read which of your chilies is in it. Whole garlic bulbs also roast in the stone oven, next to your bread.
     image: /assets/updates/garlic/roasted.jpg

@@ -1,3 +1,6 @@
-// 1.21.1	2026-12-31T06:03:06.667179841	Loot Tables
+// 1.21.1	2026-12-31T07:42:59.103907141	Loot Tables
 b77ddd15e1b69febb2e58a0edade0d42be77628c data/kithplants/loot_table/blocks/chili_plant.json
 ffdc0e185b6f508d6948deeb5a65e9a2b7bbb1a6 data/kithplants/loot_table/blocks/garlic_plant.json
+3b0cd181ac95e2b68bd56edd33c260252684ed87 data/kithplants/loot_table/blocks/potted_thyme.json
+53c6598e0a303e0c39e3c095550ea9ca2b587d0e data/kithplants/loot_table/blocks/thyme_bunch.json
+7e2f31b5486b172e281344bb2445505988659e51 data/kithplants/loot_table/blocks/thyme_bush.json
