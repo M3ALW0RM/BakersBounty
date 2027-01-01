@@ -166,7 +166,7 @@ public class StewRenderer implements BlockEntityRenderer<StewPotBlockEntity> {
         drawBox(pose, buffer, light, sprite, color, -1.3F * unit, -unit, -0.9F * unit, 1.3F * unit, top - 0.4F * unit, 0.9F * unit);
         drawBox(pose, buffer, light, sprite, color, -0.9F * unit, -unit, -1.3F * unit, 0.9F * unit, top - 0.45F * unit, 1.3F * unit);
         drawBox(pose, buffer, light, sprite, color, -0.8F * unit, 0, -0.8F * unit, 0.8F * unit, top, 0.8F * unit);
-        List<Dish.Ingredient> flecks = dumpling.mixedIn();
+        List<Dish.Ingredient> flecks = dumpling.additions();
         for (int i = 0; i < 4 && !flecks.isEmpty(); i++) {
             float x = (i % 2 - 0.5F + 0.3F * (random(number * 11 + i) - 0.5F)) * 0.8F * unit;
             float z = (i / 2 - 0.5F + 0.3F * (random(number * 11 + i + 50) - 0.5F)) * 0.8F * unit;
