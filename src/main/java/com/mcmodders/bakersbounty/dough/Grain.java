@@ -56,6 +56,11 @@ public enum Grain implements StringRepresentable {
         return riseTicks;
     }
 
+    /** Whether it has gluten, without which dough doesn't hold together (see {@link Blend#holdsTogether}). */
+    public boolean hasGluten() {
+        return this != CHESTNUT;
+    }
+
     /** How high a loaf gets and how many slices that makes, where 1 is the tallest. */
     public float getLift() {
         return lift;
