@@ -4,7 +4,7 @@ title: Baker's Bounty
 description: Bread made by hand, from the field to the fire.
 cover: Bread You Knead With Your Hands
 lead: Cut the grain, grind it, knead the dough on your counter and watch it brown in a stone oven. The shape, the crust and what goes in are up to you.
-note: Needs Foodways, a separate download. Crafting bread from three wheat is switched off, but villagers and chests still have Minecraft's bread.
+note: Foodways comes inside it. Crafting bread from three wheat is switched off, but villagers and chests still have Minecraft's bread.
 adds:
   - title: Grain and flour
     text: "Cut ripe grain with a sickle and dry the sheaves in the sun. To build a quern, take:"
