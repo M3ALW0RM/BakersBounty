@@ -1,0 +1,12 @@
+---
+layout: default
+title: All updates
+permalink: /updates/
+---
+<header class="bar band"><a class="home" href="{{ '/' | relative_url }}">Kith &amp; Kitchen</a></header>
+<main class="band">
+<h1>All updates</h1>
+<ul class="posts">
+{% for post in site.posts %}<li><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time> <a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
+{% endfor %}</ul>
+</main>

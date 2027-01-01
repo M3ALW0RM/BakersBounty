@@ -1,12 +1,18 @@
-title: "Kith & Kitchen: Baker's Bounty"
-description: A Minecraft mod that turns bread making into something you do with your hands. News on every update.
+title: "Kith & Kitchen"
+description: A set of Minecraft mods about growing, baking and eating together.
 url: https://m3alw0rm.github.io
 baseurl: /BakersBounty
 permalink: /updates/:title/
+collections:
+  mods:
+    output: true
+    permalink: /:name/
 plugins:
   - jekyll-feed
   - jekyll-seo-tag
 defaults:
   - scope: { path: "", type: posts }
     values: { layout: update }
+  - scope: { path: "", type: mods }
+    values: { layout: mod }
 exclude: [README.md]
