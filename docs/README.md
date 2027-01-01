@@ -6,7 +6,7 @@ GitHub Pages builds this folder into https://m3alw0rm.github.io/BakersBounty/ ea
 
 Every picture of the cover, the plate and the mod pages is listed in `_data/art.yml`. To replace one:
 
-1. Put the new file in `assets/art/`. JPG, PNG, WebP and SVG all work.
+1. Put the new file in `assets/art/`. JPG, PNG, WebP and SVG all work. Give it a new name, or browsers may show the old picture for a while.
 2. Write its path after `file`, say what it shows after `alt`, and add the artist's name after `by`. The name is then shown with the picture.
 3. Delete the old file if nothing else uses it, and mark it as removed in `AI_ASSETS.md`.
 

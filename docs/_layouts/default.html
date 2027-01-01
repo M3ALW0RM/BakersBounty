@@ -7,7 +7,7 @@
 {% unless page.image %}<meta property="og:image" content="{{ site.data.art.cover.file | absolute_url }}">{% endunless %}
 {% feed_meta %}
 <link rel="icon" type="image/png" href="{{ '/assets/mods/bakers-bounty.png' | relative_url }}">
-<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+{% comment %} The date makes browsers fetch the new styles with a new page, instead of using old ones {% endcomment %}<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}?{{ site.time | date: '%s' }}">
 </head>
 <body class="{{ page.look | default: 'page' }}">
 {{ content }}
