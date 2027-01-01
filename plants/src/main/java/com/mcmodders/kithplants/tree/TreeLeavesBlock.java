@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -12,7 +13,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Leaves of one branch, and the fruit under them. Broken ones grow back, and they go with their limb. */
+/** Leaves of one branch, and the fruit under them. Broken ones grow back slowly, and they go with their limb. */
 public class TreeLeavesBlock extends BranchBlock {
 
     public static final MapCodec<TreeLeavesBlock> CODEC = simpleCodec(TreeLeavesBlock::new);
@@ -38,6 +39,17 @@ public class TreeLeavesBlock extends BranchBlock {
     @Override
     public BlockPos getLimb(BlockPos pos, BlockState state) {
         return TreeShape.getLimb(pos, state.getValue(LimbBlock.FACING), state.getValue(PART));
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide && !newState.is(this)) {
+            BlockPos root = getRoot(level, pos, state);
+            if (root != null && level.getBlockEntity(root) instanceof TreeBlockEntity tree && !tree.isBuilding()) {
+                tree.loseLeaves(pos);
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     // As Minecraft's leaves

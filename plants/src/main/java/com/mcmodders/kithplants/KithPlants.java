@@ -91,6 +91,12 @@ public class KithPlants {
                     .persistent(Unit.CODEC)
                     .networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
 
+    /** On a branch that was cut before anybody could see what it bears. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> UNPROVEN =
+            DATA_COMPONENTS.registerComponentType("unproven", builder -> builder
+                    .persistent(Unit.CODEC)
+                    .networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
+
     /** How many cloves there are in a garlic bulb. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CLOVES =
             DATA_COMPONENTS.registerComponentType("cloves", builder -> builder

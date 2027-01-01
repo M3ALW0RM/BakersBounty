@@ -163,7 +163,11 @@ public final class TreeItem {
 
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-            TreeLooks.describe(lines, kind, TreeLooks.of(stack, kind), true);
+            if (stack.has(KithPlants.UNPROVEN)) {
+                TreeLooks.describeUnproven(lines, TreeLooks.of(stack, kind));
+            } else {
+                TreeLooks.describe(lines, kind, TreeLooks.of(stack, kind), true);
+            }
         }
     }
 }

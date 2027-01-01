@@ -70,7 +70,7 @@ public abstract class BranchBlock extends Block implements BonemealableBlock, Tr
         }
         if (stack.getItem() instanceof TreeItem.Cutting cutting && tree.canGraft(slot)) {
             if (!level.isClientSide) {
-                tree.graft(slot, cutting.getKind(), TreeLooks.of(stack, cutting.getKind()));
+                tree.graft(slot, cutting.getKind(), TreeLooks.of(stack, cutting.getKind()), !stack.has(KithPlants.UNPROVEN));
                 stack.consume(1, player);
                 level.playSound(null, pos, SoundEvents.AZALEA_PLACE, SoundSource.BLOCKS, 1, 0.8F);
             }
@@ -117,7 +117,7 @@ public abstract class BranchBlock extends Block implements BonemealableBlock, Tr
             return ItemStack.EMPTY;
         }
         Branch branch = found.tree().getBranch(found.branch());
-        return found.tree().canCut(found.branch()) ? TreeItem.of(branch.kind().getBranch(), branch.strain(), 1)
+        return found.tree().canCut(found.branch()) ? found.tree().getCuttings(found.branch(), 1)
                 : new ItemStack(branch.kind().getBranch());
     }
 }

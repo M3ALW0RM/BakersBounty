@@ -48,6 +48,9 @@ import java.util.function.BiFunction;
 @EventBusSubscriber(modid = KithPlants.MODID, value = Dist.CLIENT)
 public class PlantsClient {
 
+    /** As on a tree before it is ripe. */
+    private static final int UNPROVEN_FRUIT = 0xFF8FA650;
+
     /** In the plant's part models: 0 for leaves and stems, and 1 for the chili. */
     private static final int CHILI_TINT = 1;
     /** The layer in the icons that has them. */
@@ -199,7 +202,7 @@ public class PlantsClient {
         for (TreeKind kind : TreeKind.values()) {
             event.register((stack, layer) -> layer == 0 ? TreeLooks.fruitColor(kind, TreeLooks.of(stack, kind).looks()) : WHITE, kind.getFruit());
             event.register((stack, layer) -> layer == 0 ? TreeLooks.leafColor(TreeLooks.of(stack, kind).looks(), GrassColor.getDefaultColor())
-                    : layer == 2 ? TreeLooks.fruitColor(kind, TreeLooks.of(stack, kind).looks()) : WHITE, kind.getBranch());
+                    : layer == 2 && !stack.has(KithPlants.UNPROVEN) ? TreeLooks.fruitColor(kind, TreeLooks.of(stack, kind).looks()) : layer == 2 ? UNPROVEN_FRUIT : WHITE, kind.getBranch());
         }
         event.register((stack, layer) -> layer == 0 ? GarlicLooks.roast(TreeLooks.fruitColor(TreeKind.CHESTNUT, TreeLooks.of(stack, TreeKind.CHESTNUT).looks()), ROASTED) : WHITE,
                 KithPlants.ROASTED_CHESTNUT);

@@ -62,21 +62,27 @@ public class TreeOverlay {
                     : Component.translatable("overlay.kithplants.tree.stub"));
             return;
         }
-        if (branch.isGrown() && branch.fruit() != Branch.BARE) {
+        // What is in the hand does nothing here, and this says why
+        if (held.getItem() instanceof TreeItem.Cutting) {
+            lines.add(Component.translatable("overlay.kithplants.tree.needs_stub"));
+        } else if (!branch.isGrown()) {
+            lines.add(Component.translatable(held.is(Tags.Items.TOOLS_SHEAR) ? "overlay.kithplants.tree.young" : "overlay.kithplants.tree.growing"));
+        } else {
             lines.add(switch (branch.fruit()) {
+                case Branch.BARE -> Component.translatable("overlay.kithplants.tree.bare");
                 case Branch.IN_FLOWER -> Component.translatable("overlay.kithplants.tree.flower");
                 case Branch.UNRIPE -> Component.translatable("overlay.kithplants.tree.unripe");
                 default -> Component.translatable("overlay.kithplants.tree.ripe", use);
             });
         }
         // Not before the tree has borne, as with everything else that would tell what it became
-        if (tree.canCut(slot)) {
+        if (tree.canCut(slot) && held.is(Tags.Items.TOOLS_SHEAR)) {
+            lines.clear();
+            lines.add(Component.translatable("overlay.kithplants.tree.cut", use));
+        }
+        if (branch.isGrown() && tree.isProven(slot)) {
             String name = branch.strain().looks().name();
             Component kind = name.isEmpty() ? Component.translatable("tree.kithplants.kind." + branch.kind().key()) : Component.literal(name);
-            if (held.is(Tags.Items.TOOLS_SHEAR)) {
-                lines.clear();
-                lines.add(Component.translatable("overlay.kithplants.tree.cut", use));
-            }
             lines.add(Component.translatable("overlay.kithplants.tree.variety", kind, TreeLooks.describe(branch.kind(), branch.strain().looks()))
                     .withStyle(ChatFormatting.GRAY));
         }

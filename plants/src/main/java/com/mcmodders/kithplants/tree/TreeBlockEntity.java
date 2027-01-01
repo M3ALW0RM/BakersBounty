@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -67,6 +68,9 @@ public class TreeBlockEntity extends BlockEntity {
     /** Nuts only fall with somebody around, or they would be gone before anybody came. */
     private static final int FALLS_NEAR = 24;
 
+    /** That come back at a time, of those that were broken off. */
+    private static final int LEAVES_PER_TICK = 2;
+
     private static final int CUTTINGS = 2;
     private static final int BRANCHES_PER_SHAKE = 2;
     /** A trunk thinner than this has no log in it. */
@@ -82,6 +86,8 @@ public class TreeBlockEntity extends BlockEntity {
     private int grown;
     /** By slot. Those it hasn't grown yet aren't in it. */
     private final List<Branch> branches = new ArrayList<>();
+    /** Where leaves were broken off and have not come back yet, from the root. In the order they were lost. */
+    private final Set<BlockPos> bare = new LinkedHashSet<>();
     /** Only used on the client, as in the chili. */
     private int sentOff = UNKNOWN;
 
@@ -203,8 +209,9 @@ public class TreeBlockEntity extends BlockEntity {
             wanted.put(limb, KithPlants.TREE_LIMB.get().defaultBlockState().setValue(LimbBlock.FACING, slot.facing()).setValue(LimbBlock.STUB, branch.isStub()));
             List<TreeShape.Cell> cells = TreeShape.getCells(slot.facing());
             for (int part = 0; part < cells.size(); part++) {
-                if (TreeShape.hasCell(slot, part, branch.growth(), off, getSeed())) {
-                    wanted.putIfAbsent(cells.get(part).from(limb, slot.facing()), KithPlants.TREE_LEAVES.get().defaultBlockState()
+                BlockPos pos = cells.get(part).from(limb, slot.facing());
+                if (TreeShape.hasCell(slot, part, branch.growth(), off, getSeed()) && !bare.contains(pos.subtract(worldPosition))) {
+                    wanted.putIfAbsent(pos, KithPlants.TREE_LEAVES.get().defaultBlockState()
                             .setValue(LimbBlock.FACING, slot.facing()).setValue(TreeLeavesBlock.PART, part));
                 }
             }
@@ -223,6 +230,16 @@ public class TreeBlockEntity extends BlockEntity {
             }
         });
         building = false;
+    }
+
+    /** Somebody broke these leaves. They grow back later, a few at a time. */
+    void loseLeaves(BlockPos pos) {
+        bare.add(pos.subtract(worldPosition).immutable());
+        setChanged();
+    }
+
+    private void regrowLeaves() {
+        bare.removeAll(bare.stream().limit(LEAVES_PER_TICK).toList());
     }
 
     /** Everywhere it could have blocks. */
@@ -266,6 +283,7 @@ public class TreeBlockEntity extends BlockEntity {
                 turnSeason(variety);
             }
         }
+        regrowLeaves();
         build(level);
         changed();
     }
@@ -429,10 +447,24 @@ public class TreeBlockEntity extends BlockEntity {
 
     // Cutting and grafting
 
-    /** Only once it is known what it bears, or players could cut young trees to read what they became. */
     public boolean canCut(int slot) {
         Branch branch = getBranch(slot);
-        return branch != null && branch.isGrown() && (branch.grafted() || proven);
+        return branch != null && branch.isGrown();
+    }
+
+    /** What a branch bears shows only once it has. Otherwise players could cut young trees to read what they became. */
+    public boolean isProven(int slot) {
+        Branch branch = getBranch(slot);
+        return branch != null && (branch.grafted() ? branch.proven() : proven);
+    }
+
+    ItemStack getCuttings(int slot, int count) {
+        Branch branch = branches.get(slot);
+        ItemStack cuttings = TreeItem.of(branch.kind().getBranch(), branch.strain(), count);
+        if (!isProven(slot)) {
+            cuttings.set(KithPlants.UNPROVEN, Unit.INSTANCE);
+        }
+        return cuttings;
     }
 
     /** Leaves a stub, which others can be grafted onto. If they aren't, the tree sprouts there again by itself. */
@@ -443,9 +475,12 @@ public class TreeBlockEntity extends BlockEntity {
             drops.add(takeFruit(slot));
         }
         if (canCut(slot)) {
-            drops.add(TreeItem.of(branch.kind().getBranch(), branch.strain(), cuttings));
+            drops.add(getCuttings(slot, cuttings));
         }
         branches.set(slot, Branch.own(kind, strain, 0));
+        // What grows here next has all of its leaves
+        TreeShape.Slot where = getSlots().get(slot);
+        TreeShape.getCells(where.facing()).forEach(cell -> bare.remove(cell.from(where.getLimb(BlockPos.ZERO), where.facing())));
         return drops;
     }
 
@@ -461,8 +496,8 @@ public class TreeBlockEntity extends BlockEntity {
         return branch != null && branch.isStub();
     }
 
-    void graft(int slot, TreeKind kind, Strain graft) {
-        branches.set(slot, Branch.graft(kind, graft));
+    void graft(int slot, TreeKind kind, Strain graft, boolean proven) {
+        branches.set(slot, Branch.graft(kind, graft, proven));
         build(level);
         changed();
     }
@@ -509,7 +544,7 @@ public class TreeBlockEntity extends BlockEntity {
                 drops.add(takeFruit(slot));
             }
             if (branch.grafted()) {
-                drops.add(TreeItem.of(branch.kind().getBranch(), branch.strain(), 1));
+                drops.add(getCuttings(slot, 1));
             }
         }
         drop(broken, drops);
@@ -552,6 +587,7 @@ public class TreeBlockEntity extends BlockEntity {
         tag.putBoolean("Proven", proven);
         tag.putInt("Grown", grown);
         Branch.CODEC.listOf().encodeStart(NbtOps.INSTANCE, List.copyOf(branches)).ifSuccess(saved -> tag.put("Branches", saved));
+        tag.putLongArray("Bare", bare.stream().mapToLong(BlockPos::asLong).toArray());
     }
 
     @Override
@@ -564,6 +600,10 @@ public class TreeBlockEntity extends BlockEntity {
         grown = Math.clamp(tag.getInt("Grown"), 0, TreeShape.getMostGrown(getStrength()));
         branches.clear();
         Branch.CODEC.listOf().parse(NbtOps.INSTANCE, tag.get("Branches")).ifSuccess(branches::addAll);
+        bare.clear();
+        for (long pos : tag.getLongArray("Bare")) {
+            bare.add(BlockPos.of(pos));
+        }
         // As many as its height has, whatever was saved
         int slots = getSlots().size();
         while (branches.size() > slots) {

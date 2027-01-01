@@ -164,6 +164,12 @@ public final class TreeLooks {
                 : Component.translatable("tree.kithplants.whole", name("trunk", STRENGTH_NAMES[strength(strain)]), leaves, fruits)).withStyle(ChatFormatting.GRAY));
     }
 
+    /** All that can be seen on a branch that hasn't borne. */
+    static void describeUnproven(List<Component> lines, Strain strain) {
+        lines.add(Component.translatable("tree.kithplants.unproven", name("leaf", LEAF_NAMES[strain.looks().pattern() % LEAF_NAMES.length]))
+                .withStyle(ChatFormatting.GRAY));
+    }
+
     private static Component name(String trait, String value) {
         return Component.translatable("tree.kithplants." + trait + "." + value);
     }
