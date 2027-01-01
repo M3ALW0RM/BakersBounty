@@ -26,14 +26,23 @@ The pictures there now are stand-ins that Claude made with a script, and screens
 Everything on it is in the top part of `_mods/<mod>.md`. Change a line when a pull request makes it wrong or adds something big enough for its own entry. Small changes and fixes need nothing here.
 
 - `cover`: a few words for the top of the cover. There is room for four mods.
-- `lead` and `note`: what the mod is, and what it needs.
+- `lead` and `note`: what the mod is, and something a player should know first. Never what it needs or connects to.
 - `adds`: what the mod adds. Each has a `title`, a sentence or two as `text`, and a drawing as `art` (its name in `_data/art.yml`). `take` is a list of ingredients or parts in bold, and `then` is the text after it.
-- `with`: what other mods do to this one, one entry for each combination, with `mods`, `text` and `art`. Something that connects two mods goes on both their pages.
 - `plates`: screenshots for the bottom of the page.
 
 Use pictures there are already, or a screenshot, when there is no drawing yet.
 
-A new mod needs `_mods/<mod>.md`, a picture of the same name in `_data/art.yml`, and a place in the `with` of the others. The cover and the plate pick it up by themselves.
+A new mod needs `_mods/<mod>.md`, a picture of the same name in `_data/art.yml`, and its arrows in `_data/connections.yml`. The cover, the plate and the page with the connections pick it up by themselves.
+
+## How the mods connect
+
+`/connections/` is the only page that says which mod needs which and what they give each other (Benji's call), because lines like "works without X" don't scale to many mods. Foodways stands at the top as needed by every mod, without arrows. Each arrow is an entry in `_data/connections.yml`, with a few words on what one mod gives the other, and the page places everything by itself. With more than four mods it leaves out the small drawings. On phones it turns into a list when there are more than two.
+
+What a mod does with meals, soup and stew belongs on its own page, because Foodways is always there.
+
+## Headlines on the cover
+
+Each visit shows one headline from `_data/headlines.yml`, which has a text and a link for each. To add or change one on GitHub, open that file, press the pencil, edit and commit. It explains itself at the top.
 
 ## Posts are for milestones only
 
@@ -45,7 +54,7 @@ Benji's rule: no posts for single features or fixes. These are the only occasion
 4. **Feasts and regional dishes** in Foodways.
 5. **Each new mod,** when it is first playable.
 
-A post is `_posts/YYYY-MM-DD-short-name.md` with `milestone: true`, `title`, `description`, `image`, `image_alt` and optionally `video` at the top. The newest one is the headline on the cover. Without one, `headline` in `index.html` is. Pictures go in `assets/updates/short-name/`. Older posts are only listed under All updates.
+A post is `_posts/YYYY-MM-DD-short-name.md` with `milestone: true`, `title`, `description`, `image`, `image_alt` and optionally `video` at the top. The newest one joins the headlines on the cover. Pictures go in `assets/updates/short-name/`. Older posts are only listed under All updates.
 
 Record pictures made or staged with AI in `AI_ASSETS.md`.
 
