@@ -127,8 +127,9 @@ public class PlantsData {
 
     /** On average one patch in this many chunks. */
     private static final int CHUNKS_PER_PATCH = 12;
-    /** Single trees, and not everywhere that one is tried there is room. */
-    private static final int CHUNKS_PER_TREE = 10;
+    /** Single trees, and not everywhere that one is tried there is room. Plains are open, so a few plums already look like many. */
+    private static final int CHUNKS_PER_CHESTNUT = 10;
+    private static final int CHUNKS_PER_PLUM = 40;
     private static final float ROASTING_EXPERIENCE = 0.1F;
 
     @SubscribeEvent
@@ -272,8 +273,8 @@ public class PlantsData {
                     context.register(WILD_PLUM, new ConfiguredFeature<>(KithPlants.WILD_TREE.get(), new WildTreeFeature.Config(TreeKind.PLUM)));
                 })
                 .add(Registries.PLACED_FEATURE, context -> {
-                    context.register(WILD_CHESTNUT_TREE, tree(context, WILD_CHESTNUT));
-                    context.register(WILD_PLUM_TREE, tree(context, WILD_PLUM));
+                    context.register(WILD_CHESTNUT_TREE, tree(context, WILD_CHESTNUT, CHUNKS_PER_CHESTNUT));
+                    context.register(WILD_PLUM_TREE, tree(context, WILD_PLUM, CHUNKS_PER_PLUM));
                     context.register(WILD_CHILI_PATCH, patch(context, WILD_CHILI));
                     context.register(WILD_GARLIC_PATCH, patch(context, WILD_GARLIC));
                     context.register(WILD_THYME_PATCH, patch(context, WILD_THYME));
@@ -288,9 +289,9 @@ public class PlantsData {
                 });
     }
 
-    private static PlacedFeature tree(BootstrapContext<PlacedFeature> context, ResourceKey<ConfiguredFeature<?, ?>> tree) {
+    private static PlacedFeature tree(BootstrapContext<PlacedFeature> context, ResourceKey<ConfiguredFeature<?, ?>> tree, int chunks) {
         return new PlacedFeature(context.lookup(Registries.CONFIGURED_FEATURE).getOrThrow(tree),
-                List.of(RarityFilter.onAverageOnceEvery(CHUNKS_PER_TREE), InSquarePlacement.spread(),
+                List.of(RarityFilter.onAverageOnceEvery(chunks), InSquarePlacement.spread(),
                         PlacementUtils.HEIGHTMAP_WORLD_SURFACE, BiomeFilter.biome()));
     }
 

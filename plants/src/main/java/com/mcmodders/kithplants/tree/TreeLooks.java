@@ -153,11 +153,13 @@ public final class TreeLooks {
                 name("color", colors[looks.color() % colors.length]), name("taste", tastes[taste(looks)])).withStyle(ChatFormatting.GRAY);
     }
 
-    /** With a line on what grows from it, such as "Frail trunk, green leaves, 6 to a branch". A graft has no use for its trunk. */
+    /** With a line on what grows from it, such as "Frail trunk, green leaves, 6 nuts per branch". A graft has no use for its trunk. */
     static void describe(List<Component> lines, TreeKind kind, Strain strain, boolean graft) {
         lines.add(describe(kind, strain.looks()));
         Component leaves = name("leaf", LEAF_NAMES[strain.looks().pattern() % LEAF_NAMES.length]);
-        int fruits = fruits(strain, 0);
+        int count = fruits(strain, 0);
+        String key = "tree.kithplants.fruits." + kind.key();
+        Component fruits = count == 1 ? Component.translatable(key + ".one") : Component.translatable(key, count);
         lines.add((graft ? Component.translatable("tree.kithplants.branch", leaves, fruits)
                 : Component.translatable("tree.kithplants.whole", name("trunk", STRENGTH_NAMES[strength(strain)]), leaves, fruits)).withStyle(ChatFormatting.GRAY));
     }

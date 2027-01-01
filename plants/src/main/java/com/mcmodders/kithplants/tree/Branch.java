@@ -5,7 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 /**
- * One branch of a tree, which bears by itself. A graft keeps being what it was on the tree it was cut from.
+ * One branch of a tree. A graft keeps being what it was on the tree it was cut from.
  *
  * @param growth from 0, a stub, to {@link TreeShape#GROWN_BRANCH}
  * @param fruit  one of the stages below
@@ -34,6 +34,14 @@ public record Branch(TreeKind kind, Strain strain, boolean grafted, int growth, 
         return new Branch(kind, strain, true, 1, BARE);
     }
 
+    /** What decides when it flowers, so all branches that a tree grows itself do so together. */
+    record Variety(TreeKind kind, Strain strain) {
+    }
+
+    Variety variety() {
+        return new Variety(kind, strain);
+    }
+
     public boolean isStub() {
         return growth == 0;
     }
@@ -46,9 +54,9 @@ public record Branch(TreeKind kind, Strain strain, boolean grafted, int growth, 
         return isGrown() && fruit == RIPE;
     }
 
-    /** One step on: longer, or once it is grown, toward ripe fruit. */
+    /** One step longer. When it flowers and bears goes by its variety. */
     Branch grow() {
-        return isGrown() ? withFruit(Math.min(fruit + 1, RIPE)) : new Branch(kind, strain, grafted, growth + 1, BARE);
+        return isGrown() ? this : new Branch(kind, strain, grafted, growth + 1, BARE);
     }
 
     Branch withFruit(int stage) {

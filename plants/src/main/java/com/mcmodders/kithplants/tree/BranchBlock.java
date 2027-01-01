@@ -29,8 +29,6 @@ import javax.annotation.Nullable;
 /** What a limb and its leaves have in common: whatever a player does to any block of a branch is done to the branch. */
 public abstract class BranchBlock extends Block implements BonemealableBlock, TreePart {
 
-    private static final float BONE_MEAL_CHANCE = 0.45F;
-
     protected BranchBlock(Properties properties) {
         super(properties);
     }
@@ -103,7 +101,7 @@ public abstract class BranchBlock extends Block implements BonemealableBlock, Tr
 
     @Override
     public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
-        return random.nextFloat() < BONE_MEAL_CHANCE;
+        return TrunkBlock.boostWorks(level, random, pos);
     }
 
     @Override

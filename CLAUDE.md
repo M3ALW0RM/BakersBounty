@@ -73,6 +73,7 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - Chestnut and plum (`tree/`) are trees of one root and what follows from it. `TreeBlockEntity` is only in the root, never ticks and knows everything: the trunk's strain and a `Branch` for each slot. `TreeShape` says where trunk, limbs and leaves go, and `build` puts them there, so a tree is changed by changing the root and building again. Leaves and limbs find their tree with `TreePart.find`.
 - Trunk strength (`Strain.strength`) makes a tree taller with more branches, and each branch it grows bear less, which is why people graft (Benji's rule). Strength and climate count only for the trunk: a graft bears as much as it did at home, by the climate that its new trunk is in. Never let a graft's own climate or strength matter otherwise.
 - Our trees graft onto each other, whatever kind, and never onto Minecraft's (Benji's call). A graft copies its tree, while nuts and pits vary, by three generations at once because a tree takes so long.
+- All branches of one variety on a tree flower and bear together, while grafts of other varieties keep their own time (Benji's rule, `TreeBlockEntity.turnSeason`). The next flowering waits until all fruit of that variety is gone.
 - A tree shows what it is worth only once it has borne: no cuttings from its own branches before that, and it gives back the planted seed, as with chilies.
 - `Spots` is for blocks where only the part a player aims at counts: `SpotOutline` outlines it.
 - `PlantModel` is the base for plants drawn from parts.

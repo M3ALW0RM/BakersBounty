@@ -35,8 +35,11 @@ import net.neoforged.neoforge.client.model.data.ModelProperty;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Everything about one tree, in its root. The other blocks follow from it (see {@link TreeShape}) and are put in place by
@@ -109,8 +112,9 @@ public class TreeBlockEntity extends BlockEntity {
         proven = true;
         grown = TreeShape.getMostGrown(strength);
         branches.clear();
+        int season = random.nextInt(Branch.IN_FLOWER, Branch.RIPE + 1);
         for (int i = 0; i < getSlots().size(); i++) {
-            branches.add(Branch.own(kind, strain, TreeShape.GROWN_BRANCH).withFruit(random.nextInt(Branch.IN_FLOWER, Branch.RIPE + 1)));
+            branches.add(Branch.own(kind, strain, TreeShape.GROWN_BRANCH).withFruit(season));
         }
     }
 
@@ -253,8 +257,13 @@ public class TreeBlockEntity extends BlockEntity {
                         && level.hasNearbyAlivePlayer(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), FALLS_NEAR)) {
                     dropFruit(slot);
                 }
-            } else if (random.nextFloat() < (branch.isStub() ? SPROUT_CHANCE : branch.isGrown() ? FRUIT_CHANCE / TreeLooks.fillingTime(branch.strain().looks()) : BRANCH_CHANCE)) {
+            } else if (!branch.isGrown() && random.nextFloat() < (branch.isStub() ? SPROUT_CHANCE : BRANCH_CHANCE)) {
                 growBranch(slot);
+            }
+        }
+        for (Branch.Variety variety : getVarieties()) {
+            if (canTurnSeason(variety) && random.nextFloat() < FRUIT_CHANCE / TreeLooks.fillingTime(variety.strain().looks())) {
+                turnSeason(variety);
             }
         }
         build(level);
@@ -284,20 +293,71 @@ public class TreeBlockEntity extends BlockEntity {
     }
 
     void growBranch(int slot) {
-        Branch branch = branches.get(slot).grow();
-        branches.set(slot, branch);
-        proven |= branch.isRipe() && !branch.grafted();
+        branches.set(slot, branches.get(slot).grow());
     }
 
-    /** What bone meal helps: the branch it is used on, or the trunk. */
+    private Set<Branch.Variety> getVarieties() {
+        return branches.stream().map(Branch::variety).collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    /**
+     * All branches of one variety flower and bear together, and grafts of another keep their own time (Benji's rule). One
+     * that is bare in between has been picked, or wasn't grown in time.
+     */
+    private int getSeason(Branch.Variety variety) {
+        return branches.stream().filter(branch -> branch.variety().equals(variety)).mapToInt(Branch::fruit).max().orElse(Branch.BARE);
+    }
+
+    /** It waits with flowering for young branches to grow, and for all of its fruit to be gone. */
+    boolean canTurnSeason(Branch.Variety variety) {
+        int season = getSeason(variety);
+        if (season != Branch.BARE) {
+            return season != Branch.RIPE;
+        }
+        boolean any = false;
+        for (int slot = 0; slot < branches.size(); slot++) {
+            Branch branch = branches.get(slot);
+            if (branch.isStub() || !branch.variety().equals(variety) || !isThere(slot)) {
+                continue;
+            }
+            if (!branch.isGrown()) {
+                return false;
+            }
+            any = true;
+        }
+        return any;
+    }
+
+    /** One step on for all branches of a variety, from bare to ripe. */
+    void turnSeason(Branch.Variety variety) {
+        int season = getSeason(variety);
+        for (int slot = 0; slot < branches.size(); slot++) {
+            Branch branch = branches.get(slot);
+            if (branch.isGrown() && branch.fruit() == season && branch.variety().equals(variety) && isThere(slot)) {
+                branches.set(slot, branch.withFruit(season + 1));
+                proven |= season + 1 == Branch.RIPE && !branch.grafted();
+            }
+        }
+    }
+
+    /** What bone meal helps: the branch it is used on, all of its variety once that one is grown, or the trunk. */
     boolean canBoost(int slot) {
         Branch branch = getBranch(slot);
-        return branch == null ? canGrowTrunk() : !branch.isRipe();
+        return branch == null ? canGrowTrunk() : !branch.isGrown() || canTurnSeason(branch.variety());
+    }
+
+    /** How many branches a boost helps, which makes it less likely to work. */
+    int countBoosted(int slot) {
+        Branch branch = getBranch(slot);
+        return branch == null || !branch.isGrown() ? 1
+                : (int) branches.stream().filter(other -> other.isGrown() && other.variety().equals(branch.variety())).count();
     }
 
     void boost(int slot, RandomSource random) {
         if (getBranch(slot) == null) {
             growTrunk(random);
+        } else if (getBranch(slot).isGrown()) {
+            turnSeason(getBranch(slot).variety());
         } else {
             growBranch(slot);
         }
@@ -511,6 +571,12 @@ public class TreeBlockEntity extends BlockEntity {
         }
         while (branches.size() < slots) {
             branches.add(Branch.own(kind, strain, 1));
+        }
+        // Trees from before they had seasons
+        for (Branch.Variety variety : getVarieties()) {
+            int season = getSeason(variety);
+            branches.replaceAll(branch -> branch.fruit() == Branch.BARE || branch.fruit() == season || !branch.variety().equals(variety) ? branch
+                    : branch.withFruit(season == Branch.RIPE ? Branch.BARE : season));
         }
         sentOff = tag.contains("StepsOff") ? tag.getInt("StepsOff") : UNKNOWN;
     }

@@ -149,7 +149,7 @@ public class TrunkBlock extends Block implements EntityBlock, BonemealableBlock,
 
     @Override
     public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
-        return random.nextFloat() < BONE_MEAL_CHANCE;
+        return boostWorks(level, random, pos);
     }
 
     @Override
@@ -161,6 +161,11 @@ public class TrunkBlock extends Block implements EntityBlock, BonemealableBlock,
     static boolean canBoost(BlockGetter level, BlockPos pos) {
         Found found = TreePart.find(level, pos);
         return found != null && found.tree().canBoost(found.branch());
+    }
+
+    static boolean boostWorks(Level level, RandomSource random, BlockPos pos) {
+        Found found = TreePart.find(level, pos);
+        return found != null && random.nextFloat() < BONE_MEAL_CHANCE / found.tree().countBoosted(found.branch());
     }
 
     static void boost(ServerLevel level, RandomSource random, BlockPos pos) {

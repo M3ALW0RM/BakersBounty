@@ -47,6 +47,7 @@ public class TreeModel extends PlantModel {
     private static final int THICKEST = 4;
     /** How big an unripe fruit is next to a ripe one. */
     private static final float UNRIPE_SIZE = 0.7F;
+    private static final float TWIG_SLOPE = (float) Math.toRadians(25);
     /** How thick a limb is, by the strength of the trunk. */
     private static final float[] LIMB_SIZES = {0.6F, 0.75F, 1, 1.25F};
 
@@ -60,7 +61,7 @@ public class TreeModel extends PlantModel {
             for (int i = 1; i <= THICKEST; i++) {
                 parts.add("trunk_" + i + "_" + kind.key());
             }
-            for (String part : List.of("sapling_0", "sapling_1", "limb", "limb_up", "stub", "stub_up", "leaves", "flowers", "fruit", "fruit_unripe")) {
+            for (String part : List.of("sapling_0", "sapling_1", "limb", "limb_up", "stub", "stub_up", "leaves", "flowers", "fruit", "fruit_unripe", "twig")) {
                 parts.add(part + "_" + kind.key());
             }
         }
@@ -160,6 +161,13 @@ public class TreeModel extends PlantModel {
         Matrix4f matrix = new Matrix4f(turned).translate(0.5F + (float) point.x + x, (float) point.y, 0.5F + (float) point.z + z)
                 .scale(size).translate(-0.5F, -1, -0.5F);
         add(quads, (ripe ? "fruit_" : "fruit_unripe_") + branch.kind().key(), matrix, random, 0);
+        if (facing == Direction.UP) {
+            // There are no leaves above these, so a twig reaches out to them
+            Matrix4f twig = new Matrix4f().translate(0.5F + (float) point.x, (float) point.y, 0.5F + (float) point.z)
+                    .rotateY((float) Math.atan2(point.z, -point.x)).rotateZ(TWIG_SLOPE)
+                    .scale(size).translate(-0.5F, -0.5F, -0.5F);
+            add(quads, "twig_" + branch.kind().key(), twig, random, 0);
+        }
     }
 
     /** Counterclockwise from the east, which is the way the parts point. */
