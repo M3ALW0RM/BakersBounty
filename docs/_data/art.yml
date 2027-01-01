@@ -1,0 +1,132 @@
+# Every picture on the home page, the page with the mods, and the page of each mod.
+# To replace one: put the new file in assets/art/, write its path after `file`, describe it after `alt`
+# and add `by` with the artist's name, which is then shown with the picture. Nothing else has to change.
+# A picture without `by` is a stand-in made with a script, or a screenshot. Shapes are in README.md.
+
+# The cover. Portrait, 3 wide by 4 high. Keep the top third and the left edge calm, because text goes there.
+cover:
+  file: /assets/art/cover.jpg
+  alt: A painting of loaves, chilies, garlic, thyme and bowls of stew scattered over a pale table, with long teal shadows
+
+# One for each mod, named like its page. On the page with the mods, and at the top of its own page. Transparent background.
+bakers-bounty:
+  file: /assets/art/bakers-bounty.webp
+  alt: A round loaf, a dark long loaf with two slices cut, two buns and a quern
+plant-plenitude:
+  file: /assets/art/plant-plenitude.webp
+  alt: A red, a purple and a halved golden chili beside pink and purple garlic and a sprig of thyme
+foodways:
+  file: /assets/art/foodways.webp
+  alt: A cauldron of stew on a campfire with a spoon in it, a bowl of purple stew on a board, a red candle and a small loaf
+
+# Line drawings beside the text. Black ink, transparent background, any shape.
+quern:
+  file: /assets/art/drawings/quern.webp
+  alt: A quern and a sheaf of wheat
+grains:
+  file: /assets/art/drawings/grains.webp
+  alt: Three loaves, from a tall one to a low one
+dough:
+  file: /assets/art/drawings/dough.webp
+  alt: A heap of flour with a well of water in it, beside a bowl of water
+starter:
+  file: /assets/art/drawings/starter.webp
+  alt: A bowl of bubbling starter
+oven:
+  file: /assets/art/drawings/oven.webp
+  alt: A stone oven with a loaf inside
+shapes:
+  file: /assets/art/drawings/shapes.webp
+  alt: A round loaf, a long loaf, a bun and a twist on its stick
+chili-plant:
+  file: /assets/art/drawings/chili-plant.webp
+  alt: Three chili plants, from a tall one full of chilies to a small one
+chilies:
+  file: /assets/art/drawings/chilies.webp
+  alt: Two long chilies and a round one
+green-chili:
+  file: /assets/art/drawings/green.webp
+  alt: A halved chili and three chopped pieces
+garlic:
+  file: /assets/art/drawings/garlic.webp
+  alt: A whole bulb of garlic, half a bulb and two cloves
+scape:
+  file: /assets/art/drawings/scape.webp
+  alt: A garlic plant with a curled scape, and one without
+thyme:
+  file: /assets/art/drawings/thyme.webp
+  alt: A large and a small thyme bush
+herbs:
+  file: /assets/art/drawings/herbs.webp
+  alt: Thyme in a flower pot, and a bunch hung up to dry
+meal:
+  file: /assets/art/drawings/meal.webp
+  alt: A candle between a loaf and a bowl of stew on boards
+stew:
+  file: /assets/art/drawings/stew.webp
+  alt: A cauldron on a campfire with a spoon in it
+dumplings:
+  file: /assets/art/drawings/dumplings.webp
+  alt: A bowl of stew with two dumplings
+chili-bread:
+  file: /assets/art/drawings/chili-bread.webp
+  alt: A cut loaf, a slice with flecks of chili in it, and a chili
+
+# Pictures from the game, shown as plates at the end of a mod's page. Landscape, 16 wide by 10 high, or wider.
+photo-quern:
+  file: /assets/updates/handful-in-the-quern/quern.jpg
+  alt: A quern on a wooden floor by a wheat field, filled with einkorn seeds
+photo-dough:
+  file: /assets/updates/ingredients-in-dough/adding.jpg
+  alt: Honey and sweet berries in the well of a heap of flour
+photo-kneading:
+  file: /assets/updates/handmade-dough/kneading.jpg
+  alt: Dough being kneaded on a wooden counter by a wheat field
+photo-oven:
+  file: /assets/updates/stone-oven/baking.jpg
+  alt: Breads browning by the fire in a stone oven
+photo-breads:
+  file: /assets/updates/scoring/breads.jpg
+  alt: Long loaves, round loaves and buns in all six patterns
+photo-table:
+  file: /assets/updates/bread-looks/table.jpg
+  alt: Flatbreads and a loaf on boards around a red candle
+photo-wild-chili:
+  file: /assets/updates/chili/wild.jpg
+  alt: Wild chili on a savanna hillside by the sea
+photo-climate:
+  file: /assets/updates/chili/climate.png
+  alt: Six chilies in a cold biome, from one that suits it to one that doesn't
+photo-colors:
+  file: /assets/updates/chili-colors/colors.png
+  alt: Red, golden, purple, black and cream chilies
+photo-garlic:
+  file: /assets/updates/garlic/garden.jpg
+  alt: A garlic bed with white, purple, pink and golden bulbs
+photo-roasting:
+  file: /assets/updates/garlic/roasted.jpg
+  alt: Garlic in a stone oven, freshly put in and roasted
+photo-thyme:
+  file: /assets/updates/thyme/garden.jpg
+  alt: A garden path lined with thyme in three colors
+photo-windowsill:
+  file: /assets/updates/thyme/shelf.jpg
+  alt: Pots of thyme on a windowsill, with bunches hung up to dry
+photo-fruit:
+  file: /assets/updates/trees/fruit.png
+  alt: Chestnuts in split, spiny burrs and red plums hanging from the same tree
+photo-grafted:
+  file: /assets/updates/trees/grafted.png
+  alt: A tall chestnut tree with a golden-leaved plum branch grafted onto it
+photo-meal:
+  file: /assets/updates/candle-meals/meal.jpg
+  alt: Food on boards around a lit candle
+photo-campfire:
+  file: /assets/updates/no-iron-needed/meal.jpg
+  alt: A meal in the grass around a campfire
+photo-stew:
+  file: /assets/updates/stew/stew.jpg
+  alt: A cauldron on a campfire, with bowls of soup and stew beside it
+photo-dumplings:
+  file: /assets/updates/stew/dumplings.png
+  alt: Dumplings with flecks of chili in a cauldron of stew
