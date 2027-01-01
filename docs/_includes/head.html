@@ -1,0 +1,2 @@
+<header class="running"><a class="home" href="{{ '/' | relative_url }}">Kith &amp; Kitchen</a>
+<nav aria-label="Mods"><a href="{{ '/mods/' | relative_url }}">The mods</a>{% assign mods = site.mods | sort: "order" %}{% for mod in mods %}<a href="{{ mod.url | relative_url }}"{% if mod.url == page.url %} aria-current="page"{% endif %}>{{ mod.title }}</a>{% endfor %}</nav></header>

@@ -1,0 +1,1 @@
+{% assign art = site.data.art[include.id] %}<img src="{{ art.file | relative_url }}" alt="{{ art.alt | escape }}"{% if include.lazy %} loading="lazy"{% endif %}>{% if art.by %}<small class="by">Art by {{ art.by }}</small>{% endif %}

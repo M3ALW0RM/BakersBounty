@@ -1,14 +1,16 @@
 ---
 layout: default
 ---
-<header class="bar band"><a class="home" href="{{ '/' | relative_url }}">Kith &amp; Kitchen</a><a href="{{ '/updates/' | relative_url }}">All updates</a></header>
-<main class="band">
-<article class="update">
+{% include head.html %}
+<main class="book text">
 <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
 <h1>{{ page.title }}</h1>
 <p class="lead">{{ page.description }}</p>
 {% include media.html update=page %}
-{% if page.why %}<p class="why"><strong>Why:</strong> {{ page.why }}</p>{% endif %}
-<div class="text">{{ content }}</div>
-</article>
+{% if page.why %}<p><strong>Why:</strong> {{ page.why }}</p>{% endif %}
+{{ content }}
 </main>
+<script>
+// Clips play by themselves, unless the visitor asked for less motion
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const clip of document.querySelectorAll('video')) clip.play().catch(() => {});
+</script>

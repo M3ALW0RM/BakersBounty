@@ -1,34 +1,16 @@
 ---
 layout: default
+look: desk
+headline: "Sweetest way to roast garlic: whole, over a campfire"
+headline_url: /plant-plenitude/
 ---
-<header class="hero">
-<div class="band">
-<h1>Kith &amp; Kitchen</h1>
-<p>Minecraft mods about growing, baking and eating together. Pick the ones you like. They change each other when you add more.</p>
-</div>
-<img src="{{ '/assets/counter.png' | relative_url }}" width="1280" height="640" alt="A wooden counter with a lantern, a ball of dough and a quern, in front of a wheat field">
-</header>
-<main>
-<section class="shelf"><div class="band">
-<h2 class="hidden">The mods</h2>
-{% assign mods = site.mods | sort: "order" %}<ul class="mods">
-{% for mod in mods %}<li><a class="slot" href="{{ mod.url | relative_url }}">
-<img src="{{ mod.url | split: '/' | last | prepend: '/assets/mods/' | append: '.png' | relative_url }}" width="128" height="128" alt="">
-<strong>{{ mod.title }}</strong>
-<span>{{ mod.description }}</span>
-</a></li>
-{% endfor %}</ul>
-<p class="status">The mods are still being made, and there is no download yet.</p>
-</div></section>
-{% assign milestones = site.posts | where: "milestone", true %}{% if milestones.size > 0 %}<section class="band">
-<h2>Milestones</h2>
-{% for post in milestones %}<article class="card">
-{% include media.html update=post %}
-<div>
-<time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time>
-<h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
-<p>{{ post.description }}</p>
-</div>
-</article>
-{% endfor %}</section>
-{% endif %}</main>
+{% assign news = site.posts | where: "milestone", true | first %}{% assign mods = site.mods | sort: "order" %}
+<main class="cover">
+<div class="picture">{% include art.html id="cover" %}</div>
+<ul class="lines">{% for mod in mods %}<li><a href="{{ mod.url | relative_url }}">{{ mod.cover }}</a></li>{% endfor %}</ul>
+<h1><b>K</b>ith &amp; <b>K</b>itchen</h1>
+<p class="sub">Mods for Minecraft</p>
+<p class="headline">{% if news %}<a href="{{ news.url | relative_url }}">{{ news.title }}</a>{% else %}<a href="{{ page.headline_url | relative_url }}">{{ page.headline }}</a>{% endif %}</p>
+<p class="issue">Minecraft 1.21.1<br>NeoForge</p>
+<a class="badge" href="{{ '/mods/' | relative_url }}"><span>Look inside</span> The mods</a>
+</main>
