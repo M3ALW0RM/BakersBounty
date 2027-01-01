@@ -23,7 +23,7 @@ adds:
     image: /assets/updates/chili-colors/green.png
     alt: The same five plants with unripe chilies pointing up, each in a different green
   - title: Garlic, three to a block
-    text: It grows wild in forests and meadows, and comes out of the ground in three tugs. A clove grows into a copy of its parent, and seeds bring new kinds in white, purple, pink or golden, plain or streaked.
+    text: It grows wild in forests and meadows, and comes out of the ground in three tugs. A clove grows into a copy of its parent, and seeds bring new kinds in white, purple, pink or golden, plain or streaked. Roast a whole bulb on a campfire and its cloves turn sweet and less sharp.
     wide: true
     image: /assets/updates/garlic/garden.jpg
     alt: A garden bed with rows of garlic, some still green, some ripe with white, purple, pink and golden bulbs, and some with round flower heads
@@ -46,7 +46,7 @@ with:
   - mods: [foodways]
     text: Chilies, garlic, scapes and thyme go into soup and stew. Chilies color the broth too, so purple ones make purple stew.
   - mods: [bakers-bounty]
-    text: All of them go into dough too. Hold Shift over a loaf to read which of your chilies is in it. Whole garlic bulbs roast in the stone oven, which makes them sweet and less sharp.
+    text: All of them go into dough too. Hold Shift over a loaf to read which of your chilies is in it. Whole garlic bulbs also roast in the stone oven, next to your bread.
     image: /assets/updates/garlic/roasted.jpg
     alt: A stone oven with four garlic bulbs, freshly put in on the left and roasted brown on the right
   - mods: [foodways, bakers-bounty]

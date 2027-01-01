@@ -31,6 +31,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCookingSerializer;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -61,6 +62,10 @@ public class KithPlants {
 
     public static final DeferredHolder<RecipeSerializer<?>, TakeApartRecipe.Serializer> TAKE_APART =
             RECIPE_SERIALIZERS.register("take_apart", TakeApartRecipe.Serializer::new);
+    /** Ticks on a campfire, as for most of Minecraft's food. */
+    public static final int CAMPFIRE_TIME = 600;
+    public static final DeferredHolder<RecipeSerializer<?>, SimpleCookingSerializer<RoastingRecipe>> ROASTING =
+            RECIPE_SERIALIZERS.register("roasting", () -> new SimpleCookingSerializer<>(RoastingRecipe::new, CAMPFIRE_TIME));
 
     private static final DeferredRegister.DataComponents DATA_COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MODID);
