@@ -577,10 +577,6 @@ public class DoughBlockEntity extends BlockEntity {
         clock.start(level);
         act(Action.SHAPE);
         play(SoundEvents.SLIME_SQUISH, 0.5F, 0.9F);
-        // With starter in it, the text at the crosshair says how it is rising
-        if (!starter) {
-            player.displayClientMessage(shape.getBakingPlace(), true);
-        }
     }
 
     /** Cuts this pattern into every loaf here. Server side. */
@@ -720,7 +716,7 @@ public class DoughBlockEntity extends BlockEntity {
     /** Shows how much flour and water there is, or the ingredients once there are any. */
     private void status(Player player) {
         if (additions.isEmpty()) {
-            hint(player, water < balls ? "status" : "status_ready", balls, MAX_BALLS, water, balls);
+            hint(player, "status", balls, MAX_BALLS, water, balls);
         } else {
             hint(player, "status_ingredients", additions.size(), MAX_ADDITIONS, DishText.list(DoughTraits.getAddedItems(getDish())));
         }

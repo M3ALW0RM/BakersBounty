@@ -196,9 +196,11 @@ Text in the game states information and never talks to the player: "Too dry to k
 
 Leave consequences for the player to discover (Benji's call). Say what state something is in and which keys act on it, not what comes of it: "Dying back", not "Sprouts again, smaller bulb" or how many cloves are in a bulb still in the ground. A harvested bulb does say how many.
 
-Never show hunger, saturation or eating time. AppleSkin and other mods do that (Benji's call), and read them from the `FOOD` component, so that must always hold the real values. A few words such as "Rustic: more filling" are fine.
+Never show hunger, saturation or eating time. AppleSkin and other mods do that (Benji's call), and read them from the `FOOD` component, so that must always hold the real values. "Rustic: more filling" shows only while kneading and on the shaping wheel, where the player chooses it.
 
-A finished bread says in its name what it is (puffy, dense, tangy, soft, crusty) but never explains why, or what that does in a meal. Explanations like that belong in the help book (planned, not built yet).
+An item's tooltip says what the thing is, in as few lines as possible: never how to use it, what it turns into, what it is good for, or anything its name says already. Players explore and try things, or read the help book (Benji's call; the book is planned, not built yet). At the crosshair, show the state, what a click would put in, the keys, and why something is refused. No tips such as "Faster near a warm oven".
+
+A finished bread says in its name what it is (puffy, dense, tangy, soft, crusty) but never explains why, or what that does in a meal.
 
 ## Update Page
 

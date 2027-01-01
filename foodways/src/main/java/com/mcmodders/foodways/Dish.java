@@ -127,6 +127,12 @@ public record Dish(List<Ingredient> ingredients) {
         return with(Ingredient.of(item));
     }
 
+    /** Only what was added to the flour and starter it is made of. */
+    public Dish withoutBase() {
+        return new Dish(ingredients.stream().filter(ingredient -> ingredient.item().map(FoodIngredient::get)
+                .filter(kind -> kind.part() == Part.BASE).isEmpty()).toList());
+    }
+
     /** The ingredients that still exist. */
     public List<Item> items() {
         return ingredients.stream().flatMap(ingredient -> ingredient.item().stream()).toList();

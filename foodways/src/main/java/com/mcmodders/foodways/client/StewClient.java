@@ -74,7 +74,7 @@ public class StewClient {
         BlockPos pos = hit.getBlockPos();
         ItemStack held = minecraft.player.getMainHandItem();
         if (Stewing.canPlacePot(held, level.getBlockState(pos))) {
-            OverlayPanel.draw(graphics, List.of(Component.translatable("overlay.foodways.stew.place")));
+            OverlayPanel.draw(graphics, List.of(Component.translatable("overlay.foodways.stew.place", Component.keybind("key.use"))));
         }
         if (!(level.getBlockEntity(pos) instanceof StewPotBlockEntity pot) || !isAbove(level, pos, held)) {
             return;
@@ -105,18 +105,12 @@ public class StewClient {
                 lines.add(problem.copy().withStyle(ChatFormatting.RED));
             } else {
                 addAmount(lines, pot, player, held);
-                if (StewItem.is(Stewing.toIngredient(held), Foodways.THICKENERS)) {
-                    lines.add(Component.translatable("overlay.foodways.stew.thickens").withStyle(ChatFormatting.GRAY));
-                }
                 dish = pot.getDishWith(held);
             }
         }
         if (!dish.items().isEmpty()) {
             lines.add(StewItem.getName(dish));
             lines.add(DishText.describe(dish));
-            if (StewItem.lacksThickener(dish) && pot.takesIngredients()) {
-                lines.add(Component.translatable("overlay.foodways.stew.no_thickener").withStyle(ChatFormatting.GRAY));
-            }
         }
         lines.add(getStatus(pot).withStyle(ChatFormatting.GRAY));
         if (pot.getWater() == 0 && held.isEmpty()) {

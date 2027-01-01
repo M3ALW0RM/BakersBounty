@@ -93,7 +93,7 @@ public class MealClient {
         boolean full = !minecraft.player.canEat(false);
         List<Component> lines = new ArrayList<>(Meals.preview(MealReading.of(spread, 1).withSnack(full)));
         if (full) {
-            lines.add(Component.translatable("overlay.foodways.meal.snack").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("overlay.foodways.meal.full").withStyle(ChatFormatting.GRAY));
         }
         if (Meals.isCampfire(level.getBlockState(host))) {
             lines.add(Component.translatable("overlay.foodways.meal.campfire").withStyle(ChatFormatting.GRAY));

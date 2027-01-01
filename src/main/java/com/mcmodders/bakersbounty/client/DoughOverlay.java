@@ -3,8 +3,6 @@ package com.mcmodders.bakersbounty.client;
 import com.mcmodders.bakersbounty.BakersBounty;
 import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity;
 import com.mcmodders.bakersbounty.dough.Blend;
-import com.mcmodders.bakersbounty.dough.DoughItem;
-import com.mcmodders.bakersbounty.dough.DoughShape;
 import com.mcmodders.bakersbounty.dough.DoughTraits;
 import com.mcmodders.bakersbounty.dough.Grain;
 import com.mcmodders.bakersbounty.dough.Rise;
@@ -16,7 +14,6 @@ import com.mcmodders.bakersbounty.registry.ModRecipes;
 import com.mcmodders.foodways.ChoppedItem;
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.DishText;
-import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.Weight;
 import com.mcmodders.foodways.client.OverlayPanel;
 import net.minecraft.ChatFormatting;
@@ -79,12 +76,7 @@ public class DoughOverlay {
             return;
         }
         List<Component> lines = new ArrayList<>();
-        bake(dough.getLevel(), dough.getContents()).ifPresent(bread -> {
-            lines.add(bread.getHoverName());
-            if (bread.has(Foodways.SLICES)) {
-                lines.add(Component.translatable("tooltip.bakersbounty.slices", bread.get(Foodways.SLICES)).withStyle(ChatFormatting.GRAY));
-            }
-        });
+        bake(dough.getLevel(), dough.getContents()).ifPresent(bread -> lines.add(bread.getHoverName()));
         if (dough.getScoring() != null) {
             lines.add(dough.getScoring().describe().copy().withStyle(ChatFormatting.GRAY));
         } else if (dough.canScore() && Minecraft.getInstance().player.getMainHandItem().getItem() instanceof SickleItem) {
@@ -94,7 +86,6 @@ public class DoughOverlay {
         if (rise == Rise.DENSE) {
             int barLine = lines.size();
             lines.add(text(dough.isWarm() ? "rising_warm" : "rising"));
-            lines.add(text(dough.isWarm() ? "warm" : "not_warm"));
             OverlayPanel.drawBelow(graphics, lines, barLine, dough.getRisen() / Rise.RISEN.getFrom());
             return;
         }
@@ -115,32 +106,19 @@ public class DoughOverlay {
                 .map(recipe -> recipe.value().assemble(input, level.registryAccess()));
     }
 
-    /** What the blend is, also with the held flour on top, and what it does as long as it can still change. */
+    /** What the blend is, also with the held flour on top. */
     private static void addFlour(List<Component> lines, DoughBlockEntity dough, ItemStack held) {
         Blend blend = dough.getBlend();
-        boolean adding = false;
         if (held.getItem() instanceof FlourItem flour && dough.getBalls() < DoughBlockEntity.MAX_BALLS) {
             Component problem = dough.getProblemAddingFlour(Minecraft.getInstance().player, held);
             if (problem == null) {
                 lines.add(Component.translatable("overlay.bakersbounty.dough.add", Grain.FLOUR_PER_BALL, held.getHoverName()));
                 blend = dough.getBlendWith(flour.getGrain());
-                adding = true;
             } else {
                 lines.add(problem.copy().withStyle(ChatFormatting.RED));
             }
         }
         lines.add(DoughTraits.describeFlour(dough.getGrind(), blend));
-        if (adding || dough.getWater() == 0) {
-            lines.add(Component.translatable("overlay.bakersbounty.dough.kneads", blend.getKneads()).withStyle(ChatFormatting.GRAY));
-            bakeRisenLoaf(dough, blend).ifPresent(bread ->
-                    lines.add(Component.translatable("overlay.bakersbounty.dough.loaf", bread.get(Foodways.SLICES)).withStyle(ChatFormatting.GRAY)));
-        }
-    }
-
-    /** The risen loaf that flour like this makes, without anything in it. */
-    private static Optional<ItemStack> bakeRisenLoaf(DoughBlockEntity dough, Blend blend) {
-        return bake(dough.getLevel(), new DoughTraits(blend, false, null, Rise.RISEN.getPercent())
-                .applyTo(new ItemStack(DoughItem.get(dough.getGrind(), DoughShape.LOAF, false))));
     }
 
     private static List<Component> getLines(DoughBlockEntity dough, ItemStack held) {
@@ -166,7 +144,6 @@ public class DoughOverlay {
             Component problem = dough.getProblemAddingStarter(Minecraft.getInstance().player, held);
             lines.add(problem == null ? Component.translatable("overlay.bakersbounty.dough.add_starter", dough.getBalls(), Starter.MAX_PORTIONS)
                     : problem.copy().withStyle(ChatFormatting.RED));
-            lines.add(text("starter_effect"));
         } else if (dough.hasStarter()) {
             lines.add(text("with_starter"));
         }
