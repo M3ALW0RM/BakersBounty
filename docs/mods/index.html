@@ -1,0 +1,13 @@
+---
+layout: default
+look: desk
+title: The mods
+permalink: /mods/
+---
+{% assign mods = site.mods | sort: "order" %}
+<main class="plate">
+<ul>
+{% for mod in mods %}{% assign me = mod.url | split: '/' | last %}<li><a href="{{ mod.url | relative_url }}">{% include art.html id=me %}<strong>{{ mod.title }}</strong></a></li>
+{% endfor %}</ul>
+<h1>The Mods of <span>Kith &amp; Kitchen</span></h1>
+</main>

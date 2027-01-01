@@ -196,7 +196,7 @@ A finished bread says in its name what it is (puffy, dense, tangy, soft, crusty)
 
 ## Update Page
 
-`docs/` is the public page for players, built by GitHub Pages: a home page and one page for each mod. When a pull request makes a line on a mod's page wrong, or adds a big feature, change `docs/_mods/<mod>.md` in the same pull request. Don't write posts, except for the milestones listed in `docs/README.md` (Benji's call).
+`docs/` is the public page for players, built by GitHub Pages and made like a cooking magazine (Benji's idea): the home page is the cover, `/mods/` a plate with the mods, and each mod has a page set like The Joy of Cooking. Every picture is listed in `docs/_data/art.yml`, so that an artist's can replace it, and no template may name one itself. When a pull request makes a line on a mod's page wrong, or adds a big feature, change `docs/_mods/<mod>.md` in the same pull request. Don't write posts, except for the milestones listed in `docs/README.md` (Benji's call).
 
 ## AI-Generated Art
 

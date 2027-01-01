@@ -1,33 +1,33 @@
 ---
 layout: default
 ---
-{% assign mods = site.mods | sort: "order" %}{% assign me = page.url | split: '/' | last %}
-<header class="bar band"><a class="home" href="{{ '/' | relative_url }}">Kith &amp; Kitchen</a>
-<nav aria-label="Mods">{% for mod in mods %}<a href="{{ mod.url | relative_url }}"{% if mod.url == page.url %} aria-current="page"{% endif %}>{{ mod.title }}</a>{% endfor %}</nav></header>
-<main>
-<section class="intro"><div class="band">
-<div>
-<h1><img src="{{ me | prepend: '/assets/mods/' | append: '.png' | relative_url }}" width="96" height="96" alt=""><span>{% unless page.base %}<span class="suite">Kith &amp; Kitchen:</span> {% endunless %}{{ page.title }}</span></h1>
+{% assign me = page.url | split: '/' | last %}{% include head.html %}
+<main class="book">
+<header class="opening">
+<h1>{{ page.title }}</h1>
+{% include art.html id=me %}
 <p class="lead">{{ page.lead }}</p>
 <p>{{ page.note }}</p>
-</div>
-{% include media.html update=page %}
-</div></section>
-<section class="band">
-<h2>What it adds</h2>
-<ul class="adds">
-{% for item in page.adds %}<li{% if item.wide %} class="wide"{% endif %}><img src="{{ item.image | relative_url }}" alt="{{ item.alt | escape }}" loading="lazy"><div><h3>{{ item.title }}</h3><p>{{ item.text }}</p></div></li>
-{% endfor %}</ul>
+</header>
+<div class="columns">
+{% for item in page.adds %}<section>
+<h2>{{ item.title }}</h2>
+<p>{{ item.text }}</p>
+{% if item.take %}<ul>{% for it in item.take %}<li>{{ it }}</li>{% endfor %}</ul>{% endif %}
+{% if item.then %}<p>{{ item.then }}</p>{% endif %}
+<figure>{% include art.html id=item.art lazy=true %}</figure>
 </section>
-<section class="together"><div class="band">
-<h2>Together with other mods</h2>
-{% for combo in page.with %}<div class="combo">
-<div class="icons">{% for slug in combo.mods %}<img src="{{ slug | prepend: '/assets/mods/' | append: '.png' | relative_url }}" width="64" height="64" alt="">{% endfor %}</div>
-<div>
-<h3>{% for slug in combo.mods %}{% assign url = slug | prepend: '/' | append: '/' %}{% assign other = site.mods | where: "url", url | first %}{% unless forloop.first %} and {% endunless %}<a href="{{ url | relative_url }}">{{ other.title }}</a>{% endfor %}</h3>
+{% endfor %}</div>
+<h2 class="chapter">Together with other mods</h2>
+<div class="columns">
+{% for combo in page.with %}<section>
+<h3>With {% for slug in combo.mods %}{% assign url = slug | prepend: '/' | append: '/' %}{% assign other = site.mods | where: "url", url | first %}{% unless forloop.first %} and {% endunless %}<a href="{{ url | relative_url }}">{{ other.title }}</a>{% endfor %}</h3>
 <p>{{ combo.text }}</p>
-{% if combo.image %}<img src="{{ combo.image | relative_url }}" alt="{{ combo.alt | escape }}" loading="lazy">{% endif %}
-</div>
-</div>
-{% endfor %}</div></section>
+<figure>{% include art.html id=combo.art lazy=true %}</figure>
+</section>
+{% endfor %}</div>
+<h2 class="chapter">From the game</h2>
+<div class="photos">
+{% for id in page.plates %}<figure>{% include art.html id=id lazy=true %}<figcaption>{{ site.data.art[id].alt }}</figcaption></figure>
+{% endfor %}</div>
 </main>

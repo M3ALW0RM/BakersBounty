@@ -4,21 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 {% seo %}
+{% unless page.image %}<meta property="og:image" content="{{ site.data.art.cover.file | absolute_url }}">{% endunless %}
 {% feed_meta %}
 <link rel="icon" type="image/png" href="{{ '/assets/mods/bakers-bounty.png' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
 </head>
-<body>
+<body class="{{ page.look | default: 'page' }}">
 {{ content }}
-<footer class="band">
-<p>Kith &amp; Kitchen is for Minecraft 1.21.1 on NeoForge. <a href="https://github.com/M3ALW0RM/BakersBounty">Source on GitHub</a> <a href="{{ '/updates/' | relative_url }}">All updates</a></p>
-<p class="small">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+<footer>
+<p>Kith &amp; Kitchen is for Minecraft 1.21.1 on NeoForge. The mods are still being made, and there is no download yet.</p>
+<p><a href="{{ '/mods/' | relative_url }}">The mods</a> <a href="{{ '/updates/' | relative_url }}">All updates</a> <a href="https://github.com/M3ALW0RM/BakersBounty">Source on GitHub</a></p>
+<p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
 </footer>
-<script>
-// Clips play by themselves, unless the visitor asked for less motion
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  for (const clip of document.querySelectorAll('video')) clip.play().catch(() => {});
-}
-</script>
 </body>
 </html>
