@@ -2,7 +2,7 @@
 order: 2
 title: Plant Plenitude
 description: Plants you breed to suit the place you live.
-lead: Take a wild chili home, plant the seeds of whichever plants do best, and after a few generations you have one that belongs to your garden.
+lead: Take wild chili and garlic home, keep whichever plants do best, and after a few generations you have ones that belong to your garden.
 note: Foodways comes inside it. Baker's Bounty is not needed.
 image: /assets/updates/chili/wild.jpg
 image_alt: A patch of tall chili plants with deep red chilies on a savanna hillside by the sea
@@ -22,11 +22,23 @@ adds:
     wide: true
     image: /assets/updates/chili-colors/green.png
     alt: The same five plants with unripe chilies pointing up, each in a different green
+  - title: Garlic, three to a block
+    text: It grows wild in forests and meadows, and comes out of the ground in three tugs. A clove grows into a copy of its parent, and seeds bring new kinds in white, purple, pink or golden, plain or streaked.
+    wide: true
+    image: /assets/updates/garlic/garden.jpg
+    alt: A garden bed with rows of garlic, some still green, some ripe with white, purple, pink and golden bulbs, and some with round flower heads
+  - title: Scapes
+    text: Cut the curled flower stalk to cook it and get a fuller bulb, or let it flower for seeds. Garlic you never pull up comes back with a new scape each time.
+    wide: true
+    image: /assets/updates/garlic/scape.png
+    alt: "A garlic plant with a curled scape, and the text: Scape, Left Shift + Right Button: cuts"
 with:
   - mods: [foodways]
-    text: Chilies go into soup and stew. They bring their heat and color the broth, so purple chilies make purple stew.
+    text: Chilies, garlic and scapes go into soup and stew. Chilies color the broth too, so purple ones make purple stew.
   - mods: [bakers-bounty]
-    text: Chilies go into dough too, and you can see them in the finished bread. Hold Shift over a loaf to read which of your chilies is in it.
+    text: All of them go into dough too. Hold Shift over a loaf to read which of your chilies is in it. Whole garlic bulbs roast in the stone oven, which makes them sweet and less sharp.
+    image: /assets/updates/garlic/roasted.jpg
+    alt: A stone oven with four garlic bulbs, freshly put in on the left and roasted brown on the right
   - mods: [foodways, bakers-bounty]
     text: One harvest can flavor a whole supper. Put chili in the pot, in the bread beside it and in the dumplings, which keep its heat and flecks.
     image: /assets/updates/stew/dumplings.png
