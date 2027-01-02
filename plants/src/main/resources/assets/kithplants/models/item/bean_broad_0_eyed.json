@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "kithplants:item/bean_broad_0",
-    "layer1": "kithplants:item/bean_broad_0_eyed"
-  }
-}

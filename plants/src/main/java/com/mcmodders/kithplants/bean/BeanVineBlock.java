@@ -94,6 +94,10 @@ public class BeanVineBlock extends FenceBlock implements BeanPart {
         if (stack.is(Items.BONE_MEAL) && isValidBonemealTarget(level, pos, state)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
+        if (BeanPart.canPollinate(stack, level, pos, state)) {
+            BeanPart.useFeather(stack, level, pos, state, player, hand);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         return !stack.is(Items.LEAD) && BeanPart.canPick(level, pos, state)
                 ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION : super.useItemOn(stack, state, level, pos, player, hand, hit);
     }

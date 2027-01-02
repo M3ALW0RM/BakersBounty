@@ -92,6 +92,10 @@ public class BeanPlantBlock extends BushBlock implements BeanPart {
         if (stack.is(Items.BONE_MEAL) && isValidBonemealTarget(level, pos, state)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
+        if (BeanPart.canPollinate(stack, level, pos, state)) {
+            BeanPart.useFeather(stack, level, pos, state, player, hand);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!canPutPost(stack, level, pos, state)) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }

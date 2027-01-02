@@ -32,6 +32,7 @@ import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.tags.BiomeTagsProvider;
@@ -266,6 +267,11 @@ public class PlantsData {
                         .requires(KithPlants.PLUM)
                         .unlockedBy("has_plum", has(KithPlants.PLUM))
                         .save(TakeApartRecipe.wrap(recipes));
+                ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, KithPlants.BEAN_BAG)
+                        .pattern(" S ").pattern("W W").pattern(" W ")
+                        .define('S', Tags.Items.STRINGS).define('W', ItemTags.WOOL)
+                        .unlockedBy("has_bean", has(KithPlants.BEAN))
+                        .save(recipes);
                 SimpleCookingRecipeBuilder.generic(Ingredient.of(KithPlants.CHESTNUT), RecipeCategory.FOOD, new ItemStack(KithPlants.ROASTED_CHESTNUT.get()),
                                 ROASTING_EXPERIENCE, KithPlants.CHESTNUT_TIME, RecipeSerializer.CAMPFIRE_COOKING_RECIPE, RoastingRecipe::new)
                         .unlockedBy("has_chestnut", has(KithPlants.CHESTNUT))

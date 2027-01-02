@@ -1,13 +1,18 @@
 package com.mcmodders.kithplants.bean;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -104,6 +109,32 @@ public interface BeanPart extends EntityBlock, BonemealableBlock {
         if (plant != null) {
             plant.boost(state.getValue(SECTION), random);
         }
+    }
+
+    // Pollinating by hand, with a feather (Benji's idea, after Gregor Mendel's brush)
+
+    /** Whether a feather can take pollen here, or leave what is on it. */
+    static boolean canPollinate(ItemStack stack, BlockGetter level, BlockPos pos, BlockState state) {
+        return (stack.is(Items.FEATHER) || stack.getItem() instanceof PollenFeatherItem)
+                && getPlant(level, pos) instanceof BeanBlockEntity plant && plant.isFlowering(state.getValue(SECTION));
+    }
+
+    /** All the flowers on a plant have the same pollen, and taking it does nothing to them. */
+    static void useFeather(ItemStack stack, Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand) {
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        BeanBlockEntity plant = getPlant(level, pos);
+        ItemStack after;
+        if (stack.getItem() instanceof PollenFeatherItem) {
+            plant.pollinate(state.getValue(SECTION), PollenFeatherItem.getPollen(stack), level.random);
+            after = new ItemStack(Items.FEATHER);
+        } else {
+            after = PollenFeatherItem.of(plant.getBean());
+        }
+        player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, after));
+        level.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 0.6F, 1.4F);
+        server.sendParticles(ParticleTypes.WAX_ON, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 6, 0.25, 0.2, 0.25, 0);
     }
 
     // Picking

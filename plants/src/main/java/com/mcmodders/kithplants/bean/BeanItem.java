@@ -32,9 +32,10 @@ public class BeanItem extends ItemNameBlockItem {
         super(plant, properties);
     }
 
-    public static ItemStack of(Strain strain, int count) {
+    public static ItemStack of(Bean bean, int count) {
         ItemStack stack = new ItemStack(KithPlants.BEAN.get(), count);
-        stack.set(Foodways.STRAIN, strain);
+        stack.set(KithPlants.GENES, bean.genes());
+        stack.set(Foodways.STRAIN, bean.strain());
         BeanLooks.applyTo(stack, false);
         return stack;
     }
@@ -66,7 +67,7 @@ public class BeanItem extends ItemNameBlockItem {
         }
         BeanBlockEntity.wrap(level, pos, post, 0);
         if (level.getBlockEntity(pos) instanceof BeanBlockEntity plant) {
-            plant.plant(BeanLooks.of(stack));
+            plant.plant(Bean.of(stack));
         }
         BlockState vine = level.getBlockState(pos);
         if (player instanceof ServerPlayer planter) {
@@ -91,7 +92,7 @@ public class BeanItem extends ItemNameBlockItem {
             return false;
         }
         if (context.getLevel().getBlockEntity(context.getClickedPos()) instanceof BeanBlockEntity plant) {
-            plant.plant(BeanLooks.of(context.getItemInHand()));
+            plant.plant(Bean.of(context.getItemInHand()));
         }
         return true;
     }
@@ -101,7 +102,10 @@ public class BeanItem extends ItemNameBlockItem {
     @Override
     public void verifyComponentsAfterLoad(ItemStack stack) {
         super.verifyComponentsAfterLoad(stack);
-        BeanLooks.applyTo(stack, false);
+        // Without a strain it stands for a handful from a bag, see BeanBagItem
+        if (stack.has(Foodways.STRAIN)) {
+            BeanLooks.applyTo(stack, false);
+        }
     }
 
     @Override

@@ -1,293 +1,77 @@
 {
-  "parent": "kithplants:item/bean_kidney_0_speckled",
+  "parent": "kithplants:item/bean_kidney_0",
   "overrides": [
     {
       "predicate": {
         "kithplants:looks": 0
       },
-      "model": "kithplants:item/bean_kidney_0_speckled"
+      "model": "kithplants:item/bean_kidney_0"
     },
     {
       "predicate": {
         "kithplants:looks": 1
       },
-      "model": "kithplants:item/bean_kidney_0_plain"
+      "model": "kithplants:item/bean_kidney_1"
     },
     {
       "predicate": {
         "kithplants:looks": 2
       },
-      "model": "kithplants:item/bean_kidney_0_eyed"
+      "model": "kithplants:item/bean_kidney_2"
     },
     {
       "predicate": {
         "kithplants:looks": 3
       },
-      "model": "kithplants:item/bean_kidney_0_two_tone"
+      "model": "kithplants:item/bean_round_0"
     },
     {
       "predicate": {
         "kithplants:looks": 4
       },
-      "model": "kithplants:item/bean_kidney_1_speckled"
+      "model": "kithplants:item/bean_round_1"
     },
     {
       "predicate": {
         "kithplants:looks": 5
       },
-      "model": "kithplants:item/bean_kidney_1_plain"
+      "model": "kithplants:item/bean_round_2"
     },
     {
       "predicate": {
         "kithplants:looks": 6
       },
-      "model": "kithplants:item/bean_kidney_1_eyed"
+      "model": "kithplants:item/bean_flat_0"
     },
     {
       "predicate": {
         "kithplants:looks": 7
       },
-      "model": "kithplants:item/bean_kidney_1_two_tone"
+      "model": "kithplants:item/bean_flat_1"
     },
     {
       "predicate": {
         "kithplants:looks": 8
       },
-      "model": "kithplants:item/bean_kidney_2_speckled"
+      "model": "kithplants:item/bean_flat_2"
     },
     {
       "predicate": {
         "kithplants:looks": 9
       },
-      "model": "kithplants:item/bean_kidney_2_plain"
+      "model": "kithplants:item/bean_broad_0"
     },
     {
       "predicate": {
         "kithplants:looks": 10
       },
-      "model": "kithplants:item/bean_kidney_2_eyed"
+      "model": "kithplants:item/bean_broad_1"
     },
     {
       "predicate": {
         "kithplants:looks": 11
       },
-      "model": "kithplants:item/bean_kidney_2_two_tone"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 12
-      },
-      "model": "kithplants:item/bean_round_0_speckled"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 13
-      },
-      "model": "kithplants:item/bean_round_0_plain"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 14
-      },
-      "model": "kithplants:item/bean_round_0_eyed"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 15
-      },
-      "model": "kithplants:item/bean_round_0_two_tone"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 16
-      },
-      "model": "kithplants:item/bean_round_1_speckled"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 17
-      },
-      "model": "kithplants:item/bean_round_1_plain"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 18
-      },
-      "model": "kithplants:item/bean_round_1_eyed"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 19
-      },
-      "model": "kithplants:item/bean_round_1_two_tone"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 20
-      },
-      "model": "kithplants:item/bean_round_2_speckled"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 21
-      },
-      "model": "kithplants:item/bean_round_2_plain"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 22
-      },
-      "model": "kithplants:item/bean_round_2_eyed"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 23
-      },
-      "model": "kithplants:item/bean_round_2_two_tone"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 24
-      },
-      "model": "kithplants:item/bean_flat_0_speckled"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 25
-      },
-      "model": "kithplants:item/bean_flat_0_plain"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 26
-      },
-      "model": "kithplants:item/bean_flat_0_eyed"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 27
-      },
-      "model": "kithplants:item/bean_flat_0_two_tone"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 28
-      },
-      "model": "kithplants:item/bean_flat_1_speckled"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 29
-      },
-      "model": "kithplants:item/bean_flat_1_plain"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 30
-      },
-      "model": "kithplants:item/bean_flat_1_eyed"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 31
-      },
-      "model": "kithplants:item/bean_flat_1_two_tone"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 32
-      },
-      "model": "kithplants:item/bean_flat_2_speckled"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 33
-      },
-      "model": "kithplants:item/bean_flat_2_plain"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 34
-      },
-      "model": "kithplants:item/bean_flat_2_eyed"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 35
-      },
-      "model": "kithplants:item/bean_flat_2_two_tone"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 36
-      },
-      "model": "kithplants:item/bean_broad_0_speckled"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 37
-      },
-      "model": "kithplants:item/bean_broad_0_plain"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 38
-      },
-      "model": "kithplants:item/bean_broad_0_eyed"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 39
-      },
-      "model": "kithplants:item/bean_broad_0_two_tone"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 40
-      },
-      "model": "kithplants:item/bean_broad_1_speckled"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 41
-      },
-      "model": "kithplants:item/bean_broad_1_plain"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 42
-      },
-      "model": "kithplants:item/bean_broad_1_eyed"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 43
-      },
-      "model": "kithplants:item/bean_broad_1_two_tone"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 44
-      },
-      "model": "kithplants:item/bean_broad_2_speckled"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 45
-      },
-      "model": "kithplants:item/bean_broad_2_plain"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 46
-      },
-      "model": "kithplants:item/bean_broad_2_eyed"
-    },
-    {
-      "predicate": {
-        "kithplants:looks": 47
-      },
-      "model": "kithplants:item/bean_broad_2_two_tone"
+      "model": "kithplants:item/bean_broad_2"
     }
   ]
 }

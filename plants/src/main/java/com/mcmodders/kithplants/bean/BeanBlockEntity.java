@@ -19,6 +19,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -26,13 +27,14 @@ import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * In the foot, everything about a bean plant. In the blocks above, only which fence the vine climbs there. It never ticks, so
@@ -56,21 +58,20 @@ public class BeanBlockEntity extends BlockEntity {
 
     /** Steps for the leaves of each block. */
     public static final int FULL = 2;
-    /** When it shows what it turned out to be, as the foot is full and before it climbs any further. */
-    private static final int TELLING = FULL;
 
     /** For each random tick, which comes about once in 68 seconds. */
     private static final float GROWTH_CHANCE = 1 / 3F;
+    /** They wait for about 7 minutes before they take whatever pollen comes. */
+    private static final float LOSE_FLOWERS_CHANCE = 0.5F;
+    /** In blocks (Benji's idea), to flowers that this one can be pollinated from without help. */
+    private static final int POLLEN_REACH = 8;
     /** Of the pods on a wild vine. The others have dried. */
     private static final float WILD_GREEN = 0.3F;
 
     private Block fence = Blocks.AIR;
 
     // Only in the foot
-    private Strain strain = BeanLooks.WILD;
-    /** What the bean was, or null for wild plants. */
-    @Nullable
-    private Strain planted;
+    private Bean bean = Bean.pure(BeanLooks.WILD);
     /** Two for each block. */
     private int grown;
     private final Pods[] pods = new Pods[BeanLooks.TALLEST];
@@ -86,37 +87,41 @@ public class BeanBlockEntity extends BlockEntity {
         Arrays.fill(pods, Pods.EMPTY);
         if (state.getBlock() instanceof BeanPlantBlock && state.getValue(BeanPlantBlock.ON_SAPLING) && state.getValue(BeanPart.SECTION) == 0) {
             RandomSource random = RandomSource.create(Mth.getSeed(pos));
+            bean = Bean.wild(random);
             grown = BeanLooks.TALLEST * FULL;
             dried = true;
             int alwaysDry = random.nextInt(BeanLooks.TALLEST);
             for (int section = 0; section < BeanLooks.TALLEST; section++) {
-                pods[section] = new Pods(section != alwaysDry && random.nextFloat() < WILD_GREEN ? Pods.GREEN : Pods.DRY, 1);
+                pods[section] = new Pods(section != alwaysDry && random.nextFloat() < WILD_GREEN ? Pods.GREEN : Pods.DRY, 1,
+                        Optional.of(Bean.cross(random, bean, bean, bean.suits())));
             }
         }
     }
 
     // What it is
 
-    void plant(Strain bean) {
-        strain = bean;
-        planted = bean;
+    void plant(Bean bean) {
+        this.bean = bean;
         grown = 0;
         dried = false;
         Arrays.fill(pods, Pods.EMPTY);
         changed();
     }
 
-    public Strain getStrain() {
-        return strain;
+    public Bean getBean() {
+        return bean;
     }
 
-    /** Until a pod has dried, that is the one that was planted, as with chilies (Benji's rule). */
+    public Strain getStrain() {
+        return bean.strain();
+    }
+
     ItemStack getSeed() {
-        return BeanItem.of(dried || planted == null ? strain : planted, 1);
+        return BeanItem.of(bean, 1);
     }
 
     public int getBredHeight() {
-        return BeanLooks.height(strain.looks());
+        return BeanLooks.height(getStrain().looks());
     }
 
     public int getHeight() {
@@ -132,9 +137,8 @@ public class BeanBlockEntity extends BlockEntity {
         return pods[section];
     }
 
-    /** Whether it has grown enough to show how tall it will be. */
-    public boolean isTelling() {
-        return grown >= TELLING;
+    public boolean isGrown() {
+        return grown >= FULL;
     }
 
     public boolean isWithered() {
@@ -142,7 +146,7 @@ public class BeanBlockEntity extends BlockEntity {
     }
 
     private int getStepsOff() {
-        return strain.suits().distance(getClimate());
+        return bean.suits().distance(getClimate());
     }
 
     private Climate getClimate() {
@@ -207,9 +211,7 @@ public class BeanBlockEntity extends BlockEntity {
 
     private void climb(RandomSource random) {
         grown++;
-        if (grown == TELLING) {
-            strain = strain.vary(random, getClimate(), BeanLooks.KINDS);
-        } else if (grown > FULL && grown % FULL == 1) {
+        if (grown > FULL && grown % FULL == 1) {
             BlockPos next = worldPosition.above(getHeight() - 1);
             wrap(level, next, level.getBlockState(next), getHeight() - 1);
         }
@@ -217,11 +219,15 @@ public class BeanBlockEntity extends BlockEntity {
     }
 
     private boolean canFlower(int section) {
-        return pods[section].isEmpty() && !dried && !canClimb() && BeanLooks.pods(strain, section, getHeight(), getStepsOff()) > 0;
+        return pods[section].isEmpty() && !dried && !canClimb() && BeanLooks.pods(getStrain(), section, getHeight(), getStepsOff()) > 0;
     }
 
-    private void ripen(int section) {
-        pods[section] = pods[section].isEmpty() ? new Pods(Pods.FLOWERS, BeanLooks.pods(strain, section, getHeight(), getStepsOff())) : pods[section].next();
+    private void ripen(int section, RandomSource random) {
+        if (pods[section].isFlowering()) {
+            pollinate(section, findMate(random), random);
+            return;
+        }
+        pods[section] = pods[section].isEmpty() ? Pods.flowers(BeanLooks.pods(getStrain(), section, getHeight(), getStepsOff())) : pods[section].next();
         dried |= pods[section].isDry();
         changed();
     }
@@ -233,11 +239,14 @@ public class BeanBlockEntity extends BlockEntity {
         }
         if (section == getHeight() - 1 && canClimb()) {
             climb(random);
-        } else if (pods[section].stage() == Pods.YOUNG && random.nextFloat() * BeanLooks.fillingTime(strain.looks()) >= 1) {
+        } else if (pods[section].isFlowering() && random.nextFloat() >= LOSE_FLOWERS_CHANCE) {
+            // Time for somebody with a feather
+            return;
+        } else if (pods[section].stage() == Pods.YOUNG && random.nextFloat() * BeanLooks.fillingTime(getStrain().looks()) >= 1) {
             // Bigger beans take longer to fill their pods
             return;
         } else if (canFlower(section) || !pods[section].isEmpty() && !pods[section].isDry()) {
-            ripen(section);
+            ripen(section, random);
         }
     }
 
@@ -250,8 +259,39 @@ public class BeanBlockEntity extends BlockEntity {
         if (canClimb()) {
             climb(random);
         } else if (canBoost(section)) {
-            ripen(section);
+            ripen(section, random);
         }
+    }
+
+    // Pollinating
+
+    public boolean isFlowering(int section) {
+        return pods[section].isFlowering();
+    }
+
+    /** What is in every pod of this block from now on. Each block is pollinated by itself. */
+    void pollinate(int section, Bean father, RandomSource random) {
+        pods[section] = pods[section].pollinated(Bean.cross(random, bean, father, getClimate()));
+        changed();
+    }
+
+    /** Another plant that flowers nearby, or this one if there is none. */
+    private Bean findMate(RandomSource random) {
+        List<Bean> mates = new ArrayList<>();
+        ChunkPos from = new ChunkPos(worldPosition.offset(-POLLEN_REACH, 0, -POLLEN_REACH));
+        ChunkPos to = new ChunkPos(worldPosition.offset(POLLEN_REACH, 0, POLLEN_REACH));
+        ChunkPos.rangeClosed(from, to).forEach(pos -> {
+            LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
+            if (chunk != null) {
+                chunk.getBlockEntities().forEach((where, other) -> {
+                    if (other != this && where.closerThan(worldPosition, POLLEN_REACH + 1) && other instanceof BeanBlockEntity plant
+                            && Arrays.stream(plant.pods).anyMatch(Pods::isFlowering)) {
+                        mates.add(plant.bean);
+                    }
+                });
+            }
+        });
+        return mates.isEmpty() ? bean : mates.get(random.nextInt(mates.size()));
     }
 
     // Feeding
@@ -262,7 +302,7 @@ public class BeanBlockEntity extends BlockEntity {
 
     void feed(ServerLevel level, RandomSource random) {
         if (isFeeding()) {
-            Feeding.feed(level, worldPosition, strain, random);
+            Feeding.feed(level, worldPosition, getStrain(), random);
         }
     }
 
@@ -271,12 +311,11 @@ public class BeanBlockEntity extends BlockEntity {
     private List<ItemStack> takePods(int section) {
         Pods taken = pods[section];
         pods[section] = Pods.EMPTY;
-        return taken.isDry() ? split(BeanItem.of(strain, 1), taken.count() * BeanLooks.beansInPod(strain.looks()))
-                : taken.isGreen() ? split(GreenBeanItem.of(strain, 1), taken.count()) : List.of();
-    }
-
-    private static List<ItemStack> split(ItemStack stack, int count) {
-        return count == 0 ? List.of() : List.of(stack.copyWithCount(count));
+        if (taken.isDry()) {
+            Bean inside = taken.beans().orElse(bean);
+            return List.of(BeanItem.of(inside, taken.count() * BeanLooks.beansInPod(inside.strain().looks())));
+        }
+        return taken.isGreen() ? List.of(GreenBeanItem.of(getStrain(), taken.count())) : List.of();
     }
 
     List<ItemStack> pick(int section) {
@@ -367,10 +406,7 @@ public class BeanBlockEntity extends BlockEntity {
         if (getBlockState().getValue(BeanPart.SECTION) > 0) {
             return;
         }
-        Strain.CODEC.encodeStart(NbtOps.INSTANCE, strain).ifSuccess(saved -> tag.put("Strain", saved));
-        if (planted != null) {
-            Strain.CODEC.encodeStart(NbtOps.INSTANCE, planted).ifSuccess(saved -> tag.put("Planted", saved));
-        }
+        Bean.CODEC.encodeStart(NbtOps.INSTANCE, bean).ifSuccess(saved -> tag.put("Bean", saved));
         tag.putInt("Grown", grown);
         tag.putBoolean("Dried", dried);
         Pods.CODEC.listOf().encodeStart(NbtOps.INSTANCE, List.of(pods)).ifSuccess(saved -> tag.put("Pods", saved));
@@ -381,11 +417,10 @@ public class BeanBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         ResourceLocation id = ResourceLocation.tryParse(tag.getString("Fence"));
         fence = id == null || !tag.contains("Fence") ? Blocks.AIR : BuiltInRegistries.BLOCK.get(id);
-        if (!tag.contains("Strain")) {
+        if (!tag.contains("Bean")) {
             return;
         }
-        strain = Strain.CODEC.parse(NbtOps.INSTANCE, tag.get("Strain")).result().orElse(BeanLooks.WILD);
-        planted = tag.contains("Planted") ? Strain.CODEC.parse(NbtOps.INSTANCE, tag.get("Planted")).result().orElse(null) : null;
+        bean = Bean.CODEC.parse(NbtOps.INSTANCE, tag.get("Bean")).result().orElse(Bean.pure(BeanLooks.WILD));
         grown = Math.clamp(tag.getInt("Grown"), 0, BeanLooks.TALLEST * FULL);
         dried = tag.getBoolean("Dried");
         Pods.CODEC.listOf(pods.length, pods.length).parse(NbtOps.INSTANCE, tag.get("Pods")).ifSuccess(saved -> saved.toArray(pods));
@@ -419,7 +454,7 @@ public class BeanBlockEntity extends BlockEntity {
             data.with(FENCE, fence);
         }
         if (getBlockState().getValue(BeanPart.SECTION) == 0) {
-            data.with(VIEW, new View(List.of(getFoliage(0), getFoliage(1), getFoliage(2)), List.of(pods), dried, strain.looks(), Mth.getSeed(worldPosition)));
+            data.with(VIEW, new View(List.of(getFoliage(0), getFoliage(1), getFoliage(2)), List.of(pods), dried, getStrain().looks(), Mth.getSeed(worldPosition)));
         }
         return data.build();
     }

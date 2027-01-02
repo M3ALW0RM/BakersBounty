@@ -3,6 +3,7 @@ package com.mcmodders.foodways.stew;
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.FoodIngredient;
 import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.IngredientSack;
 import com.mcmodders.foodways.Weight;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -26,6 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
@@ -194,7 +196,8 @@ public class StewPotBlockEntity extends BlockEntity {
             return true;
         }
         boolean bowl = stack.is(Items.BOWL) && !additions.isEmpty();
-        if (!bowl && !Stewing.isIngredient(stack)) {
+        ItemStack ingredient = IngredientSack.open(stack);
+        if (!bowl && !Stewing.isIngredient(ingredient)) {
             return false;
         }
         if (level.isClientSide || player.getCooldowns().isOnCooldown(stack.getItem())) {
@@ -204,9 +207,9 @@ public class StewPotBlockEntity extends BlockEntity {
             serve(player, hand, stack);
             return true;
         }
-        Component problem = getProblemAdding(player, stack);
+        Component problem = getProblemAdding(player, ingredient);
         if (problem == null) {
-            add(player, stack);
+            add(player, stack, ingredient);
         } else {
             player.displayClientMessage(problem, true);
         }
@@ -272,11 +275,14 @@ public class StewPotBlockEntity extends BlockEntity {
         return getDish().with(Stewing.toIngredient(stack));
     }
 
-    private void add(Player player, ItemStack stack) {
-        ItemStack looks = stack.copyWithCount(1);
-        additions.add(new Addition(Stewing.toIngredient(stack), take(player, stack), 0));
+    /** @param ingredient what is held, or what is in it if it is a sack */
+    private void add(Player player, ItemStack held, ItemStack ingredient) {
+        ItemStack looks = ingredient.copyWithCount(1);
+        Item item = held.getItem();
+        List<ItemStack> used = held.getItem() instanceof IngredientSack sack ? sack.pour(player, held, getGrams(ingredient)) : take(player, held);
+        additions.add(new Addition(Stewing.toIngredient(looks), used, 0));
         simmered = Math.min(simmered, SIMMER_TICKS - SIMMER_AGAIN_TICKS);
-        player.getCooldowns().addCooldown(looks.getItem(), ADD_COOLDOWN);
+        player.getCooldowns().addCooldown(item, ADD_COOLDOWN);
         play(SoundEvents.PLAYER_SPLASH, 0.25F, 1.3F + level.random.nextFloat() * 0.3F);
         particles(ParticleTypes.SPLASH, 12, 0);
         particles(new ItemParticleOption(ParticleTypes.ITEM, looks), 4, 0.04);

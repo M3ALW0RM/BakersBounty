@@ -7,6 +7,7 @@ import com.mcmodders.kithplants.KithPlants;
 import com.mcmodders.kithplants.bean.BeanBlockEntity;
 import com.mcmodders.kithplants.bean.BeanLooks;
 import com.mcmodders.kithplants.bean.BeanPart;
+import com.mcmodders.kithplants.bean.PollenFeatherItem;
 import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliBlockEntity;
 import com.mcmodders.kithplants.chili.ChiliItem;
@@ -102,9 +103,9 @@ public class PlantsClient {
         return (GarlicLooks.isStreaked(looks) ? 3 : 0) + GarlicLooks.size(looks);
     }
 
-    /** By shape, then size, then pattern. */
+    /** By shape, then size. The spots are drawn by {@link SpottedBeanModel}. */
     private static float getBeanIcon(Looks looks) {
-        return (BeanLooks.shape(looks) * 3 + BeanLooks.size(looks)) * BeanLooks.PATTERNS.length + BeanLooks.pattern(looks);
+        return BeanLooks.shape(looks) * 3 + BeanLooks.size(looks);
     }
 
     @SubscribeEvent
@@ -125,6 +126,7 @@ public class PlantsClient {
         assemble(event, KithPlants.THYME_BUNCH.get(), ThymeBunchModel::new);
         assemble(event, KithPlants.BEAN_VINE.get(), BeanModel::new);
         assemble(event, KithPlants.BEAN_PLANT.get(), BeanModel::new);
+        event.getModels().computeIfPresent(ModelResourceLocation.inventory(KithPlants.BEAN.getId()), (location, original) -> new SpottedBeanModel(original));
         assemble(event, KithPlants.TREE_TRUNK.get(), TreeModel::new);
         assemble(event, KithPlants.TREE_LIMB.get(), TreeModel::new);
         assemble(event, KithPlants.TREE_LEAVES.get(), TreeModel::new);
@@ -231,6 +233,7 @@ public class PlantsClient {
                 KithPlants.THYME_SPRIG, KithPlants.DRIED_THYME);
         event.register((stack, layer) -> layer == 0 ? BeanLooks.beanColor(BeanLooks.of(stack).looks()) : BeanLooks.markColor(BeanLooks.of(stack).looks()), KithPlants.BEAN);
         event.register((stack, layer) -> layer == 0 ? BeanLooks.podColor(BeanLooks.of(stack).looks(), false) : WHITE, KithPlants.GREEN_BEAN);
+        event.register((stack, layer) -> layer == 1 ? BeanLooks.flowerColor(PollenFeatherItem.getPollen(stack).strain().looks()) : WHITE, KithPlants.POLLEN_FEATHER);
         for (TreeKind kind : TreeKind.values()) {
             event.register((stack, layer) -> layer == 0 ? TreeLooks.fruitColor(kind, TreeLooks.of(stack, kind).looks()) : WHITE, kind.getFruit());
             event.register((stack, layer) -> layer == 0 ? TreeLooks.leafColor(TreeLooks.of(stack, kind).looks(), GrassColor.getDefaultColor())

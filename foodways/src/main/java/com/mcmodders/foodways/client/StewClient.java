@@ -4,6 +4,7 @@ import com.mcmodders.foodways.ChoppedItem;
 import com.mcmodders.foodways.Dish;
 import com.mcmodders.foodways.DishText;
 import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.IngredientSack;
 import com.mcmodders.foodways.Weight;
 import com.mcmodders.foodways.meal.Meals;
 import com.mcmodders.foodways.stew.Dumpling;
@@ -72,7 +73,7 @@ public class StewClient {
         }
         Level level = minecraft.level;
         BlockPos pos = hit.getBlockPos();
-        ItemStack held = minecraft.player.getMainHandItem();
+        ItemStack held = IngredientSack.open(minecraft.player.getMainHandItem());
         if (Stewing.canPlacePot(held, level.getBlockState(pos))) {
             OverlayPanel.draw(graphics, List.of(Component.translatable("overlay.foodways.stew.place", Component.keybind("key.use"))));
         }

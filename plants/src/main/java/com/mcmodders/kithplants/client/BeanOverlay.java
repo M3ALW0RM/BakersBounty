@@ -2,11 +2,13 @@ package com.mcmodders.kithplants.client;
 
 import com.mcmodders.foodways.client.OverlayPanel;
 import com.mcmodders.kithplants.KithPlants;
+import com.mcmodders.kithplants.bean.BeanBagItem;
 import com.mcmodders.kithplants.bean.BeanBlockEntity;
 import com.mcmodders.kithplants.bean.BeanItem;
 import com.mcmodders.kithplants.bean.BeanPart;
 import com.mcmodders.kithplants.bean.BeanPlantBlock;
 import com.mcmodders.kithplants.bean.Pods;
+import com.mcmodders.kithplants.bean.PollenFeatherItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -44,7 +46,8 @@ public class BeanOverlay {
         List<Component> lines = new ArrayList<>();
         BeanBlockEntity plant = BeanPart.getPlant(minecraft.level, pos);
         if (plant == null) {
-            Component problem = held.getItem() instanceof BeanItem ? BeanItem.getProblemPlanting(minecraft.level, pos, hit.getDirection(), held) : null;
+            Component problem = held.getItem() instanceof BeanItem ? BeanItem.getProblemPlanting(minecraft.level, pos, hit.getDirection(), held)
+                    : held.getItem() instanceof BeanBagItem ? BeanBagItem.getProblemPlanting(minecraft.level, pos, hit.getDirection(), held) : null;
             if (problem != null) {
                 OverlayPanel.drawBelow(graphics, List.of(problem));
             }
@@ -54,17 +57,20 @@ public class BeanOverlay {
         BlockState state = minecraft.level.getBlockState(pos);
         Pods pods = plant.getPods(state.getValue(BeanPart.SECTION));
         boolean open = state.getBlock() instanceof BeanPlantBlock && !state.getValue(BeanPlantBlock.ON_SAPLING);
-        if (plant.isTelling() && !plant.isWithered() && plant.getHeight() < plant.getBredHeight()) {
+        if (plant.isGrown() && !plant.isWithered() && plant.getHeight() < plant.getBredHeight()) {
             lines.add(open ? Component.translatable("overlay.kithplants.bean.no_post", plant.getBredHeight())
                     : Component.translatable("overlay.kithplants.bean.climbing", plant.getHeight(), plant.getBredHeight()));
         }
         int stage = lines.size();
         if (!pods.isEmpty()) {
-            lines.add(Component.translatable("overlay.kithplants.bean." + (pods.stage() == Pods.FLOWERS ? "flowering"
+            lines.add(Component.translatable("overlay.kithplants.bean." + (pods.isFlowering() ? "flowering"
                     : pods.stage() == Pods.YOUNG ? "young" : pods.isGreen() ? "green" : "dry")));
         }
         if (pods.canPick()) {
             lines.add(Component.translatable("overlay.kithplants.bean.pick", Component.keybind("key.use")).withStyle(ChatFormatting.GRAY));
+        } else if (BeanPart.canPollinate(held, minecraft.level, pos, state)) {
+            lines.add(Component.translatable("overlay.kithplants.bean." + (held.getItem() instanceof PollenFeatherItem ? "pollinate" : "take_pollen"),
+                    Component.keybind("key.use")).withStyle(ChatFormatting.GRAY));
         } else if (BeanPlantBlock.canPutPost(held, minecraft.level, pos, state)) {
             lines.add(Component.translatable("overlay.kithplants.bean.put_post", Component.keybind("key.use")).withStyle(ChatFormatting.GRAY));
         }
