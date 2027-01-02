@@ -40,7 +40,7 @@ public class MealClient {
 
     private static void render(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (OverlayPanel.isAvailable(minecraft) && minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+        if (OverlayPanel.isAvailable(minecraft) && !FeastClient.isMarking(minecraft.player) && minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
             OverlayPanel.draw(graphics, getLines(minecraft, hit));
         }
     }

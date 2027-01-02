@@ -121,6 +121,9 @@ photo-grafted:
 photo-meal:
   file: /assets/updates/candle-meals/meal.jpg
   alt: Food on boards around a lit candle
+photo-feast:
+  file: /assets/updates/feasts/feast.jpg
+  alt: Six villagers eating at a long table in a dining room, two of them with hearts over their heads
 photo-campfire:
   file: /assets/updates/no-iron-needed/meal.jpg
   alt: A meal in the grass around a campfire
