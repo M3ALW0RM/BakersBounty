@@ -2,237 +2,152 @@
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "kithplants:block/garlic_leaf",
-    "leaf": "kithplants:block/garlic_leaf",
-    "stem": "kithplants:block/garlic_stem",
-    "skin": "kithplants:block/garlic_skin",
-    "flower": "kithplants:block/garlic_flower",
-    "florets": "kithplants:block/garlic_florets",
-    "seedhead": "kithplants:block/garlic_seedhead",
-    "streaks": "kithplants:block/garlic_streaks"
+    "particle": "kithplants:block/garlic_leaves_3_a_leaf",
+    "scape_ripe_a_leaf": "kithplants:block/garlic_scape_ripe_a_leaf",
+    "scape_ripe_a_skin": "kithplants:block/garlic_scape_ripe_a_skin",
+    "scape_ripe_b_leaf": "kithplants:block/garlic_scape_ripe_b_leaf",
+    "scape_ripe_b_skin": "kithplants:block/garlic_scape_ripe_b_skin"
   },
   "elements": [
     {
       "from": [
-        7.65,
-        5,
-        7.65
+        0.5,
+        0,
+        8
       ],
       "to": [
-        8.35,
-        10.2,
-        8.35
+        15.5,
+        16,
+        8
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            1.4,
-            10.4
-          ],
-          "texture": "#stem",
-          "tintindex": 0
-        },
         "south": {
           "uv": [
             0,
             0,
-            1.4,
-            10.4
+            15,
+            16
           ],
-          "texture": "#stem",
+          "texture": "#scape_ripe_a_leaf",
           "tintindex": 0
         },
-        "east": {
+        "north": {
           "uv": [
+            15,
             0,
             0,
-            1.4,
-            10.4
+            16
           ],
-          "texture": "#stem",
-          "tintindex": 0
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            1.4,
-            10.4
-          ],
-          "texture": "#stem",
-          "tintindex": 0
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            1.4,
-            1.4
-          ],
-          "texture": "#stem",
-          "tintindex": 0
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            1.4,
-            1.4
-          ],
-          "texture": "#stem",
+          "texture": "#scape_ripe_a_leaf",
           "tintindex": 0
         }
-      }
+      },
+      "shade": false
     },
     {
       "from": [
-        7.45,
-        10.2,
-        7.45
+        0.5,
+        0,
+        8
       ],
       "to": [
-        8.55,
-        11.6,
-        8.55
+        15.5,
+        16,
+        8
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            2.2,
-            2.8
-          ],
-          "texture": "#skin",
-          "tintindex": 1
-        },
         "south": {
           "uv": [
             0,
             0,
-            2.2,
-            2.8
+            15,
+            16
           ],
-          "texture": "#skin",
+          "texture": "#scape_ripe_a_skin",
           "tintindex": 1
         },
-        "east": {
+        "north": {
           "uv": [
+            15,
             0,
             0,
-            2.2,
-            2.8
+            16
           ],
-          "texture": "#skin",
-          "tintindex": 1
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            2.2,
-            2.8
-          ],
-          "texture": "#skin",
-          "tintindex": 1
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            2.2,
-            2.2
-          ],
-          "texture": "#skin",
-          "tintindex": 1
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            2.2,
-            2.2
-          ],
-          "texture": "#skin",
+          "texture": "#scape_ripe_a_skin",
           "tintindex": 1
         }
-      }
+      },
+      "shade": false
     },
     {
       "from": [
-        7.725,
-        11.6,
-        7.725
+        8,
+        0,
+        0.5
       ],
       "to": [
-        8.275,
-        12.44,
-        8.275
+        8,
+        16,
+        15.5
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            1.1,
-            1.68
-          ],
-          "texture": "#stem",
-          "tintindex": 0
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            1.1,
-            1.68
-          ],
-          "texture": "#stem",
-          "tintindex": 0
-        },
         "east": {
           "uv": [
             0,
             0,
-            1.1,
-            1.68
+            15,
+            16
           ],
-          "texture": "#stem",
+          "texture": "#scape_ripe_b_leaf",
           "tintindex": 0
         },
         "west": {
           "uv": [
+            15,
             0,
             0,
-            1.1,
-            1.68
+            16
           ],
-          "texture": "#stem",
-          "tintindex": 0
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            1.1,
-            1.1
-          ],
-          "texture": "#stem",
-          "tintindex": 0
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            1.1,
-            1.1
-          ],
-          "texture": "#stem",
+          "texture": "#scape_ripe_b_leaf",
           "tintindex": 0
         }
-      }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        8,
+        0,
+        0.5
+      ],
+      "to": [
+        8,
+        16,
+        15.5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            15,
+            16
+          ],
+          "texture": "#scape_ripe_b_skin",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            15,
+            0,
+            0,
+            16
+          ],
+          "texture": "#scape_ripe_b_skin",
+          "tintindex": 1
+        }
+      },
+      "shade": false
     }
   ]
 }
