@@ -83,7 +83,7 @@ class SpottedBeanModel extends BakedModelWrapper<BakedModel> {
     }
 
     private static List<BakedQuad> drawSpots(Looks looks) {
-        String name = "bean_" + BeanLooks.SHAPES[BeanLooks.shape(looks)] + "_" + BeanLooks.size(looks);
+        String name = "dry_" + BeanLooks.legume(looks) + "_" + BeanLooks.size(looks);
         TextureAtlasSprite icon = getSprite(name);
         TextureAtlasSprite places = getSprite(name + "_places");
         List<BakedQuad> quads = new ArrayList<>();

@@ -29,6 +29,9 @@ public final class BeanLooks {
     /** Each has a pod and an icon. */
     public static final String[] SHAPES = {"kidney", "round", "flat", "broad"};
     private static final int ROUND = 1;
+    /** What they can turn out to be, each with its own icons for dry beans. Flat ones are lentils. */
+    public static final List<String> KINDS = List.of("kidney", "pea", "chickpea", "flat", "broad");
+    public static final int SIZES = 3;
 
     private static final String[] SIZE_NAMES = {"small", "medium", "large"};
     /** Grams of one bean of each size, and how many there are in a pod. */
@@ -39,10 +42,10 @@ public final class BeanLooks {
 
     /** From light to dark, all in colors that real beans have. Two genes pick one, and the first hides the others. */
     private static final int[][] GRADIENTS = {
-            {0xFFEBDCB8, 0xFFB87D50, 0xFF7A4428, 0xFF3A2620},
-            {0xFFEBC6B4, 0xFFC46450, 0xFF8C2C30, 0xFF461820},
-            {0xFFF0E8B4, 0xFFD8B450, 0xFF8C9646, 0xFF465A32},
-            {0xFFECEAE6, 0xFF968C96, 0xFF5A4664, 0xFF221C26}};
+            {0xFFEBDCB8, 0xFFB87D50, 0xFF7A4428, 0xFF4A3026},
+            {0xFFEBC6B4, 0xFFC46450, 0xFF8C2C30, 0xFF561C26},
+            {0xFFF0E8B4, 0xFFD8B450, 0xFF8C9646, 0xFF4A6034},
+            {0xFFECEAE6, 0xFF968C96, 0xFF5A4664, 0xFF332B3B}};
     private static final int BROWNS = 0;
     private static final int REDS = 1;
     private static final int GREENS = 2;
@@ -213,8 +216,8 @@ public final class BeanLooks {
         return TALLEST - Math.min(looks.taste(), BUSH);
     }
 
-    /** Such as "pea" or "chickpea", for the texts. */
-    private static String legume(Looks looks) {
+    /** One of {@link #KINDS}, for the texts and the icons. */
+    public static String legume(Looks looks) {
         int shape = shape(looks);
         return shape == ROUND && height(looks) == 1 ? "chickpea" : shape == ROUND ? "pea" : SHAPES[shape];
     }

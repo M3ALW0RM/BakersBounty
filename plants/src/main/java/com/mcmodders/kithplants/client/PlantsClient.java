@@ -103,9 +103,9 @@ public class PlantsClient {
         return (GarlicLooks.isStreaked(looks) ? 3 : 0) + GarlicLooks.size(looks);
     }
 
-    /** By shape, then size. The spots are drawn by {@link SpottedBeanModel}. */
+    /** By legume, then size. The spots are drawn by {@link SpottedBeanModel}. */
     private static float getBeanIcon(Looks looks) {
-        return BeanLooks.shape(looks) * 3 + BeanLooks.size(looks);
+        return BeanLooks.KINDS.indexOf(BeanLooks.legume(looks)) * BeanLooks.SIZES + BeanLooks.size(looks);
     }
 
     @SubscribeEvent
