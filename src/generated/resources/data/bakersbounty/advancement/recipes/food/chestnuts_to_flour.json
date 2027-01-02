@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:nuts/chestnut"
+      }
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_chestnut": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:nuts/chestnut"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "bakersbounty:chestnuts_to_flour"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_chestnut"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "bakersbounty:chestnuts_to_flour"
+    ]
+  }
+}

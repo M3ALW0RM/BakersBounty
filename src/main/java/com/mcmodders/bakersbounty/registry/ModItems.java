@@ -47,9 +47,14 @@ public class ModItems {
             () -> new FlourItem(Grain.WHEAT, ground()));
     public static final DeferredItem<Item> EINKORN_FLOUR = ITEMS.register("einkorn_flour",
             () -> new FlourItem(Grain.EINKORN, ground()));
+    public static final DeferredItem<Item> CHESTNUT_FLOUR = ITEMS.register("chestnut_flour",
+            () -> new FlourItem(Grain.CHESTNUT, ground()));
     public static final DeferredItem<Item> WHEAT_FLOUR_SAC = ITEMS.register("wheat_flour_sac",
             () -> new FlourSacItem(ground()));
     public static final DeferredItem<Item> EINKORN_FLOUR_SAC = ITEMS.register("einkorn_flour_sac",
+            () -> new FlourSacItem(ground()));
+
+    public static final DeferredItem<Item> CHESTNUT_FLOUR_SAC = ITEMS.register("chestnut_flour_sac",
             () -> new FlourSacItem(ground()));
 
     private static Item.Properties ground() {
@@ -206,7 +211,7 @@ public class ModItems {
                 output.accept(ModItems.STONE_OVEN.get());
                 output.accept(ModItems.GROUND_STONE.get());
                 for (Grain grain : Grain.values()) {
-                    for (Grind grind : Grind.values()) {
+                    for (Grind grind : grain.getGrinds()) {
                         output.accept(grain.getFlour(grind, 1));
                         output.accept(grain.getSac(grind));
                     }
@@ -222,7 +227,9 @@ public class ModItems {
                             GRITTY_BUN_DOUGH, COARSE_BUN_DOUGH, SMALL_GRITTY_FLATBREAD, SMALL_COARSE_FLATBREAD,
                             GRITTY_FLATBREAD, COARSE_FLATBREAD, GRITTY_TWIST, COARSE_TWIST,
                             GRITTY_LOAF, COARSE_LOAF, GRITTY_LONG_LOAF, COARSE_LONG_LOAF, GRITTY_BUN, COARSE_BUN)) {
-                        output.accept(DoughTraits.of(item.toStack()).with(blend).applyTo(item.toStack()));
+                        if (grain.getGrinds().contains(getGrind(item.get()))) {
+                            output.accept(DoughTraits.of(item.toStack()).with(blend).applyTo(item.toStack()));
+                        }
                     }
                 }
                 output.accept(ModItems.SICKLE.get());
@@ -236,6 +243,10 @@ public class ModItems {
                 output.accept(ModItems.DRIED_WHEAT_STOOK.get());
                 output.accept(ModItems.DRIED_EINKORN_STOOK.get());
             }).build());
+
+    private static Grind getGrind(Item doughOrBread) {
+        return doughOrBread instanceof BreadItem bread ? bread.getGrind() : ((DoughItem) doughOrBread).getGrind();
+    }
 
     public static void register(IEventBus eventBus) {
         // Flour from before each grain had its own turns into coarse wheat flour

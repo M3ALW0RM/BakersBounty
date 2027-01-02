@@ -71,6 +71,5 @@ public class StarterItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(get(stack).describe().copy().withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.bakersbounty.starter").withStyle(ChatFormatting.GRAY));
     }
 }

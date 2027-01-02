@@ -3,10 +3,14 @@ package com.mcmodders.kithplants;
 import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.breeding.Strain;
 import com.mcmodders.kithplants.chili.ChiliItem;
+import com.mcmodders.kithplants.tree.TreeItem;
+import com.mcmodders.kithplants.tree.TreeKind;
+import com.mcmodders.kithplants.tree.TreeLooks;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -21,7 +25,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import org.jetbrains.annotations.Nullable;
 
-/** A shapeless recipe that takes a harvest apart into seeds or cloves, which are of the strain that the harvest grew on. */
+/** A shapeless recipe that takes a harvest apart into seeds, cloves or halves, which are of the strain that the harvest grew on. */
 public class TakeApartRecipe extends ShapelessRecipe {
 
     public TakeApartRecipe(ShapelessRecipe base) {
@@ -63,6 +67,19 @@ public class TakeApartRecipe extends ShapelessRecipe {
         // What follows from the strain, such as the weight of a clove
         parts.getItem().verifyComponentsAfterLoad(parts);
         return parts;
+    }
+
+    /** A plum leaves its pit in the grid. */
+    @Override
+    public NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
+        NonNullList<ItemStack> remaining = super.getRemainingItems(input);
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack stack = input.getItem(slot);
+            if (stack.is(KithPlants.PLUM)) {
+                remaining.set(slot, TreeItem.of(KithPlants.PLUM_PIT.get(), TreeLooks.of(stack, TreeKind.PLUM), 1));
+            }
+        }
+        return remaining;
     }
 
     @Override

@@ -57,6 +57,12 @@ public class IngredientColors {
         return CACHE.computeIfAbsent(item, IngredientColors::pick)[Math.floorMod(shade, SHADES)];
     }
 
+    /** As it looks before it goes into anything, in the color that the game gives its icon. A chestnut is still in its shell. */
+    public static int getWhole(ItemStack stack, int shade) {
+        int tint = Minecraft.getInstance().getItemColors().getColor(stack, 0);
+        return FastColor.ARGB32.multiply(get(stack.getItem(), shade), FastColor.ARGB32.opaque(tint));
+    }
+
     /** The same for an ingredient in a dish, which can have a color of its own. */
     public static int get(Dish.Ingredient ingredient, int shade) {
         return ingredient.inDish()

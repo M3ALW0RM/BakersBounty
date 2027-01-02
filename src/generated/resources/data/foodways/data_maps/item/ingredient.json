@@ -1,5 +1,10 @@
 {
   "values": {
+    "bakersbounty:chestnut_flour": {
+      "flavor": "sweet",
+      "part": "base",
+      "weight": 10
+    },
     "bakersbounty:einkorn_flour": {
       "part": "base",
       "weight": 10

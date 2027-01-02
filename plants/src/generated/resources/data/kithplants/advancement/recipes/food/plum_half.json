@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_plum": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kithplants:plum"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kithplants:plum_half"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_plum"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kithplants:plum_half"
+    ]
+  }
+}

@@ -41,7 +41,7 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 
 - It owns flavors, the counting of them (`Dish`), how they are described (`DishText`) and the ingredient data for vanilla items (`FoodwaysData`).
 - Food mods describe ingredients in the data map `foodways:ingredient` (ours: `ModDataMapProvider`) and put the `foodways:dish` component on food.
-- Ingredients are weighed. `Part` says how many grams one ball of dough (a portion) takes, the data map says what an item weighs, and the component `foodways:weight` overrides that. Every weight is a multiple of `Weight.STEP`, 5 g. `Weight.take` uses chopped pieces first and gives back what is left of the last whole item as `ChoppedItem`: one item for every ingredient, in pieces of 5 g that stack by variety. New recipes that use ingredients should go through it.
+- Ingredients are weighed. `Part` says how many grams one ball of dough (a portion) takes, the data map says what an item weighs, and the component `foodways:weight` overrides that. Every weight is a multiple of `Weight.STEP`, 5 g. `Weight.take` uses chopped pieces first and gives back what is left of the last whole item as `ChoppedItem`: one item for every ingredient, in pieces of 5 g that stack by variety. New recipes that use ingredients should go through it. An item that is only part of another, such as half a plum, has the component `foodways:chopped_from` and counts as the whole one in a dish.
 - `InDish` (component `foodways:in_dish`) is how one ingredient differs from its kind in a dish: strength, an extra flavor and color. `Dish.Ingredient` keeps it, so bread remembers it. It also keeps the name of the variety, which shows only in the list of ingredients when holding Shift, never in the food's name (Benji's call).
 - Flavors are taste only. No flavor, ingredient or single food gives an effect, because that turns cooking into potion making (Benji's call). Effects come from the whole meal, and `MealKind` is the only place that ties one to food.
 - `./gradlew runData` generates data for all the mods. Launch the game from the root project.
@@ -61,7 +61,7 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - One to three garlic plants share a block, each with its own strain and age (Benji's idea). `GarlicPlant` is one of them, and `GarlicBlockEntity` holds them by spot, because the block state has nothing. Whatever a player does to the block goes to the plant they aim at (`GarlicBlockEntity.getAimed`).
 - The scape (Benji's idea) comes up before the bulb is ripe. Crouching and using cuts it: early for a fuller bulb, later only for the scape, and never a flower after that. `garlic_scape` has no strain, so it tells nothing about a plant from seed.
 - Garlic that is never pulled up withers and sprouts again (`GarlicPlant.old`), with one scape each time round and a small bulb (Benji's call). Bone meal never makes a plant die back.
-- `Looks.pattern` is on top of the color, and only garlic has any: streaked skin.
+- `Looks.pattern` is on top of the color: streaked skin on garlic, the leaf color on trees.
 - Crowding is only `GarlicPlant.crowd` and `GarlicLooks.BY_CROWD`. `GarlicLooks.cloves` turns strain, climate and crowd into the cloves in a bulb, which the model, the text and the harvest all use. A bulb keeps only its strain and that number (`kithplants:cloves`).
 - The clove is the ingredient, not the bulb, so every clove is either cooked or planted. `TakeApartRecipe` splits bulbs and opens chilies.
 - Only whole bulbs roast (Benji's call), on a campfire or in the stone oven. Everything in Plant Plenitude must be possible without Baker's Bounty, so `RoastingRecipe` does it on the campfire, and the oven takes them as a `Roastable`. `garlic_roasted_clove` is an ingredient of its own: sweet, and one step less strong, but never below one (`GarlicLooks.strength`). Benji may want to squeeze it into sauces or pastes later.
@@ -70,6 +70,12 @@ The standard dev cycle is `runData` → `build` → `runClient`. The `src/genera
 - Thyme grows the same in every climate, so its strain always holds the same one, and the item tag `foodways:hides_climate` keeps that out of the tooltip.
 - The same `ThymeBlock` grows in a flower pot (`ThymeBlock.Potted`), smaller. Sprigs used on the underside of a block hang as `ThymeBunchBlock` and are dry after a day (`SlowClock` in Foodways).
 - A thyme bush is drawn as single stems with gaps between them, because a leafy cushion looked too dense (Benji). `ThymeModel.FAN` places them, and the parts are one upright stem each.
+- Chestnut and plum (`tree/`) are trees of one root and what follows from it. `TreeBlockEntity` is only in the root, never ticks and knows everything: the trunk's strain and a `Branch` for each slot. `TreeShape` says where trunk, limbs and leaves go, and `build` puts them there, so a tree is changed by changing the root and building again. Leaves and limbs find their tree with `TreePart.find`. Leaves that a player broke are in `TreeBlockEntity.bare`, and come back a few at a time.
+- Trunk strength (`Strain.strength`) makes a tree taller with more branches, and each branch it grows bear less, which is why people graft (Benji's rule). Strength and climate count only for the trunk: a graft bears as much as it did at home, by the climate that its new trunk is in. Never let a graft's own climate or strength matter otherwise.
+- Our trees graft onto each other, whatever kind, and never onto Minecraft's (Benji's call). A graft copies its tree, while nuts and pits vary, by three generations at once because a tree takes so long.
+- Wild plums vary a little in color and taste (`TreeLooks.wild`, Benji said yes). Large, golden and sweet fruit, colored leaves and mighty trunks have to be bred. Wild chestnuts are all alike.
+- All branches of one variety on a tree flower and bear together, while grafts of other varieties keep their own time (Benji's rule, `TreeBlockEntity.turnSeason`). The next flowering waits until all fruit of that variety is gone.
+- A tree shows what it is worth only once it has borne. Shears cut any grown branch from the start (Benji: only wild trees was "silly"), but a cutting from a tree that hasn't borne doesn't say what it bears (`kithplants:unproven`) until the graft has. A tree that hasn't borne gives back the planted seed, as with chilies.
 - `Spots` is for blocks where only the part a player aims at counts: `SpotOutline` outlines it.
 - `PlantModel` is the base for plants drawn from parts.
 
@@ -145,7 +151,7 @@ Dough carries its traits in data components: `grains` if it isn't all wheat, `ru
 
 ### Grains and Flour
 
-`Grain` is where a grain's differences live: presses until smooth, rising time, how high a loaf climbs (which is also its slices), what its flatbread adds, color. Each grain has one flour and one sac item, and `Grind` (gritty or coarse) is the component `bakersbounty:grind` on them. To add a grain, add it to `Grain` with its two items, recipes (`ModRecipeProvider.grinding`), text and icons.
+`Grain` is where a grain's differences live: presses until smooth, rising time, how high a loaf climbs (which is also its slices), what its flatbread adds, color. Each grain has one flour and one sac item, and `Grind` (gritty or coarse) is the component `bakersbounty:grind` on them. Chestnut is a `Grain` too, only coarse (`getGrinds`), and its flour brings its own sweet flavor. It is ground from the item tag `c:nuts/chestnut`, because Baker's Bounty has no chestnuts and must not know Plant Plenitude; the recipe is off while that tag is empty. A nut gives a flour for each 10 g. It has no gluten, and dough needs at least half flour that has (`Blend.holdsTogether`, Benji's rule): the pile takes no more chestnut than that, and no water before. The text only says "Too much Chestnut", never the ratio (Benji's call). To add a grain, add it to `Grain` with its two items, recipes (`ModRecipeProvider.grinding`), text and icons.
 
 `Blend` is the mix of grains in dough or bread, and everything a grain decides is averaged over it. It is the component `bakersbounty:grains`; without it, something is all wheat. There is no blended flour item: blending happens in the pile (`DoughBlockEntity.getHeaped`), one grain per click (Benji's call). Dough and bread items still differ by grind only.
 
@@ -159,7 +165,7 @@ A loaf needs starter (`DoughShaping.needsStarter`), so loaf dough has the `risen
 
 `StoneOvenBlockEntity` holds the fuel, the heat and up to four things on the floor (`Loaf`). Its `tick` runs the same on both sides, so browning is smooth without updates; the server syncs whenever something happens. `StoneOvenBlock` turns world positions into oven positions (mouth at -z, fire at +z) and has a hollow shape, so the player can aim at what is inside. What bakes is the recipe type `bakersbounty:oven_baking` (`OvenBakingRecipe`), whose time is until golden by a hot fire.
 
-Anything else goes in by implementing `Roastable` from Foodways, so that the oven knows no other mod. It is raw until bread would be golden and then stays the same. `RoastRenderer.register` lets its mod draw it in there. Check `Loaf.isRoast` before `getDoughItem`.
+Anything else goes in by implementing `Roastable` from Foodways, so that the oven knows no other mod. It is raw until bread would be golden and then stays the same. `RoastRenderer.register` lets its mod draw it in there. `getPileSize` lets small things such as chestnuts roast by the handful on one spot (up to 8, Benji said yes). Check `Loaf.isRoast` before `getDoughItem`.
 
 `Bake` is how far bread is baked: soft, golden or crusty. Golden is plain bread. The others are in `foodways:variety`, together with how far the bread has risen, which is what makes a meal count them as different foods. Baking color changes no food values. Bread in the oven never burns or gets lost.
 
@@ -176,7 +182,7 @@ The `stew/` package of Foodways, the only dish Foodways has itself (Benji's call
 - `Stewing` turns a campfire and a cauldron used on it into `StewPotBlock`, one block, because a cauldron standing above a campfire is too high to look into. It extends `CampfireBlock` and is in `minecraft:campfires`, so lighting, dousing and meals work as at any campfire. An empty hand stirs as long as the stew needs it, and only then starts a meal.
 - `StewPotBlockEntity` holds water, up to 6 additions (each one portion for every bowl, the same one again is allowed), stirs and simmering. Stirring comes first, then it simmers while the fire burns (`SIMMER_TICKS`), and only then it can be served. Nothing more goes in once it is ready (Benji's call). Its `tick` runs the same on both sides, as in the stone oven. `getProblemAdding` has the rules, for `StewClient`'s preview and the server both.
 - `StewItem.isSoup` tells soup from stew (Benji's rule): a stew has at least 4 additions and one of them is in the item tag `foodways:thickeners`, which any mod or datapack can add to. We add our flours. Things in `foodways:dissolves` leave no pieces. They are the same item, and `foodways:variety` makes a meal count them as different foods.
-- Dough balls cook as dumplings (Benji's idea): 2 for a full pot, as one addition. The pot shows one for each addition and every bowl gets one. An item does that by implementing `Dumpling`, which is counted, not weighed. `Dish.Ingredient.mixedIn` keeps what is in the dough.
+- Dough balls cook as dumplings (Benji's idea): 2 for a full pot, as one addition. The pot shows one for each addition and every bowl gets one. An item does that by implementing `Dumpling`, which is counted, not weighed. `Dish.Ingredient.mixedIn` keeps what is in the dough. That includes the flour, so its flavor counts, and `Dumpling.getName` puts the grains on the ingredient line ("Wheat and Chestnut Dumpling") but never in the name of the stew. `Ingredient.additions` is what is mixed in besides the flour.
 - `StewItem.of` makes a bowl from a `Dish`: food values, name and look all follow from it. Anything a campfire can cook counts as cooked. A stew gives no effect.
 
 ### Client / Server Split
@@ -190,9 +196,11 @@ Text in the game states information and never talks to the player: "Too dry to k
 
 Leave consequences for the player to discover (Benji's call). Say what state something is in and which keys act on it, not what comes of it: "Dying back", not "Sprouts again, smaller bulb" or how many cloves are in a bulb still in the ground. A harvested bulb does say how many.
 
-Never show hunger, saturation or eating time. AppleSkin and other mods do that (Benji's call), and read them from the `FOOD` component, so that must always hold the real values. A few words such as "Rustic: more filling" are fine.
+Never show hunger, saturation or eating time. AppleSkin and other mods do that (Benji's call), and read them from the `FOOD` component, so that must always hold the real values. "Rustic: more filling" shows only while kneading and on the shaping wheel, where the player chooses it.
 
-A finished bread says in its name what it is (puffy, dense, tangy, soft, crusty) but never explains why, or what that does in a meal. Explanations like that belong in the help book (planned, not built yet).
+An item's tooltip says what the thing is, in as few lines as possible: never how to use it, what it turns into, what it is good for, or anything its name says already. Players explore and try things, or read the help book (Benji's call; the book is planned, not built yet). At the crosshair, show the state, what a click would put in, the keys, and why something is refused. No tips such as "Faster near a warm oven".
+
+A finished bread says in its name what it is (puffy, dense, tangy, soft, crusty) but never explains why, or what that does in a meal.
 
 ## Update Page
 
@@ -228,6 +236,7 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Chili in Plant Plenitude: wild in savannas, bred toward your climate by planting the seeds of the best plants, picked 2 to 6 times. Size, form, color and spice are bred as well. Can be picked green | First version, to be judged by playing |
 | Garlic in Plant Plenitude: wild in forests and meadows, 1 to 3 to a block, pulled up in three tugs, cloves copy and seeds vary, crowding makes smaller bulbs. Scapes to cut, streaked skins, and plants left in the ground come back. Whole bulbs roast on a campfire or in the stone oven | First version, to be judged by playing |
 | Thyme in Plant Plenitude: a bush trimmed side by side, turns woody when neglected, new kinds from odd branches, pots, drying. 4 scents and 3 leaves | First version, to be judged by playing |
+| Chestnut and plum trees in Plant Plenitude: wild in forests and plains, trunk strength against fruit, branches cut with shears and grafted between our own trees, fruit picked or shaken down. Chestnuts roast on a campfire or by the handful in the stone oven, and grind into sweet flour in the quern. Plums can be halved | First version, to be judged by playing |
 | Feasts, packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |

@@ -16,6 +16,9 @@ import com.mcmodders.kithplants.thyme.ThymeBunchBlock;
 import com.mcmodders.kithplants.thyme.ThymeBunchBlockEntity;
 import com.mcmodders.kithplants.thyme.ThymeLooks;
 import com.mcmodders.kithplants.thyme.ThymeSide;
+import com.mcmodders.kithplants.tree.Branch;
+import com.mcmodders.kithplants.tree.TreeKind;
+import com.mcmodders.kithplants.tree.TreeLooks;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -25,6 +28,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.GrassColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,12 +48,16 @@ import java.util.function.BiFunction;
 @EventBusSubscriber(modid = KithPlants.MODID, value = Dist.CLIENT)
 public class PlantsClient {
 
+    /** As on a tree before it is ripe. */
+    private static final int UNPROVEN_FRUIT = 0xFF8FA650;
+
     /** In the plant's part models: 0 for leaves and stems, and 1 for the chili. */
     private static final int CHILI_TINT = 1;
     /** The layer in the icons that has them. */
     private static final int GARLIC_STREAKS = 2;
     private static final int DEEPER = 0xFFB4DC8C;
     private static final int DRY_LEAVES = 0xFFD9BE62;
+    private static final float ROASTED = 0.4F;
     private static final int WHITE = 0xFFFFFFFF;
 
     @SubscribeEvent
@@ -64,8 +72,18 @@ public class PlantsClient {
             for (ItemLike thyme : List.of(KithPlants.THYME_SPRIG, KithPlants.DRIED_THYME)) {
                 ItemProperties.register(thyme.asItem(), KithPlants.id("looks"), (stack, level, entity, seed) -> ThymeLooks.isEdged(ThymeLooks.of(stack)) ? 1 : 0);
             }
+            for (TreeKind kind : TreeKind.values()) {
+                registerFruitSize(kind.getFruit(), kind);
+            }
+            registerFruitSize(KithPlants.ROASTED_CHESTNUT.get(), TreeKind.CHESTNUT);
+            registerFruitSize(KithPlants.PLUM_HALF.get(), TreeKind.PLUM);
             RoastRenderer.register(KithPlants.GARLIC_BULB.get(), GarlicModel::renderRoast);
+            RoastRenderer.register(KithPlants.CHESTNUT.get(), TreeModel::renderRoast);
         });
+    }
+
+    private static void registerFruitSize(Item fruit, TreeKind kind) {
+        ItemProperties.register(fruit, KithPlants.id("looks"), (stack, level, entity, seed) -> TreeLooks.size(TreeLooks.of(stack, kind).looks()));
     }
 
     /** Picks one of the icons: three sizes of the first form, then of the next. */
@@ -83,6 +101,7 @@ public class PlantsClient {
         ChiliModel.parts().forEach(event::register);
         GarlicModel.parts().forEach(event::register);
         ThymeModel.parts().forEach(event::register);
+        TreeModel.parts().forEach(event::register);
     }
 
     @SubscribeEvent
@@ -92,6 +111,9 @@ public class PlantsClient {
         assemble(event, KithPlants.THYME_BUSH.get(), ThymeModel::new);
         assemble(event, KithPlants.POTTED_THYME.get(), ThymeModel::new);
         assemble(event, KithPlants.THYME_BUNCH.get(), ThymeBunchModel::new);
+        assemble(event, KithPlants.TREE_TRUNK.get(), TreeModel::new);
+        assemble(event, KithPlants.TREE_LIMB.get(), TreeModel::new);
+        assemble(event, KithPlants.TREE_LEAVES.get(), TreeModel::new);
     }
 
     private static void assemble(ModelEvent.ModifyBakingResult event, Block plant,
@@ -108,6 +130,7 @@ public class PlantsClient {
         event.register(PlantsClient::getGarlicColor, KithPlants.GARLIC_PLANT.get());
         event.register(PlantsClient::getThymeColor, KithPlants.THYME_BUSH.get(), KithPlants.POTTED_THYME.get());
         event.register(PlantsClient::getBunchColor, KithPlants.THYME_BUNCH.get());
+        event.register(PlantsClient::getTreeColor, KithPlants.TREE_TRUNK.get(), KithPlants.TREE_LIMB.get(), KithPlants.TREE_LEAVES.get());
     }
 
     /** Leaves and stems take the color of the grass around them, only deeper, so that the plant stands out. */
@@ -151,6 +174,14 @@ public class PlantsClient {
         return ThymeLooks.leafColor(view == null ? Looks.WILD : view.looks(), state.getValue(ThymeBunchBlock.DRY));
     }
 
+    private static int getTreeColor(BlockState state, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tint) {
+        int grass = level == null || pos == null ? GrassColor.getDefaultColor() : BiomeColors.getAverageGrassColor(level, pos);
+        Branch branch = level == null || pos == null ? null : TreeModel.getBranch(level, pos, state);
+        // A sapling doesn't tell what its leaves will be like
+        return branch == null ? TreeLooks.leafColor(Looks.WILD, grass)
+                : tint == TreeModel.FRUIT_TINT ? TreeLooks.fruitColor(branch.kind(), branch.strain().looks()) : TreeLooks.leafColor(branch.strain().looks(), grass);
+    }
+
     private static int multiply(int grass) {
         return FastColor.ARGB32.multiply(FastColor.ARGB32.opaque(grass), DEEPER);
     }
@@ -170,5 +201,13 @@ public class PlantsClient {
         }, KithPlants.GARLIC_BULB, KithPlants.GARLIC_CLOVE, KithPlants.GARLIC_ROASTED_BULB, KithPlants.GARLIC_ROASTED_CLOVE);
         event.register((stack, layer) -> layer == 0 ? ThymeLooks.leafColor(ThymeLooks.of(stack), stack.is(KithPlants.DRIED_THYME)) : WHITE,
                 KithPlants.THYME_SPRIG, KithPlants.DRIED_THYME);
+        for (TreeKind kind : TreeKind.values()) {
+            event.register((stack, layer) -> layer == 0 ? TreeLooks.fruitColor(kind, TreeLooks.of(stack, kind).looks()) : WHITE, kind.getFruit());
+            event.register((stack, layer) -> layer == 0 ? TreeLooks.leafColor(TreeLooks.of(stack, kind).looks(), GrassColor.getDefaultColor())
+                    : layer == 2 && !stack.has(KithPlants.UNPROVEN) ? TreeLooks.fruitColor(kind, TreeLooks.of(stack, kind).looks()) : layer == 2 ? UNPROVEN_FRUIT : WHITE, kind.getBranch());
+        }
+        event.register((stack, layer) -> layer == 0 ? TreeLooks.fruitColor(TreeKind.PLUM, TreeLooks.of(stack, TreeKind.PLUM).looks()) : WHITE, KithPlants.PLUM_HALF);
+        event.register((stack, layer) -> layer == 0 ? GarlicLooks.roast(TreeLooks.fruitColor(TreeKind.CHESTNUT, TreeLooks.of(stack, TreeKind.CHESTNUT).looks()), ROASTED) : WHITE,
+                KithPlants.ROASTED_CHESTNUT);
     }
 }

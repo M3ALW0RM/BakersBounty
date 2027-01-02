@@ -8,6 +8,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -18,7 +19,9 @@ public enum Grain implements StringRepresentable {
     /** Stretchy and slow. It climbs tall, which makes it the one for loaves. */
     WHEAT(6, 4 * 60 * 20, 1, 0, 0, 1, 0xFFFFFFFF),
     /** Soft and sticky: soon smooth and soon risen, but it spreads more than it climbs. Its flatbread fills more. */
-    EINKORN(3, 2 * 60 * 20, 0.65F, 1, 1, 1.25F, 0xFFFFE4A0);
+    EINKORN(3, 2 * 60 * 20, 0.65F, 1, 1, 1.25F, 0xFFFFE4A0),
+    /** No grain, but flour all the same, for whoever has chestnuts from another mod. Nothing in it stretches, so it stays dense. It is sweet. */
+    CHESTNUT(4, 5 * 60 * 20, 0.5F, 0.6F, 1, 1, 0xFFE2BE92);
 
     /** How much flour goes into one dough ball. */
     public static final int FLOUR_PER_BALL = 3;
@@ -53,6 +56,11 @@ public enum Grain implements StringRepresentable {
         return riseTicks;
     }
 
+    /** Whether it has gluten, without which dough doesn't hold together (see {@link Blend#holdsTogether}). */
+    public boolean hasGluten() {
+        return this != CHESTNUT;
+    }
+
     /** How high a loaf gets and how many slices that makes, where 1 is the tallest. */
     public float getLift() {
         return lift;
@@ -79,7 +87,16 @@ public enum Grain implements StringRepresentable {
     }
 
     public Item getFlour() {
-        return (this == WHEAT ? ModItems.WHEAT_FLOUR : ModItems.EINKORN_FLOUR).get();
+        return (switch (this) {
+            case WHEAT -> ModItems.WHEAT_FLOUR;
+            case EINKORN -> ModItems.EINKORN_FLOUR;
+            case CHESTNUT -> ModItems.CHESTNUT_FLOUR;
+        }).get();
+    }
+
+    /** Chestnuts are only ground in a quern: they are too big for a stone in the hand. */
+    public List<Grind> getGrinds() {
+        return this == CHESTNUT ? List.of(Grind.COARSE) : List.of(Grind.values());
     }
 
     public ItemStack getFlour(Grind grind, int count) {
@@ -87,7 +104,11 @@ public enum Grain implements StringRepresentable {
     }
 
     public ItemStack getSac(Grind grind) {
-        return ground(new ItemStack((this == WHEAT ? ModItems.WHEAT_FLOUR_SAC : ModItems.EINKORN_FLOUR_SAC).get()), grind);
+        return ground((switch (this) {
+            case WHEAT -> ModItems.WHEAT_FLOUR_SAC;
+            case EINKORN -> ModItems.EINKORN_FLOUR_SAC;
+            case CHESTNUT -> ModItems.CHESTNUT_FLOUR_SAC;
+        }).toStack(), grind);
     }
 
     private static ItemStack ground(ItemStack stack, Grind grind) {

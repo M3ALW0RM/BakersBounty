@@ -1,5 +1,6 @@
 package com.mcmodders.foodways;
 
+import com.mcmodders.foodways.stew.Dumpling;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -62,13 +63,14 @@ public final class DishText {
         dish.ingredients().forEach(ingredient -> portions.merge(ingredient, 1, Integer::sum));
         portions.forEach((ingredient, count) -> {
             ingredient.item().ifPresent(item -> {
-                Component kind = nameInDish(item);
+                Component kind = item instanceof Dumpling dumpling ? dumpling.getName(ingredient) : nameInDish(item);
                 MutableComponent line = Component.empty().append(ingredient.variety()
                         .map(variety -> Component.translatable("ingredient.foodways.variety", variety, kind))
                         .orElseGet(kind::copy).withStyle(ChatFormatting.GRAY));
-                if (!ingredient.mixedIn().isEmpty()) {
-                    line = Component.translatable("ingredient.foodways.with", line, list(ingredient.mixedIn().stream()
-                            .flatMap(mixedIn -> mixedIn.item().stream()).toList())).withStyle(ChatFormatting.GRAY);
+                List<Dish.Ingredient> additions = ingredient.additions();
+                if (!additions.isEmpty()) {
+                    line = Component.translatable("ingredient.foodways.with", line, list(additions.stream()
+                            .flatMap(addition -> addition.item().stream()).toList())).withStyle(ChatFormatting.GRAY);
                 }
                 if (count > 1) {
                     line.append(Component.literal(" ×" + count).withStyle(ChatFormatting.GRAY));
@@ -80,12 +82,17 @@ public final class DishText {
         return lines;
     }
 
-    /** "Honey", "Honey and Apple", "Honey, Apple and Egg". */
+    /** "Honey", "Honey and Apple", "Honey, Apple, and Egg". */
     public static Component list(List<Item> items) {
+        return listNames(items.stream().map(DishText::nameInDish).toList());
+    }
+
+    /** The same for anything else that is listed in a name. */
+    public static Component listNames(List<Component> names) {
         Component list = Component.empty();
-        for (int i = 0; i < items.size(); i++) {
-            Component name = nameInDish(items.get(i));
-            list = i == 0 ? name : Component.translatable(i == items.size() - 1 ? "list.foodways.last" : "list.foodways.next", list, name);
+        for (int i = 0; i < names.size(); i++) {
+            String key = i < names.size() - 1 ? "next" : i == 1 ? "two" : "last";
+            list = i == 0 ? names.get(i) : Component.translatable("list.foodways." + key, list, names.get(i));
         }
         return list;
     }

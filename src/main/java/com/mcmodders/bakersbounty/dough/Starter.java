@@ -89,7 +89,7 @@ public record Starter(int catching, int amount, boolean growing, int awake) {
         return new Starter(catching, amount - portions * PORTION_TICKS, growing, awake);
     }
 
-    /** What it is doing, such as "Growing | Starter 2/4". */
+    /** What it is doing, such as "Starter 2/4 | Growing". */
     public Component describe() {
         return Component.translatable("starter.bakersbounty." + getStage().name().toLowerCase(Locale.ROOT),
                 getPortions(), MAX_PORTIONS);

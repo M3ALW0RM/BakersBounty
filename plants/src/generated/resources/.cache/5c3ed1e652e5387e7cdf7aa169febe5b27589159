@@ -1,5 +1,9 @@
-// 1.21.1	2026-12-31T07:42:59.105335226	Tags for minecraft:item mod id kithplants
+// 1.21.1	2027-01-01T06:11:10.415313495	Tags for minecraft:item mod id kithplants
 227723584596b65cab8eac28ab22dbe87ff3c027 data/c/tags/item/crops.json
+ef45b95e008868cb1376c9022c5d12eac5410ce8 data/c/tags/item/foods/fruit.json
 1d289046d00390584d8e94454ac068fa82fc09d0 data/c/tags/item/foods/vegetable.json
+49bf930eda21cb105dbf0ae35ba1f76bf543c624 data/c/tags/item/nuts.json
+718deff5d0f0b0a0e4f9527073ee49e2aae730a3 data/c/tags/item/nuts/chestnut.json
 e941260ad63a240e9b61022c241d8a6b6cc47eeb data/c/tags/item/seeds.json
-785e73c7a01a44d1aa26ce1ca9afe11e516bea9f data/foodways/tags/item/hides_climate.json
+ee47f8516cde3d4e5a46438b7f5a97ee70136dcd data/foodways/tags/item/hides_climate.json
+840a2e016d1345960e0245d1e20513e64e1a83ca data/foodways/tags/item/hot_foods.json

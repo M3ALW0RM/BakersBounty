@@ -5,10 +5,10 @@
 
 - from: plant-plenitude
   to: bakers-bounty
-  what: Chilies, garlic and thyme for dough
+  what: Chilies, garlic, thyme, plums and chestnuts for dough
   art: chilies
 
 - from: bakers-bounty
   to: plant-plenitude
-  what: A stone oven to roast garlic in
+  what: A stone oven to roast garlic and chestnuts in
   art: oven

@@ -1,10 +1,12 @@
 package com.mcmodders.bakersbounty.dough;
 
 import com.mcmodders.bakersbounty.blockentities.DoughBlockEntity;
+import com.mcmodders.bakersbounty.items.FlourItem;
 import com.mcmodders.bakersbounty.registry.ModBlocks;
 import com.mcmodders.bakersbounty.registry.ModDataComponents;
 import com.mcmodders.bakersbounty.registry.ModItems;
 import com.mcmodders.foodways.Dish;
+import com.mcmodders.foodways.DishText;
 import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.InDish;
 import com.mcmodders.foodways.stew.Dumpling;
@@ -29,8 +31,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Raw dough. Holding use on it opens the shaping wheel (see ShapingWheelScreen), which can also reshape
@@ -92,12 +94,22 @@ public class DoughItem extends Item implements Dumpling {
         return shape == DoughShape.BALL;
     }
 
-    /** The grind makes no difference in a stew. */
+    /** The grind makes no difference in a stew, but the grains do. */
     @Override
     public Dish.Ingredient getIngredient(ItemStack stack) {
+        Blend blend = Blend.of(stack);
         return new Dish.Ingredient(ModItems.GRITTY_DOUGH_BALL.getId(),
-                Optional.of(new InDish(0, Optional.empty(), FastColor.ARGB32.multiply(DUMPLING_COLOR, Blend.of(stack).getColor()) & 0xFFFFFF)), Optional.empty(),
-                DoughTraits.getAdditions(stack.get(Foodways.DISH)));
+                Optional.of(new InDish(0, Optional.empty(), FastColor.ARGB32.multiply(DUMPLING_COLOR, blend.getColor()) & 0xFFFFFF)), Optional.empty(),
+                Stream.concat(blend.getFlours().stream().map(Dish.Ingredient::of), DoughTraits.getAdditions(stack.get(Foodways.DISH)).stream()).toList());
+    }
+
+    /** Such as "Wheat and Chestnut Dumpling". Those cooked before the flour was kept are just dumplings. */
+    @Override
+    public Component getName(Dish.Ingredient ingredient) {
+        List<Component> grains = ingredient.mixedIn().stream().flatMap(mixed -> mixed.item().stream())
+                .filter(FlourItem.class::isInstance).map(flour -> ((FlourItem) flour).getGrain().getName()).toList();
+        Component dumpling = DishText.nameInDish(this);
+        return grains.isEmpty() ? dumpling : Component.translatable("ingredient.bakersbounty.dumpling_of", DishText.listNames(grains), dumpling);
     }
 
     @Override
@@ -147,21 +159,10 @@ public class DoughItem extends Item implements Dumpling {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add((shape == DoughShape.BALL
-                ? Component.translatable("tooltip.bakersbounty.dough.shape", Component.keybind("key.use"))
-                : shape.getBakingPlace().copy()).withStyle(ChatFormatting.GRAY));
-        if (shape == DoughShape.BALL) {
-            tooltip.add(Component.translatable("tooltip.bakersbounty.dough.dumpling").withStyle(ChatFormatting.GRAY));
-        }
-        tooltip.add(DoughTraits.describeFlour(grind, Blend.of(stack)).copy().withStyle(ChatFormatting.GRAY));
-        Rise rise = Rise.of(stack);
-        if (rise != null) {
-            String key = shape == DoughShape.BALL ? "ball" : rise == Rise.DENSE && stack.get(ModDataComponents.RISEN.get()) > 0
-                    ? "partly" : rise.name().toLowerCase(Locale.ROOT);
-            tooltip.add(Component.translatable("tooltip.bakersbounty.dough.rise." + key).withStyle(ChatFormatting.GRAY));
-        }
-        if (Rustic.is(stack)) {
-            tooltip.add(Component.translatable("tooltip.bakersbounty.rustic").withStyle(ChatFormatting.GRAY));
+        tooltip.add(grind.getName().copy().withStyle(ChatFormatting.GRAY));
+        // Everything else about it is in the name
+        if (Rise.of(stack) == Rise.DENSE && stack.get(ModDataComponents.RISEN.get()) > 0) {
+            tooltip.add(Component.translatable("tooltip.bakersbounty.dough.partly_risen").withStyle(ChatFormatting.GRAY));
         }
         Scoring scoring = Scoring.of(stack);
         if (scoring != null) {
