@@ -1,0 +1,20 @@
+---
+layout: default
+look: desk
+title: How the mods connect
+description: What every Kith & Kitchen mod needs, and what the mods give each other.
+permalink: /connections/
+---
+{% assign mods = site.mods | sort: "order" %}{% assign base = site.mods | where: "base", true | first %}{% assign baseid = base.url | split: '/' | last %}
+{% include head.html %}
+<main class="plate map">
+<h1>How the Mods <span>Connect</span></h1>
+<div class="base"><a href="{{ base.url | relative_url }}">{% include art.html id=baseid %}<strong>{{ base.title }}</strong></a>
+<p><b>Needed by every mod</b> {{ base.gives }}</p></div>
+<div class="web">
+<svg aria-hidden="true"></svg>
+<ul class="mods">{% for mod in mods %}{% unless mod.base %}{% assign me = mod.url | split: '/' | last %}<li data-mod="{{ me }}"><a href="{{ mod.url | relative_url }}">{% include art.html id=me %}<strong>{{ mod.title }}</strong></a></li>{% endunless %}{% endfor %}</ul>
+<ul class="arrows">{% for c in site.data.connections %}{% assign f = c.from | prepend: '/' | append: '/' %}{% assign t = c.to | prepend: '/' | append: '/' %}{% assign from = site.mods | where: "url", f | first %}{% assign to = site.mods | where: "url", t | first %}<li data-from="{{ c.from }}" data-to="{{ c.to }}"><span class="who">{{ from.title }} <span aria-hidden="true">→</span><span class="say">gives</span> {{ to.title }}<span class="say">: </span></span>{% if c.art %}{% include art.html id=c.art %}{% endif %}{{ c.what }}</li>{% endfor %}</ul>
+</div>
+</main>
+<script src="{{ '/assets/connections.js' | relative_url }}?{{ site.time | date: '%s' }}"></script>

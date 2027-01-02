@@ -1,0 +1,14 @@
+# The arrows on the page that shows how the mods connect. One for each thing a mod gives another.
+# `from` and `to` are the names of the mods' pages. `what` is a few words, because 8 mods have to fit.
+# `art` is a small drawing from art.yml, and can be left out.
+# Foodways is not in here: every mod needs it, so it stands at the top without arrows.
+
+- from: plant-plenitude
+  to: bakers-bounty
+  what: Chilies, garlic, thyme, plums and chestnuts for dough
+  art: chilies
+
+- from: bakers-bounty
+  to: plant-plenitude
+  what: A stone oven to roast garlic and chestnuts in
+  art: oven

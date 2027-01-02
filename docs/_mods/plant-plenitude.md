@@ -4,7 +4,6 @@ title: Plant Plenitude
 description: Plants you breed to suit the place you live.
 cover: Chilies Bred for Your Climate
 lead: Take wild chili, garlic and thyme home and keep whichever plants do best. After a few generations you have ones that belong to your garden.
-note: Foodways comes inside it. Baker's Bounty is not needed.
 adds:
   - title: Chili
     text: It grows wild in savannas. The better your biome suits a plant, the taller it grows and the more it bears. Sow the seeds of your best one to get closer.
@@ -37,15 +36,8 @@ adds:
     take: [1 pair of shears, 1 branch from your best tree]
     then: Cut a branch off the strong tree and graft yours onto the stub. Chestnut and plum can share a tree.
     art: photo-grafted
-with:
-  - mods: [foodways]
-    text: Chilies, garlic, scapes and thyme go into soup and stew. Chilies color the broth too, so purple ones make purple stew.
+  - title: In the pot
+    text: Chilies, garlic, scapes, thyme, chestnuts and plums go into soup and stew. Chilies color the broth too, so purple ones make purple stew.
     art: stew
-  - mods: [bakers-bounty]
-    text: All of them go into dough too. Hold Shift over a loaf to read which of your chilies is in it. Whole bulbs of garlic and handfuls of chestnuts also roast in the stone oven, and the quern grinds chestnuts into sweet flour.
-    art: chili-bread
-  - mods: [foodways, bakers-bounty]
-    text: One harvest can flavor a whole supper. Put chili in the pot, in the bread beside it and in the dumplings, which keep its heat and flecks.
-    art: dumplings
 plates: [photo-wild-chili, photo-garlic, photo-thyme, photo-windowsill, photo-colors, photo-climate]
 ---

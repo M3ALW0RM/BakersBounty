@@ -1,0 +1,30 @@
+# The headlines on the cover. Each visit shows one of them, and a click opens its link.
+#
+# To add one, copy two lines and change them. Keep the quotes around the text.
+#   text: up to about 50 letters, or it runs into the picture
+#   link: a page of this site, such as /foodways/, or a full address, such as https://example.com
+#         To go to one entry on a mod's page, add # and its title in small letters with - between the words: /foodways/#soup-and-stew
+
+- text: "Sweetest way to roast garlic: whole, over a campfire"
+  link: /plant-plenitude/#garlic
+
+- text: "Six patterns to score your next loaf"
+  link: /bakers-bounty/#loaves-buns-and-twists
+
+- text: "The starter that never dies"
+  link: /bakers-bounty/#starter
+
+- text: "One pot, six bowls: stew for everyone"
+  link: /foodways/#soup-and-stew
+
+- text: "Breed a chili that loves your climate"
+  link: /plant-plenitude/#chili
+
+- text: "An oven that never burns your bread"
+  link: /bakers-bounty/#the-stone-oven
+
+- text: "Light a candle and call it supper"
+  link: /foodways/#meals
+
+- text: "Thyme on the windowsill, all year round"
+  link: /plant-plenitude/#herbs-indoors

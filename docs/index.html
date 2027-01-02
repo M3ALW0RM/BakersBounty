@@ -1,8 +1,6 @@
 ---
 layout: default
 look: desk
-headline: "Sweetest way to roast garlic: whole, over a campfire"
-headline_url: /plant-plenitude/
 ---
 {% assign news = site.posts | where: "milestone", true | first %}{% assign mods = site.mods | sort: "order" %}
 <main class="cover">
@@ -10,7 +8,19 @@ headline_url: /plant-plenitude/
 <ul class="lines">{% for mod in mods %}<li><a href="{{ mod.url | relative_url }}">{{ mod.cover }}</a></li>{% endfor %}</ul>
 <h1><b>K</b>ith &amp; <b>K</b>itchen</h1>
 <p class="sub">Mods for Minecraft</p>
-<p class="headline">{% if news %}<a href="{{ news.url | relative_url }}">{{ news.title }}</a>{% else %}<a href="{{ page.headline_url | relative_url }}">{{ page.headline }}</a>{% endif %}</p>
+<div class="headline">{% if news %}<a href="{{ news.url | relative_url }}">{{ news.title }}</a>{% endif %}{% for line in site.data.headlines %}<a href="{% if line.link contains '://' %}{{ line.link }}{% else %}{{ line.link | relative_url }}{% endif %}">{{ line.text }}</a>{% endfor %}</div>
+<script>
+// One headline for each visit, and not the same as last time
+{
+  const lines = [...document.querySelectorAll('.headline a')];
+  let last = null;
+  try { last = localStorage.getItem('headline'); } catch {}
+  const others = lines.filter(line => line.textContent !== last);
+  const pick = others[Math.floor(Math.random() * others.length)] ?? lines[0];
+  for (const line of lines) line.hidden = line !== pick;
+  try { localStorage.setItem('headline', pick.textContent); } catch {}
+}
+</script>
 <p class="issue">Minecraft 1.21.1<br>NeoForge</p>
 <a class="badge" href="{{ '/mods/' | relative_url }}"><span>Look inside</span> The mods</a>
 </main>
