@@ -1,0 +1,15 @@
+// 1.21.1	2027-01-02T04:02:23.615553628	Loot Tables
+7c0cf8d3af48771ae8a8947b5322e0c06cc07495 data/foodways/loot_table/blocks/triangle.json
+de7dd08793a4d80675063cafbeb3dc994b245cf7 data/foodways/loot_table/gifts/armorer.json
+a0dc7c0d16bb17ea8e17079091f23d634f54cfbb data/foodways/loot_table/gifts/butcher.json
+fa5de356c151cb0fb4961df192a5c5cf5815b507 data/foodways/loot_table/gifts/cartographer.json
+d93f2307a4128289eb599f220bbfca565c90e8a8 data/foodways/loot_table/gifts/cleric.json
+7c37fc0ff1c31b2bbf4e0373ee3521d84dfa1a9d data/foodways/loot_table/gifts/farmer.json
+a399b556a4b8f6e9fef2e940ef610967af00e0aa data/foodways/loot_table/gifts/fisherman.json
+31bad5afcf708ebb02ba122329404d164ba7a3ba data/foodways/loot_table/gifts/fletcher.json
+cff97f2b14db4ee9fbdca36279e99c622a641149 data/foodways/loot_table/gifts/leatherworker.json
+0b7243163e863607d599d3b62e244d6b3d25072d data/foodways/loot_table/gifts/librarian.json
+6a41f92b35ff618965f89b865183527a50b24819 data/foodways/loot_table/gifts/mason.json
+8e3e11ef1569ea8d72a42322c3c23bc0aa73bf85 data/foodways/loot_table/gifts/shepherd.json
+db94fd7471dce3692ce1b5fe41a9dbb3e982a1af data/foodways/loot_table/gifts/toolsmith.json
+a7228a347ea1ef132dbf30a2a4b2a10cc6f729af data/foodways/loot_table/gifts/weaponsmith.json

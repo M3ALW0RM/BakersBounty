@@ -1,6 +1,8 @@
 package com.mcmodders.foodways.meal;
 
 import com.mcmodders.foodways.Foodways;
+import com.mcmodders.foodways.feast.DiningRooms;
+import com.mcmodders.foodways.feast.Feasts;
 import com.mcmodders.foodways.stew.Stewing;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -14,6 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -31,6 +34,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -47,6 +51,8 @@ import java.util.WeakHashMap;
  * already. It lasts until the food is gone or nobody has eaten for a while. Then the candle goes out, but the campfire
  * burns on, since bread may be baking on it. A campfire with a cauldron on it is a host like any other, once its stew needs no
  * more stirring.
+ * <p>
+ * A feast is a meal too: at all the tables of a dining room, with the triangle as its host. The feast starts and ends it.
  */
 @EventBusSubscriber(modid = Foodways.MODID)
 public final class Meals {
@@ -55,6 +61,8 @@ public final class Meals {
     public static final int REACH = 2;
     /** How long the meal goes on after the last bite. */
     private static final int IDLE_TICKS = 30 * 20;
+    /** Shorter at a feast, where the guests have left by then. */
+    private static final int FEAST_IDLE_TICKS = 15 * 20;
 
     /** The meals going on. A server that stops ends them, and the food stays where it is. */
     private static final Map<Level, Map<BlockPos, Meal>> ACTIVE = new WeakHashMap<>();
@@ -63,10 +71,19 @@ public final class Meals {
         final Map<UUID, Eater> eaters = new HashMap<>();
         /** Every food somebody has tasted. */
         final List<ItemStack> eaten = new ArrayList<>();
+        /** Those at a feast who aren't players. */
+        final Set<UUID> guests = new HashSet<>();
+        /** Where the food of a feast is, or null for any other meal. */
+        @Nullable
+        Set<BlockPos> places;
         int idle;
 
+        boolean isAt(BlockPos host, BlockPos pos) {
+            return places == null ? isInReach(host, pos) : places.contains(pos);
+        }
+
         MealReading read(Eater eater) {
-            return MealReading.of(eaten, eaters.size()).withSnack(!eater.wasHungry);
+            return MealReading.of(eaten, eaters.size() + guests.size()).withSnack(!eater.wasHungry);
         }
     }
 
@@ -105,8 +122,12 @@ public final class Meals {
     }
 
     public static List<SettingBlockEntity> findSettings(Level level, BlockPos host) {
+        return findSettings(level, around(host));
+    }
+
+    public static List<SettingBlockEntity> findSettings(Level level, Iterable<BlockPos> places) {
         List<SettingBlockEntity> settings = new ArrayList<>();
-        for (BlockPos near : around(host)) {
+        for (BlockPos near : places) {
             if (level.isLoaded(near) && level.getBlockEntity(near) instanceof SettingBlockEntity setting && !setting.isEmpty()) {
                 settings.add(setting);
             }
@@ -143,7 +164,7 @@ public final class Meals {
         BlockState state = level.getBlockState(pos);
         return state.canBeReplaced() && state.getFluidState().isEmpty()
                 && Foodways.SETTING.get().defaultBlockState().canSurvive(level, pos)
-                && findHost(level, pos) != null ? pos : null;
+                && (findHost(level, pos) != null || DiningRooms.isOnTable(level, pos)) ? pos : null;
     }
 
     /** Whether the top of the block was clicked, and not a surface inside it, such as the floor of an oven. */
@@ -167,7 +188,7 @@ public final class Meals {
                 if (level.getBlockEntity(place) instanceof SettingBlockEntity setting) {
                     setting.place(player, event.getItemStack(), event.getHitVec().getLocation());
                     // Bread fresh off the campfire can join the meal
-                    if (ACTIVE.getOrDefault(level, Map.of()).keySet().stream().anyMatch(host -> isInReach(host, place))) {
+                    if (findMeal(level, place).isPresent()) {
                         setting.setInMeal(true);
                     }
                 }
@@ -226,7 +247,7 @@ public final class Meals {
 
     private static Optional<Meal> findMeal(Level level, BlockPos pos) {
         return ACTIVE.getOrDefault(level, Map.of()).entrySet().stream()
-                .filter(entry -> isInReach(entry.getKey(), pos))
+                .filter(entry -> entry.getValue().isAt(entry.getKey(), pos))
                 .min((a, b) -> Double.compare(a.getKey().distSqr(pos), b.getKey().distSqr(pos)))
                 .map(Map.Entry::getValue);
     }
@@ -252,6 +273,49 @@ public final class Meals {
         });
     }
 
+    /** Guests don't get anything from a meal, but they are company, and what they tasted was on the table. */
+    static void onGuestBite(Level level, BlockPos pos, LivingEntity guest, ItemStack food) {
+        findMeal(level, pos).ifPresent(meal -> {
+            meal.idle = 0;
+            meal.guests.add(guest.getUUID());
+            if (meal.eaten.stream().noneMatch(eaten -> MealReading.getSameness(eaten).equals(MealReading.getSameness(food)))) {
+                meal.eaten.add(food.copyWithCount(1));
+            }
+        });
+    }
+
+    /** Lets everybody eat at these places until {@link #endFeast}. Does nothing if that is so already. */
+    public static void keepFeast(ServerLevel level, BlockPos host, Collection<BlockPos> places) {
+        Map<BlockPos, Meal> meals = ACTIVE.computeIfAbsent(level, key -> new HashMap<>());
+        if (meals.containsKey(host)) {
+            return;
+        }
+        Meal feast = new Meal();
+        feast.places = Set.copyOf(places);
+        // A meal that is going on at one of the tables ends first
+        for (BlockPos other : List.copyOf(meals.keySet())) {
+            if (places.stream().anyMatch(place -> meals.get(other).isAt(other, place))) {
+                end(level, other, meals.remove(other));
+            }
+        }
+        meals.put(host, feast);
+        findSettings(level, places).forEach(setting -> setting.setInMeal(true));
+    }
+
+    /** Whether nobody eats any more, or there is nothing left. */
+    public static boolean isFeastIdle(Level level, BlockPos host) {
+        Meal feast = ACTIVE.getOrDefault(level, Map.of()).get(host);
+        return feast == null || feast.idle > FEAST_IDLE_TICKS || findSettings(level, feast.places).isEmpty();
+    }
+
+    public static void endFeast(Level level, BlockPos host) {
+        Meal feast = ACTIVE.getOrDefault(level, Map.of()).get(host);
+        if (feast != null) {
+            ACTIVE.get(level).remove(host);
+            end(level, host, feast);
+        }
+    }
+
     private static boolean isInReach(BlockPos host, BlockPos pos) {
         return host.getY() == pos.getY()
                 && Math.max(Math.abs(host.getX() - pos.getX()), Math.abs(host.getZ() - pos.getZ())) <= REACH;
@@ -266,7 +330,13 @@ public final class Meals {
         Level level = event.getLevel();
         List<BlockPos> over = new ArrayList<>();
         meals.forEach((host, meal) -> {
-            if (++meal.idle > IDLE_TICKS || !level.isLoaded(host) || !isLit(level, host) || findSettings(level, host).isEmpty()) {
+            if (meal.places != null) {
+                meal.idle++;
+                // Taken down, or too far away from everybody
+                if (!level.isLoaded(host) || !level.getBlockState(host).is(Feasts.TRIANGLE)) {
+                    over.add(host);
+                }
+            } else if (++meal.idle > IDLE_TICKS || !level.isLoaded(host) || !isLit(level, host) || findSettings(level, host).isEmpty()) {
                 over.add(host);
             }
         });
@@ -281,8 +351,8 @@ public final class Meals {
     }
 
     private static void end(Level level, BlockPos host, Meal meal) {
-        findSettings(level, host).forEach(setting -> setting.setInMeal(false));
-        if (level.isLoaded(host) && isLit(level, host) && !isCampfire(level.getBlockState(host))) {
+        (meal.places == null ? findSettings(level, host) : findSettings(level, meal.places)).forEach(setting -> setting.setInMeal(false));
+        if (meal.places == null && level.isLoaded(host) && isLit(level, host) && !isCampfire(level.getBlockState(host))) {
             level.setBlock(host, level.getBlockState(host).setValue(CandleBlock.LIT, false), Block.UPDATE_ALL_IMMEDIATE);
             level.playSound(null, host, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1, 1);
             ((ServerLevel) level).sendParticles(ParticleTypes.SMOKE, host.getX() + 0.5, host.getY() + 0.6, host.getZ() + 0.5, 5, 0.02, 0.05, 0.02, 0.01);

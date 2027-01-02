@@ -1,0 +1,6 @@
+{
+  "type": "foodways:add_invitation",
+  "chance": 0.2,
+  "conditions": [],
+  "path": "chests/village/"
+}

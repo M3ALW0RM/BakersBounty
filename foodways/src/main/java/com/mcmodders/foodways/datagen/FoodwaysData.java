@@ -3,6 +3,7 @@ package com.mcmodders.foodways.datagen;
 import com.mcmodders.foodways.FoodIngredient;
 import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.Part;
+import com.mcmodders.foodways.feast.Feasts;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
@@ -45,12 +46,17 @@ public class FoodwaysData extends DataMapProvider {
                 tag(Tags.Items.FOODS_SOUP).add(Foodways.STEW.get());
                 tag(Foodways.HOT_FOODS).add(Items.BAKED_POTATO).addTags(Tags.Items.FOODS_SOUP,
                         Tags.Items.FOODS_COOKED_MEAT, Tags.Items.FOODS_COOKED_FISH);
+                tag(Foodways.MEAT).add(Items.RABBIT_STEW).addTags(Tags.Items.FOODS_RAW_MEAT, Tags.Items.FOODS_COOKED_MEAT);
+                tag(Foodways.FISH).addTags(Tags.Items.FOODS_RAW_FISH, Tags.Items.FOODS_COOKED_FISH);
+                tag(Foodways.FRUIT).addTags(Tags.Items.FOODS_FRUIT, Tags.Items.FOODS_BERRY);
+                tag(Foodways.VEGETABLES).add(Items.BAKED_POTATO, Items.PUMPKIN, Items.BEETROOT_SOUP, Items.MUSHROOM_STEW, Items.RABBIT_STEW).addTag(Tags.Items.FOODS_VEGETABLE);
             }
         });
         event.getGenerator().addProvider(event.includeServer(), new BlockTagsProvider(event.getGenerator().getPackOutput(),
                 event.getLookupProvider(), Foodways.MODID, event.getExistingFileHelper()) {
             @Override
             protected void addTags(HolderLookup.Provider registries) {
+                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(Feasts.TRIANGLE.get());
                 tag(BlockTags.MINEABLE_WITH_AXE).add(Foodways.STEW_POT.get(), Foodways.SOUL_STEW_POT.get());
                 // So that they can be lit and put out in all the ways that campfires can
                 tag(BlockTags.CAMPFIRES).add(Foodways.STEW_POT.get(), Foodways.SOUL_STEW_POT.get());
@@ -60,6 +66,8 @@ public class FoodwaysData extends DataMapProvider {
 
     @Override
     protected void gather(HolderLookup.Provider registries) {
+        FeastData.addGuests(builder(Feasts.GUEST));
+
         add(Items.HONEY_BOTTLE, FoodIngredient.of(Part.ACCENT, SWEET, 2, 20));
         add(Items.SUGAR, FoodIngredient.of(Part.ACCENT, SWEET, 1, 10));
         add(Items.COCOA_BEANS, FoodIngredient.of(Part.ACCENT, BITTER, 2, 10));

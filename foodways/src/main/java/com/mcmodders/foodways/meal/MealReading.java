@@ -18,7 +18,7 @@ import java.util.Set;
  * from a flavor. The preview and the meal itself both use this.
  *
  * @param foods  how many different foods there are
- * @param eaters how many players eat them
+ * @param eaters how many players, and guests at a feast, eat them
  * @param snack  whether this is for a player who was full all along and only tasted, which halves the time
  */
 public record MealReading(MealKind kind, int foods, int eaters, boolean snack) {
@@ -54,7 +54,7 @@ public record MealReading(MealKind kind, int foods, int eaters, boolean snack) {
     }
 
     /** Equal for foods that count as the same. Breads differ by what is in them and how they were baked, not by shape or flour. */
-    static Object getSameness(ItemStack food) {
+    public static Object getSameness(ItemStack food) {
         Set<Item> additions = new HashSet<>();
         Dish dish = food.get(Foodways.DISH);
         if (dish != null) {

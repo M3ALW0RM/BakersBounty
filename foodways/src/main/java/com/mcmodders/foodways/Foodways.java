@@ -1,6 +1,7 @@
 package com.mcmodders.foodways;
 
 import com.mcmodders.foodways.breeding.Strain;
+import com.mcmodders.foodways.feast.Feasts;
 import com.mcmodders.foodways.meal.MealEffects;
 import com.mcmodders.foodways.meal.SettingBlock;
 import com.mcmodders.foodways.meal.SettingBlockEntity;
@@ -118,6 +119,12 @@ public class Foodways {
     /** Foods that make a meal a hot supper. */
     public static final TagKey<Item> HOT_FOODS = TagKey.create(Registries.ITEM, id("hot_foods"));
 
+    /** What guests at a feast like: these themselves, or dishes with them in it. */
+    public static final TagKey<Item> MEAT = TagKey.create(Registries.ITEM, id("meat"));
+    public static final TagKey<Item> FISH = TagKey.create(Registries.ITEM, id("fish"));
+    public static final TagKey<Item> FRUIT = TagKey.create(Registries.ITEM, id("fruit"));
+    public static final TagKey<Item> VEGETABLES = TagKey.create(Registries.ITEM, id("vegetables"));
+
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
@@ -143,6 +150,7 @@ public class Foodways {
         BLOCKS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
         MealEffects.EFFECTS.register(modEventBus);
+        Feasts.register(modEventBus);
         modEventBus.addListener(RegisterDataMapTypesEvent.class, event -> event.register(INGREDIENT));
     }
 

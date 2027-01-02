@@ -131,7 +131,7 @@ For a crafting recipe with a chance of something extra, use `BonusShapelessRecip
 
 ### Dough Shaping
 
-`DoughShaping.plan(...)` holds all the shaping rules, for dough in the hand and on a block. `ShapingWheelScreen` uses it for the preview (through a `ShapingTarget`), and the server uses it again when the payload arrives, so never trust or repeat the rules on the client. To add a shape, add it to `DoughShape`, `DoughItem.get`, `DoughShaping.plan`, the choices in `ShapingTarget` and `DoughBlockEntityRenderer`. `DoughShape.getHalves` says how much dough one takes, in half balls, because a bun is half a ball.
+`DoughShaping.plan(...)` holds all the shaping rules, for dough in the hand and on a block. `ShapingWheelScreen` (a `WheelScreen` of Foodways) uses it for the preview (through a `ShapingTarget`), and the server uses it again when the payload arrives, so never trust or repeat the rules on the client. To add a shape, add it to `DoughShape`, `DoughItem.get`, `DoughShaping.plan`, the choices in `ShapingTarget` and `DoughBlockEntityRenderer`. `DoughShape.getHalves` says how much dough one takes, in half balls, because a bun is half a ball.
 
 ### Scoring
 
@@ -174,6 +174,19 @@ Anything else goes in by implementing `Roastable` from Foodways, so that the ove
 ### Candle Meals
 
 The `meal/` package of Foodways. A meal has a host, which is Minecraft's own candle or campfire. `Meals` handles the clicks, starts a meal when a candle is lit with food in reach or a campfire is used with an empty hand, and ends it. The candle goes out at the end; the campfire burns on, because it also bakes, and never starts a meal by being lit. `SettingBlock` is the food on one block, in four spots; it has no item and drops what nobody has bitten. `MealReading` holds the rules for kind and length, for the preview and the meal both. Food on the table follows Minecraft's own hunger check (`SettingBlockEntity.canFeed`). A full player can snack: one bite of each different food, for half the effect time (`MealReading.snack`), and the meal counts foods tasted, not finished. Running meals are not saved: after a restart the food is still there and the meal is started again by hand. Hot foods are the item tag `foodways:hot_foods`, and breads are `c:foods/bread`.
+
+### Feasts
+
+The `feast/` package of Foodways, Benji's design (document: "Feasts" in the project). `Feasts` registers everything in it.
+
+- `DiningRoom` is a box between two corners and the marks in it (chair, table, gift table, entrance). It is a component on the triangle item, and `TriangleBlockEntity` holds it while the triangle hangs. Chairs and tables are marks, not blocks of ours, and only marked blocks count, because people decorate with stairs and slabs (Benji's call). `DiningRooms` finds the room that something is in, on both sides.
+- `Seating.read` holds the rules for seats: a seat is at a table and has space on either side and behind it (Benji's rule), chairs can share that space, and only a table that is a long rectangle has heads. The outlines, the planner and the feast all use it.
+- Guests come in over the entrance, which every room has to have marked (Benji's rule).
+- `PlannerMenu` has no slots for the chairs: a click on one is sent as a button and handled by `TriangleBlockEntity.clickSeat`. `getProblemSeating` and `getProblems` say why something can't be, for the screen, the crosshair and the server.
+- `Feast` is the feast going on and is saved. It only calls the guests and waits for them. `GuestEntity` does the rest by itself: arrive, eat, give, leave. Whoever gets lost is taken there after a while, so no feast gets stuck.
+- The food is an ordinary meal, hosted by the triangle (`Meals.keepFeast`). Guests count as company and what they taste counts for everybody's meal, but effects are only for players.
+- Villagers are invited by profession, with no levels. The invitation is used up. Happy ones always give 2 emeralds (Benji's rule) and something of their profession. They only have likes, never requirements: one thing they like is enough. Likes and gifts are the data map `foodways:guest` on professions (`FeastData`). `Like` can be a flavor, a food or something in the food.
+- Still to come: guests from around the world with levels, retinues, requirements and seats they insist on, and what a feast is for.
 
 ### Stew
 
@@ -237,7 +250,8 @@ Record every art asset (texture, model, icon, sound) that AI makes or changes in
 | Garlic in Plant Plenitude: wild in forests and meadows, 1 to 3 to a block, pulled up in three tugs, cloves copy and seeds vary, crowding makes smaller bulbs. Scapes to cut, streaked skins, and plants left in the ground come back. Whole bulbs roast on a campfire or in the stone oven | First version, to be judged by playing |
 | Thyme in Plant Plenitude: a bush trimmed side by side, turns woody when neglected, new kinds from odd branches, pots, drying. 4 scents and 3 leaves | First version, to be judged by playing |
 | Chestnut and plum trees in Plant Plenitude: wild in forests and plains, trunk strength against fruit, branches cut with shears and grafted between our own trees, fruit picked or shaken down. Chestnuts roast on a campfire or by the handful in the stone oven, and grind into sweet flour in the quern. Plums can be halved | First version, to be judged by playing |
-| Feasts, packed lunches, regions, freshness | Not yet started |
+| Feasts, step 1: dining room marked with triangle and beater, seating map, invitations for players and villagers, villagers who walk in, sit, eat and leave gifts | First version, to be judged by playing |
+| Feasts: guests from around the world, retinues, a purpose for the feast. Packed lunches, regions, freshness | Not yet started |
 | Shaping wheel (`dough/`): hold use on dough to shape it into flatbread (small or big) or a twist (needs a stick each, returned after eating). Only shaped dough bakes, on a campfire | Implemented |
 | Round loaf (2 balls with starter in them, on the shaping wheel). Bakes only in a stone oven | First version, to be judged by playing |
 | Long loaf (2 balls, more and smaller slices) and buns (4 from 2 balls, eaten one by one, 4 share a spot in the oven), both with starter and in a stone oven | First version, to be judged by playing |

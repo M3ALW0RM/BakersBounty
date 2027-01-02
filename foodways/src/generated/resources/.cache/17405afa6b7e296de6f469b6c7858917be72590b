@@ -1,3 +1,4 @@
-// 1.21.1	2026-12-30T23:32:11.310715424	Tags for minecraft:block mod id foodways
+// 1.21.1	2027-01-02T04:02:23.616086541	Tags for minecraft:block mod id foodways
 a505c369abc2915241800720b95e507c4dbf86b0 data/minecraft/tags/block/campfires.json
 a505c369abc2915241800720b95e507c4dbf86b0 data/minecraft/tags/block/mineable/axe.json
+a40c90f99ec3c263b2b32b6f20f77b1814ea9505 data/minecraft/tags/block/mineable/pickaxe.json

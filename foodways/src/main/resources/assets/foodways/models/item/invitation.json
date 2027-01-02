@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "foodways:item/invitation",
+    "layer1": "foodways:item/invitation_seal"
+  }
+}

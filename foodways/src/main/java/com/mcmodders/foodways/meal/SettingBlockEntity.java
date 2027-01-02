@@ -17,15 +17,18 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.common.Tags;
 
 import java.util.Arrays;
 import java.util.List;
@@ -196,11 +199,7 @@ public class SettingBlockEntity extends BlockEntity {
             player.getFoodData().eat(new FoodProperties(nutrition, properties.saturation() / maxBites, true,
                     properties.eatSeconds(), properties.usingConvertsTo(), List.of()));
         }
-        if (level instanceof ServerLevel server) {
-            Vec3 center = getCenter(spot);
-            server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, food), center.x, center.y + 0.15, center.z, 6, 0.08, 0.05, 0.08, 0.04);
-        }
-        play(food.getEatingSound(), 0.6F, 0.9F + level.random.nextFloat() * 0.3F);
+        showBite(spot, food);
 
         if (bites[spot] >= maxBites) {
             foods.set(spot, ItemStack.EMPTY);
@@ -213,6 +212,42 @@ public class SettingBlockEntity extends BlockEntity {
             changed();
         }
         return true;
+    }
+
+    /**
+     * One bite by a guest at a feast. The last one leaves the bowl, stick or bottle on the table.
+     *
+     * @return what it was of, or nothing if somebody else is just taking one
+     */
+    public ItemStack biteByGuest(LivingEntity guest, int spot) {
+        long now = level.getGameTime();
+        ItemStack food = foods.get(spot).copy();
+        if (now - bittenAt[spot] < BITE_COOLDOWN || food.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        bites[spot]++;
+        bittenAt[spot] = now;
+        showBite(spot, food);
+        if (bites[spot] >= getMaxBites(spot)) {
+            foods.set(spot, ItemStack.EMPTY);
+            bites[spot] = 0;
+            FoodProperties properties = food.getFoodProperties(guest);
+            ItemStack left = properties == null ? ItemStack.EMPTY : properties.usingConvertsTo().orElse(ItemStack.EMPTY).copy();
+            Vec3 center = getCenter(spot);
+            Containers.dropItemStack(level, center.x, center.y, center.z, !left.isEmpty() ? left
+                    : food.is(Tags.Items.FOODS_SOUP) ? new ItemStack(Items.BOWL) : food.getCraftingRemainingItem());
+        }
+        Meals.onGuestBite(level, worldPosition, guest, food);
+        changed();
+        return food;
+    }
+
+    private void showBite(int spot, ItemStack food) {
+        if (level instanceof ServerLevel server) {
+            Vec3 center = getCenter(spot);
+            server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, food), center.x, center.y + 0.15, center.z, 6, 0.08, 0.05, 0.08, 0.04);
+        }
+        play(food.getEatingSound(), 0.6F, 0.9F + level.random.nextFloat() * 0.3F);
     }
 
     /** Lets the item do whatever else eating it does. The bites already fed the player. */

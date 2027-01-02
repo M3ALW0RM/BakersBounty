@@ -1,0 +1,108 @@
+{
+  "values": {
+    "minecraft:armorer": {
+      "gift": "foodways:gifts/armorer",
+      "likes": [
+        {
+          "flavor": "salty"
+        }
+      ]
+    },
+    "minecraft:butcher": {
+      "gift": "foodways:gifts/butcher",
+      "likes": [
+        {
+          "with": "foodways:meat"
+        }
+      ]
+    },
+    "minecraft:cartographer": {
+      "gift": "foodways:gifts/cartographer",
+      "likes": [
+        {
+          "with": "foodways:fruit"
+        }
+      ]
+    },
+    "minecraft:cleric": {
+      "gift": "foodways:gifts/cleric",
+      "likes": [
+        {
+          "flavor": "sour"
+        }
+      ]
+    },
+    "minecraft:farmer": {
+      "gift": "foodways:gifts/farmer",
+      "likes": [
+        {
+          "food": "c:foods/bread"
+        }
+      ]
+    },
+    "minecraft:fisherman": {
+      "gift": "foodways:gifts/fisherman",
+      "likes": [
+        {
+          "with": "foodways:fish"
+        }
+      ]
+    },
+    "minecraft:fletcher": {
+      "gift": "foodways:gifts/fletcher",
+      "likes": [
+        {
+          "with": "foodways:vegetables"
+        }
+      ]
+    },
+    "minecraft:leatherworker": {
+      "gift": "foodways:gifts/leatherworker",
+      "likes": [
+        {
+          "flavor": "bitter"
+        }
+      ]
+    },
+    "minecraft:librarian": {
+      "gift": "foodways:gifts/librarian",
+      "likes": [
+        {
+          "flavor": "sweet"
+        }
+      ]
+    },
+    "minecraft:mason": {
+      "gift": "foodways:gifts/mason",
+      "likes": [
+        {
+          "food": "c:foods/bread"
+        }
+      ]
+    },
+    "minecraft:shepherd": {
+      "gift": "foodways:gifts/shepherd",
+      "likes": [
+        {
+          "food": "c:foods/soup"
+        }
+      ]
+    },
+    "minecraft:toolsmith": {
+      "gift": "foodways:gifts/toolsmith",
+      "likes": [
+        {
+          "food": "foodways:hot_foods"
+        }
+      ]
+    },
+    "minecraft:weaponsmith": {
+      "gift": "foodways:gifts/weaponsmith",
+      "likes": [
+        {
+          "with": "foodways:meat"
+        }
+      ]
+    }
+  }
+}
