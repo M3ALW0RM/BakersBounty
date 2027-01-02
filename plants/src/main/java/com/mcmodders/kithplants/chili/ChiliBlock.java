@@ -186,6 +186,9 @@ public class ChiliBlock extends CropBlock implements EntityBlock {
         } else if (age == RIPE) {
             plant.ripen();
         }
+        if (age <= BUDDING) {
+            plant.lookForBeans();
+        }
         setAge(level, root, lower, age, plant);
     }
 

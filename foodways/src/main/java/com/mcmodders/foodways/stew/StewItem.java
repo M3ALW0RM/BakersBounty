@@ -19,6 +19,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -113,19 +114,22 @@ public class StewItem extends Item {
      * in "Chicken and Dumpling Stew". Accents and flour only count when there is nothing else.
      */
     public static Component getName(Dish dish) {
-        List<Item> dumplings = dish.items().stream().filter(Dumpling.class::isInstance).limit(1).toList();
-        List<Item> others = dish.items().stream().filter(item -> !(item instanceof Dumpling)).toList();
-        List<Item> named = others.stream().filter(item -> !isMinor(item)).toList();
-        Map<Item, Integer> portions = new LinkedHashMap<>();
-        (named.isEmpty() && dumplings.isEmpty() ? others : named).forEach(item -> portions.merge(item, 1, Integer::sum));
+        List<Dish.Ingredient> there = dish.ingredients().stream().filter(ingredient -> ingredient.item().isPresent()).toList();
+        List<Dish.Ingredient> dumplings = there.stream().filter(Dumpling::is).limit(1).toList();
+        List<Dish.Ingredient> others = there.stream().filter(ingredient -> !Dumpling.is(ingredient)).toList();
+        List<Dish.Ingredient> named = others.stream().filter(ingredient -> !isMinor(ingredient)).toList();
+        // By name, so that two varieties of carrot are all carrot, but chickpeas and lentils aren't the same
+        Map<Component, List<Dish.Ingredient>> portions = new LinkedHashMap<>();
+        (named.isEmpty() && dumplings.isEmpty() ? others : named).forEach(ingredient ->
+                portions.computeIfAbsent(DishText.nameInDish(ingredient), name -> new ArrayList<>()).add(ingredient));
         // The sort is stable, so on a tie the one that went in first counts
-        List<Item> most = Stream.concat(portions.keySet().stream()
-                .sorted(Comparator.comparing(portions::get, Comparator.reverseOrder())).limit(2 - dumplings.size()), dumplings.stream()).toList();
+        List<Dish.Ingredient> most = Stream.concat(portions.values().stream()
+                .sorted(Comparator.comparing(List::size, Comparator.reverseOrder())).limit(2 - dumplings.size()).map(List::getFirst), dumplings.stream()).toList();
         return Component.translatable(isSoup(dish) ? "item.foodways.stew.soup_of" : "item.foodways.stew.of", DishText.list(most));
     }
 
-    private static boolean isMinor(Item item) {
-        FoodIngredient kind = FoodIngredient.get(item);
+    private static boolean isMinor(Dish.Ingredient ingredient) {
+        FoodIngredient kind = ingredient.item().map(FoodIngredient::get).orElse(null);
         return kind != null && (kind.part() == Part.ACCENT || kind.part() == Part.BASE);
     }
 

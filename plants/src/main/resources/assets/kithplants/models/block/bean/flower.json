@@ -1,0 +1,80 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "kithplants:block/bean_leaves",
+    "flower": "kithplants:block/bean_flower"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        11,
+        8
+      ],
+      "to": [
+        10.5,
+        16,
+        8
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": "#flower",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            10,
+            0,
+            5,
+            5
+          ],
+          "texture": "#flower",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        11,
+        5.5
+      ],
+      "to": [
+        8,
+        16,
+        10.5
+      ],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": "#flower",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            10,
+            0,
+            5,
+            5
+          ],
+          "texture": "#flower",
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

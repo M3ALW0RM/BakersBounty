@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kithplants:item/bean_round_2",
+    "layer1": "kithplants:item/bean_round_2_speckled"
+  }
+}

@@ -4,6 +4,9 @@ import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.foodways.client.RoastRenderer;
 import com.mcmodders.kithplants.KithPlants;
+import com.mcmodders.kithplants.bean.BeanBlockEntity;
+import com.mcmodders.kithplants.bean.BeanLooks;
+import com.mcmodders.kithplants.bean.BeanPart;
 import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliBlockEntity;
 import com.mcmodders.kithplants.chili.ChiliItem;
@@ -19,6 +22,7 @@ import com.mcmodders.kithplants.thyme.ThymeSide;
 import com.mcmodders.kithplants.tree.Branch;
 import com.mcmodders.kithplants.tree.TreeKind;
 import com.mcmodders.kithplants.tree.TreeLooks;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -72,6 +76,8 @@ public class PlantsClient {
             for (ItemLike thyme : List.of(KithPlants.THYME_SPRIG, KithPlants.DRIED_THYME)) {
                 ItemProperties.register(thyme.asItem(), KithPlants.id("looks"), (stack, level, entity, seed) -> ThymeLooks.isEdged(ThymeLooks.of(stack)) ? 1 : 0);
             }
+            ItemProperties.register(KithPlants.BEAN.get(), KithPlants.id("looks"), (stack, level, entity, seed) -> getBeanIcon(BeanLooks.of(stack).looks()));
+            ItemProperties.register(KithPlants.GREEN_BEAN.get(), KithPlants.id("looks"), (stack, level, entity, seed) -> BeanLooks.shape(BeanLooks.of(stack).looks()));
             for (TreeKind kind : TreeKind.values()) {
                 registerFruitSize(kind.getFruit(), kind);
             }
@@ -96,12 +102,18 @@ public class PlantsClient {
         return (GarlicLooks.isStreaked(looks) ? 3 : 0) + GarlicLooks.size(looks);
     }
 
+    /** By shape, then size, then pattern. */
+    private static float getBeanIcon(Looks looks) {
+        return (BeanLooks.shape(looks) * 3 + BeanLooks.size(looks)) * BeanLooks.PATTERNS.length + BeanLooks.pattern(looks);
+    }
+
     @SubscribeEvent
     public static void registerParts(ModelEvent.RegisterAdditional event) {
         ChiliModel.parts().forEach(event::register);
         GarlicModel.parts().forEach(event::register);
         ThymeModel.parts().forEach(event::register);
         TreeModel.parts().forEach(event::register);
+        BeanModel.parts().forEach(event::register);
     }
 
     @SubscribeEvent
@@ -111,6 +123,8 @@ public class PlantsClient {
         assemble(event, KithPlants.THYME_BUSH.get(), ThymeModel::new);
         assemble(event, KithPlants.POTTED_THYME.get(), ThymeModel::new);
         assemble(event, KithPlants.THYME_BUNCH.get(), ThymeBunchModel::new);
+        assemble(event, KithPlants.BEAN_VINE.get(), BeanModel::new);
+        assemble(event, KithPlants.BEAN_PLANT.get(), BeanModel::new);
         assemble(event, KithPlants.TREE_TRUNK.get(), TreeModel::new);
         assemble(event, KithPlants.TREE_LIMB.get(), TreeModel::new);
         assemble(event, KithPlants.TREE_LEAVES.get(), TreeModel::new);
@@ -130,6 +144,7 @@ public class PlantsClient {
         event.register(PlantsClient::getGarlicColor, KithPlants.GARLIC_PLANT.get());
         event.register(PlantsClient::getThymeColor, KithPlants.THYME_BUSH.get(), KithPlants.POTTED_THYME.get());
         event.register(PlantsClient::getBunchColor, KithPlants.THYME_BUNCH.get());
+        event.register(PlantsClient::getBeanColor, KithPlants.BEAN_VINE.get(), KithPlants.BEAN_PLANT.get());
         event.register(PlantsClient::getTreeColor, KithPlants.TREE_TRUNK.get(), KithPlants.TREE_LIMB.get(), KithPlants.TREE_LEAVES.get());
     }
 
@@ -169,6 +184,19 @@ public class PlantsClient {
         };
     }
 
+    private static int getBeanColor(BlockState state, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tint) {
+        int leaves = multiply(level == null || pos == null ? GrassColor.getDefaultColor() : BiomeColors.getAverageGrassColor(level, pos));
+        if (level == null || pos == null) {
+            return leaves;
+        }
+        if (tint < BeanModel.TINTS) {
+            Block fence = level.getModelData(pos).get(BeanBlockEntity.FENCE);
+            return fence == null ? WHITE : Minecraft.getInstance().getBlockColors().getColor(fence.defaultBlockState(), level, pos, tint);
+        }
+        BeanBlockEntity.View view = level.getModelData(BeanPart.getFoot(pos, state)).get(BeanBlockEntity.VIEW);
+        return view == null ? leaves : BeanModel.getColor(view, tint, leaves);
+    }
+
     private static int getBunchColor(BlockState state, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tint) {
         ThymeBunchBlockEntity.View view = level == null || pos == null ? null : level.getModelData(pos).get(ThymeBunchBlockEntity.VIEW);
         return ThymeLooks.leafColor(view == null ? Looks.WILD : view.looks(), state.getValue(ThymeBunchBlock.DRY));
@@ -201,6 +229,8 @@ public class PlantsClient {
         }, KithPlants.GARLIC_BULB, KithPlants.GARLIC_CLOVE, KithPlants.GARLIC_ROASTED_BULB, KithPlants.GARLIC_ROASTED_CLOVE);
         event.register((stack, layer) -> layer == 0 ? ThymeLooks.leafColor(ThymeLooks.of(stack), stack.is(KithPlants.DRIED_THYME)) : WHITE,
                 KithPlants.THYME_SPRIG, KithPlants.DRIED_THYME);
+        event.register((stack, layer) -> layer == 0 ? BeanLooks.beanColor(BeanLooks.of(stack).looks()) : BeanLooks.markColor(BeanLooks.of(stack).looks()), KithPlants.BEAN);
+        event.register((stack, layer) -> layer == 0 ? BeanLooks.podColor(BeanLooks.of(stack).looks(), false) : WHITE, KithPlants.GREEN_BEAN);
         for (TreeKind kind : TreeKind.values()) {
             event.register((stack, layer) -> layer == 0 ? TreeLooks.fruitColor(kind, TreeLooks.of(stack, kind).looks()) : WHITE, kind.getFruit());
             event.register((stack, layer) -> layer == 0 ? TreeLooks.leafColor(TreeLooks.of(stack, kind).looks(), GrassColor.getDefaultColor())

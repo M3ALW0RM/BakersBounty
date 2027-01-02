@@ -24,8 +24,9 @@ import java.util.List;
  * @param tugs    how often it was pulled at without coming out
  * @param cutAt   its age when its scape was cut off, or 0
  * @param old     whether it has died back before
+ * @param fed     whether beans helped while its bulb was growing
  */
-public record GarlicPlant(Strain strain, Strain planted, boolean sown, int age, int crowd, int tugs, int cutAt, boolean old) {
+public record GarlicPlant(Strain strain, Strain planted, boolean sown, int age, int crowd, int tugs, int cutAt, boolean old, boolean fed) {
 
     /** When a seed shows what it turned out to be. */
     private static final int TELLING = 2;
@@ -57,15 +58,16 @@ public record GarlicPlant(Strain strain, Strain planted, boolean sown, int age, 
             Codec.intRange(1, GarlicBlockEntity.SPOTS).fieldOf("crowd").forGetter(GarlicPlant::crowd),
             Codec.intRange(0, TUGS).optionalFieldOf("tugs", 0).forGetter(GarlicPlant::tugs),
             Codec.intRange(0, WITHERED).optionalFieldOf("cut_at", 0).forGetter(GarlicPlant::cutAt),
-            Codec.BOOL.optionalFieldOf("old", false).forGetter(GarlicPlant::old)
+            Codec.BOOL.optionalFieldOf("old", false).forGetter(GarlicPlant::old),
+            Codec.BOOL.optionalFieldOf("fed", false).forGetter(GarlicPlant::fed)
     ).apply(instance, GarlicPlant::new));
 
     static GarlicPlant plant(Strain strain, boolean sown) {
-        return new GarlicPlant(strain, strain, sown, 0, 1, 0, 0, false);
+        return new GarlicPlant(strain, strain, sown, 0, 1, 0, 0, false, false);
     }
 
     static GarlicPlant wild(int age, int crowd) {
-        return new GarlicPlant(GarlicBlock.WILD, GarlicBlock.WILD, false, age, crowd, 0, 0, false);
+        return new GarlicPlant(GarlicBlock.WILD, GarlicBlock.WILD, false, age, crowd, 0, 0, false, false);
     }
 
     public boolean isRipe() {
@@ -81,13 +83,14 @@ public record GarlicPlant(Strain strain, Strain planted, boolean sown, int age, 
         return age >= (isCut() ? RIPE : IN_SEED);
     }
 
-    GarlicPlant grow(RandomSource random, Climate here) {
+    /** @param beans whether there are any that feed it */
+    GarlicPlant grow(RandomSource random, Climate here, boolean beans) {
         if (age == WITHERED) {
             // From its own cloves, so it is no longer what was sown
-            return new GarlicPlant(strain, strain, false, 0, 1, 0, 0, true);
+            return new GarlicPlant(strain, strain, false, 0, 1, 0, 0, true, beans);
         }
         Strain grown = sown && age + 1 == TELLING ? strain.vary(random, here, GarlicLooks.KINDS) : strain;
-        return new GarlicPlant(grown, planted, sown, isFinished() ? WITHERED : age + 1, crowd, tugs, cutAt, old);
+        return new GarlicPlant(grown, planted, sown, isFinished() ? WITHERED : age + 1, crowd, tugs, cutAt, old, fed || beans && !isRipe());
     }
 
     /** How many times as long as the quickest it takes for its next step. */
@@ -97,7 +100,7 @@ public record GarlicPlant(Strain strain, Strain planted, boolean sown, int age, 
 
     /** With this many in the block. Room that comes free later doesn't help, and a ripe bulb is finished. */
     GarlicPlant crowded(int plants) {
-        return isRipe() || plants <= crowd ? this : new GarlicPlant(strain, planted, sown, age, plants, tugs, cutAt, old);
+        return isRipe() || plants <= crowd ? this : new GarlicPlant(strain, planted, sown, age, plants, tugs, cutAt, old, fed);
     }
 
     boolean comesOut() {
@@ -105,7 +108,7 @@ public record GarlicPlant(Strain strain, Strain planted, boolean sown, int age, 
     }
 
     GarlicPlant tug() {
-        return new GarlicPlant(strain, planted, sown, age, crowd, tugs + 1, cutAt, old);
+        return new GarlicPlant(strain, planted, sown, age, crowd, tugs + 1, cutAt, old, fed);
     }
 
     /** Until it flowers, the scape is tender enough to cook. */
@@ -114,12 +117,17 @@ public record GarlicPlant(Strain strain, Strain planted, boolean sown, int age, 
     }
 
     GarlicPlant withoutScape() {
-        return new GarlicPlant(strain, planted, sown, age, crowd, tugs, age, old);
+        return new GarlicPlant(strain, planted, sown, age, crowd, tugs, age, old, fed);
+    }
+
+    /** How many steps the climate is off from what it likes, or one less if beans helped. */
+    int stepsOff(Climate here) {
+        return Math.max(0, strain.suits().distance(here) - (fed ? 1 : 0));
     }
 
     /** In its bulb, once it is ripe. A bulb that was already finished gained nothing from losing the scape. */
     public int cloves(Climate here) {
-        return GarlicLooks.cloves(strain.looks(), strain.suits().distance(here), crowd, cutAt == IN_SCAPE, old);
+        return GarlicLooks.cloves(strain.looks(), stepsOff(here), crowd, cutAt == IN_SCAPE, old);
     }
 
     /**

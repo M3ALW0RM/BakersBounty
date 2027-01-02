@@ -3,8 +3,10 @@ package com.mcmodders.kithplants.garlic;
 import com.mcmodders.foodways.breeding.Climate;
 import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.foodways.breeding.Strain;
+import com.mcmodders.kithplants.Feedable;
 import com.mcmodders.kithplants.KithPlants;
 import com.mcmodders.kithplants.Spots;
+import com.mcmodders.kithplants.bean.Feeding;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -33,7 +35,7 @@ import java.util.List;
 import java.util.Objects;
 
 /** Up to three garlic plants in one block, each with its own strain and age. It never ticks, so a big field costs nothing. */
-public class GarlicBlockEntity extends BlockEntity implements Spots {
+public class GarlicBlockEntity extends BlockEntity implements Spots, Feedable {
 
     /** What the model needs to know about one plant. */
     public record Shown(int spot, int age, int off, int cloves, int tugs, boolean cut, Looks looks) {
@@ -144,7 +146,7 @@ public class GarlicBlockEntity extends BlockEntity implements Spots {
 
     /** One step. A plant that sprouts again shares the block with whatever is there by then. */
     void grow(int spot, RandomSource random) {
-        set(spot, plants[spot].grow(random, getClimate()).crowded(count()));
+        set(spot, plants[spot].grow(random, getClimate(), Feeding.isFed(level, worldPosition)).crowded(count()));
     }
 
     void set(int spot, @Nullable GarlicPlant plant) {
@@ -161,6 +163,19 @@ public class GarlicBlockEntity extends BlockEntity implements Spots {
             requestModelDataUpdate();
         }
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    // Beans
+
+    @Override
+    public boolean isFed() {
+        return Arrays.stream(plants).anyMatch(plant -> plant != null && plant.fed() && !plant.isRipe());
+    }
+
+    /** Not once any of them is ripe, because time would only make that one wither. */
+    @Override
+    public boolean canGrowFaster() {
+        return Arrays.stream(plants).filter(Objects::nonNull).allMatch(plant -> plant.strain().suits().equals(getClimate()) && !plant.isRipe());
     }
 
     // What grows here
@@ -242,7 +257,7 @@ public class GarlicBlockEntity extends BlockEntity implements Spots {
         for (int spot = 0; spot < SPOTS; spot++) {
             GarlicPlant plant = plants[spot];
             if (plant != null) {
-                shown.add(new Shown(spot, plant.age(), plant.strain().suits().distance(getClimate()), getCloves(spot), plant.tugs(), plant.isCut(), plant.strain().looks()));
+                shown.add(new Shown(spot, plant.age(), plant.stepsOff(getClimate()), getCloves(spot), plant.tugs(), plant.isCut(), plant.strain().looks()));
             }
         }
         return ModelData.builder().with(VIEW, new View(List.copyOf(shown), Mth.getSeed(worldPosition))).build();

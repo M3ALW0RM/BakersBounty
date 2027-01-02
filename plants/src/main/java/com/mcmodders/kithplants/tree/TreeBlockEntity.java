@@ -2,7 +2,9 @@ package com.mcmodders.kithplants.tree;
 
 import com.mcmodders.foodways.breeding.Climate;
 import com.mcmodders.foodways.breeding.Strain;
+import com.mcmodders.kithplants.Feedable;
 import com.mcmodders.kithplants.KithPlants;
+import com.mcmodders.kithplants.bean.Feeding;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -46,7 +48,7 @@ import java.util.stream.Collectors;
  * Everything about one tree, in its root. The other blocks follow from it (see {@link TreeShape}) and are put in place by
  * {@link #build}, which also grows back leaves that are missing. It never ticks.
  */
-public class TreeBlockEntity extends BlockEntity {
+public class TreeBlockEntity extends BlockEntity implements Feedable {
 
     /** What the model needs to know. */
     public record View(TreeKind kind, int strength, int grown, List<Branch> branches, List<TreeShape.Slot> slots, int off, long seed) {
@@ -173,6 +175,16 @@ public class TreeBlockEntity extends BlockEntity {
 
     private int getStepsOff(LevelAccessor level) {
         return strain.suits().distance(Climate.of(level.getBiome(worldPosition).value()));
+    }
+
+    @Override
+    public boolean canGrowFaster() {
+        return getStepsOff(level) == 0;
+    }
+
+    @Override
+    public boolean isFed() {
+        return branches.stream().anyMatch(branch -> branch.fed() && branch.fruit() != Branch.BARE);
     }
 
     // Its blocks
@@ -349,10 +361,11 @@ public class TreeBlockEntity extends BlockEntity {
     /** One step on for all branches of a variety, from bare to ripe. */
     void turnSeason(Branch.Variety variety) {
         int season = getSeason(variety);
+        boolean beans = season == Branch.BARE && Feeding.isFed(level, worldPosition);
         for (int slot = 0; slot < branches.size(); slot++) {
             Branch branch = branches.get(slot);
             if (branch.isGrown() && branch.fruit() == season && branch.variety().equals(variety) && isThere(slot)) {
-                branches.set(slot, branch.withFruit(season + 1));
+                branches.set(slot, season == Branch.BARE ? branch.flower(beans) : branch.withFruit(season + 1));
                 proven |= season + 1 == Branch.RIPE && !branch.grafted();
             }
         }
@@ -386,7 +399,7 @@ public class TreeBlockEntity extends BlockEntity {
     // Harvest
 
     public int countFruits(int slot) {
-        return TreeLooks.fruits(branches.get(slot).strain(), getStepsOff());
+        return branches.get(slot).countFruits(getStepsOff());
     }
 
     private ItemStack takeFruit(int slot) {

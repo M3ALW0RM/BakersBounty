@@ -1,0 +1,150 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "kithplants:block/bean_leaves",
+    "vine": "kithplants:block/bean_vine_young"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        5.7
+      ],
+      "to": [
+        16,
+        16,
+        5.7
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#vine",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#vine",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        5.7,
+        0,
+        0
+      ],
+      "to": [
+        5.7,
+        16,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#vine",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#vine",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        10.3
+      ],
+      "to": [
+        16,
+        16,
+        10.3
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#vine",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#vine",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        10.3,
+        0,
+        0
+      ],
+      "to": [
+        10.3,
+        16,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#vine",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#vine",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

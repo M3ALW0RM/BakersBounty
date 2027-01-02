@@ -2,6 +2,7 @@ package com.mcmodders.kithplants.thyme;
 
 import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.foodways.breeding.Strain;
+import com.mcmodders.kithplants.Feedable;
 import com.mcmodders.kithplants.KithPlants;
 import com.mcmodders.kithplants.Spots;
 import net.minecraft.core.BlockPos;
@@ -29,7 +30,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /** What a thyme bush is and how far each of its four sides has grown, on the ground or in a pot. It never ticks. */
-public class ThymeBlockEntity extends BlockEntity implements Spots {
+public class ThymeBlockEntity extends BlockEntity implements Spots, Feedable {
 
     public record View(List<ThymeSide> sides, Looks looks, long seed) {
     }
@@ -127,6 +128,18 @@ public class ThymeBlockEntity extends BlockEntity implements Spots {
 
     private boolean hasOdd() {
         return Arrays.stream(sides).anyMatch(side -> side.odd().isPresent());
+    }
+
+    /** Time makes a grown bush woody, so beans leave it alone. */
+    @Override
+    public boolean canGrowFaster() {
+        return !isGrown();
+    }
+
+    /** It grows the same in every climate. */
+    @Override
+    public boolean isFed() {
+        return false;
     }
 
     boolean isGrown() {

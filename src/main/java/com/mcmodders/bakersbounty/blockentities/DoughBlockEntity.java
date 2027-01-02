@@ -718,7 +718,7 @@ public class DoughBlockEntity extends BlockEntity {
         if (additions.isEmpty()) {
             hint(player, "status", balls, MAX_BALLS, water, balls);
         } else {
-            hint(player, "status_ingredients", additions.size(), MAX_ADDITIONS, DishText.list(DoughTraits.getAddedItems(getDish())));
+            hint(player, "status_ingredients", additions.size(), MAX_ADDITIONS, DishText.list(DoughTraits.getAdditions(getDish())));
         }
     }
 
