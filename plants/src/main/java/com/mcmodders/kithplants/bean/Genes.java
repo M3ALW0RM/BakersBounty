@@ -19,9 +19,10 @@ import java.util.List;
  * with the same genes stack.
  *
  * <ul>
- * <li>Shape, height and color: one copy hides the other. That of the wild bean hides any, so wild beans look alike and
- * still carry something.
- * <li>Color is nine genes, three each for red, green and blue, that count 4, 2 and 1 (Benji's idea). That makes 512 colors.
+ * <li>Shape and height: one copy hides the other. That of the wild bean hides any, so wild beans look alike and still carry
+ * something.
+ * <li>Color is five genes (Benji's idea). Two pick one of four gradients, and the wild copy hides the other. Three say how far
+ * along it the bean is, and there both copies add up.
  * <li>Size and roots: neither hides the other, and the plant is in between.
  * <li>Four spots, each a gene for where it is and how big. The bigger one hides the other, and a spot hides none.
  * </ul>
@@ -33,7 +34,7 @@ public record Genes(List<Integer> first, List<Integer> second) {
 
     private static final int SIZE = 0;
     private static final int SHAPE = 1;
-    /** All nine, as bits that are set where a copy is not the wild one. */
+    /** All five, as bits that are set where a copy is not the wild one. */
     private static final int COLOR = 2;
     private static final int HEIGHT = 3;
     private static final int ROOTS = 4;
@@ -77,15 +78,17 @@ public record Genes(List<Integer> first, List<Integer> second) {
         return new Genes(List.copyOf(first), List.copyOf(second));
     }
 
-    /** The same copies twice, so its offspring by itself is always like it. */
+    /** The same copies twice, so its offspring by itself is always like it. Only every other shade can be that pure. */
     static Genes pure(Strain strain) {
         Looks looks = strain.looks();
-        List<Integer> copy = new ArrayList<>(List.of(BeanLooks.size(looks), BeanLooks.shape(looks), BeanLooks.color(looks),
+        List<Integer> copy = new ArrayList<>(List.of(BeanLooks.size(looks), BeanLooks.shape(looks), BeanLooks.colorCopy(looks, false),
                 BeanLooks.TALLEST - BeanLooks.height(looks), BeanLooks.roots(strain)));
         for (int spot = 0; spot < BeanLooks.SPOTS; spot++) {
             copy.add(BeanLooks.spot(looks, spot));
         }
-        return of(copy, copy);
+        List<Integer> other = new ArrayList<>(copy);
+        other.set(COLOR, BeanLooks.colorCopy(looks, true));
+        return of(copy, other);
     }
 
     // What shows
@@ -106,7 +109,7 @@ public record Genes(List<Integer> first, List<Integer> second) {
         for (int spot = 0; spot < spots.length; spot++) {
             spots[spot] = Math.max(first.get(SPOT + spot), second.get(SPOT + spot));
         }
-        return new Looks(inBetween(SIZE), shape, first.get(COLOR) & second.get(COLOR), hidingOne(HEIGHT), BeanLooks.pattern(spots), name);
+        return new Looks(inBetween(SIZE), shape, BeanLooks.mixColor(first.get(COLOR), second.get(COLOR)), hidingOne(HEIGHT), BeanLooks.pattern(spots), name);
     }
 
     int getRoots() {
@@ -125,7 +128,7 @@ public record Genes(List<Integer> first, List<Integer> second) {
         for (int gene = 0; gene < COUNT; gene++) {
             int passed;
             if (gene == COLOR) {
-                int fromFirst = random.nextInt(BeanLooks.COLORS);
+                int fromFirst = random.nextInt(BeanLooks.COLOR_COPIES);
                 passed = first.get(gene) & fromFirst | second.get(gene) & ~fromFirst;
             } else {
                 passed = (random.nextBoolean() ? first : second).get(gene);
@@ -144,7 +147,7 @@ public record Genes(List<Integer> first, List<Integer> second) {
         };
     }
 
-    /** One that looks like the wild bean, apart from its spots, which are its own. */
+    /** One that looks like the wild bean, apart from its own spots and a lighter or darker brown. Now and then it is medium, or its roots are. */
     static Genes wild(RandomSource random) {
         List<Integer> one = new ArrayList<>();
         List<Integer> other = new ArrayList<>();

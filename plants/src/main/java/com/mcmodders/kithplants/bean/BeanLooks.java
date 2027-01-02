@@ -14,11 +14,9 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
 
 /**
  * What the numbers in {@link Strain} stand for on a bean. All legumes are this one plant: the shape of its beans and whether
@@ -39,33 +37,39 @@ public final class BeanLooks {
     private static final float[] FILLING_TIMES = {1, 1.5F, 2};
     private static final float[] SCALES = {0.8F, 1, 1.2F};
 
-    /** Of each of red, green and blue. They count 4, 2 and 1. */
-    private static final int GENES_PER_CHANNEL = 3;
-    static final int COLOR_GENES = 3 * GENES_PER_CHANNEL;
-    static final int COLORS = 1 << COLOR_GENES;
-    private static final int LEVELS = 1 << GENES_PER_CHANNEL;
-    /** The darkest level, and how much each one adds. */
-    private static final int DARKEST = 34;
-    private static final int BRIGHTER = 30;
-    /** Brown. Levels from 0 to 7 of red, green and blue. */
-    private static final int WILD_COLOR = levels(4, 2, 1);
+    /** From light to dark, all in colors that real beans have. Two genes pick one, and the first hides the others. */
+    private static final int[][] GRADIENTS = {
+            {0xFFEBDCB8, 0xFFB87D50, 0xFF7A4428, 0xFF3A2620},
+            {0xFFEBC6B4, 0xFFC46450, 0xFF8C2C30, 0xFF461820},
+            {0xFFF0E8B4, 0xFFD8B450, 0xFF8C9646, 0xFF465A32},
+            {0xFFECEAE6, 0xFF968C96, 0xFF5A4664, 0xFF221C26}};
+    private static final int BROWNS = 0;
+    private static final int REDS = 1;
+    private static final int GREENS = 2;
+    private static final int DARKS = 3;
+    /** Three genes say how dark a copy is, and count 4, 2 and 1. Both copies add up, so a bean is in between its parents. */
+    private static final int SHADE_GENES = 3;
+    private static final int COPY_SHADES = 1 << SHADE_GENES;
+    private static final int SHADES = 2 * COPY_SHADES - 1;
+    static final int COLOR_GENES = SHADE_GENES + 2;
+    static final int COLOR_COPIES = 1 << COLOR_GENES;
+    private static final int COLORS = GRADIENTS.length * SHADES;
+    /** Of one copy. */
+    private static final int WILD_SHADE = 3;
 
     /** Words for colors. A bean is called by the nearest one. */
-    private enum Shade {
-        BROWN(0x9A5E40), TAN(0xC09A68), CREAM(0xF0E0B8), WHITE(0xF4F4F4), GRAY(0x828282), BLACK(0x2C282C), MAROON(0x642630),
-        RED(0xB82C2C), PINK(0xF096B4), ORANGE(0xE6822C), GOLDEN(0xE0BC46), LIME(0xA0E040), GREEN(0x50963C), OLIVE(0x78783A),
-        MINT(0x8CF0AA), TEAL(0x32968C), SKY(0x78BEF0), BLUE(0x3C50C8), NAVY(0x282D6E), PURPLE(0x783C96), LILAC(0xBE96EB), MAGENTA(0xD23CB4);
+    private enum Word {
+        BROWN(0xA06440), DARK_BROWN(0x50301F), TAN(0xCCA678), CREAM(0xEEE0B8), WHITE(0xECEAE6), GRAY(0x968C96), BLACK(0x2C2630), MAROON(0x642028),
+        RED(0xA83C38), PINK(0xDCA08C), GOLDEN(0xD8B450), OLIVE(0x8C9646), GREEN(0x506437), PURPLE(0x5A4664);
 
         private final int color;
 
-        Shade(int color) {
+        Word(int color) {
             this.color = color;
         }
     }
 
-    private static final Shade[] SHADES = new Shade[COLORS];
-    private static final Set<Shade> GOLD_PODS = EnumSet.of(Shade.GOLDEN, Shade.ORANGE, Shade.LIME);
-    private static final Set<Shade> PURPLE_PODS = EnumSet.of(Shade.BLACK, Shade.NAVY, Shade.BLUE, Shade.PURPLE, Shade.LILAC, Shade.MAGENTA);
+    private static final Word[] WORDS = new Word[COLORS];
     private static final int GREEN_POD = 0xFFA6D65A;
     private static final int GOLD_POD = 0xFFF0D850;
     private static final int PURPLE_POD = 0xFF6E4188;
@@ -99,10 +103,10 @@ public final class BeanLooks {
 
     /** One of each of the others, for the creative tab: peas, chickpeas, lentils and broad beans. They suit a mild, wet climate. */
     public static final List<Strain> LEGUMES = List.of(
-            new Strain(new Climate(2, 2), new Looks(0, ROUND, color(3, 5, 1), 1, 0, ""), 1),
-            new Strain(new Climate(2, 1), new Looks(1, ROUND, color(6, 5, 3), BUSH, 0, ""), 1),
-            new Strain(new Climate(2, 1), new Looks(0, 2, color(5, 2, 1), BUSH, 0, ""), 2),
-            new Strain(new Climate(2, 2), new Looks(2, 3, color(4, 5, 2), 0, pattern(spot(2, 1, 2), 0, 0, 0), ""), 1));
+            new Strain(new Climate(2, 2), new Looks(0, ROUND, color(GREENS, 9), 1, 0, ""), 1),
+            new Strain(new Climate(2, 1), new Looks(1, ROUND, color(BROWNS, 2), BUSH, 0, ""), 1),
+            new Strain(new Climate(2, 1), new Looks(0, 2, color(REDS, 5), BUSH, 0, ""), 2),
+            new Strain(new Climate(2, 2), new Looks(2, 3, color(GREENS, 2), 0, pattern(spot(2, 1, 2), 0, 0, 0), ""), 1));
 
     /** Grams of one green pod, whatever will be in it. */
     public static final int POD_WEIGHT = 10;
@@ -125,18 +129,32 @@ public final class BeanLooks {
         return Math.min(looks.size(), WEIGHTS.length - 1);
     }
 
-    /** Which genes of the color aren't the wild ones, as bits. */
     static int color(Looks looks) {
         return looks.color() % COLORS;
     }
 
-    private static int levels(int red, int green, int blue) {
-        return (red * LEVELS + green) * LEVELS + blue;
+    /** The number for a shade from 0 to 14, which is 0 for that of the wild bean. */
+    private static int color(int gradient, int shade) {
+        return gradient * SHADES + Math.floorMod(shade - 2 * WILD_SHADE, SHADES);
     }
 
-    /** From levels from 0 to 7. */
-    private static int color(int red, int green, int blue) {
-        return levels(red, green, blue) ^ WILD_COLOR;
+    private static int shadeOf(int color) {
+        return (color + 2 * WILD_SHADE) % SHADES;
+    }
+
+    /** What two copies of the genes look like. They are bits, set where a copy is not the wild one. */
+    static int mixColor(int copy, int other) {
+        return color((copy & other) >> SHADE_GENES & GRADIENTS.length - 1, shadeIn(copy) + shadeIn(other));
+    }
+
+    private static int shadeIn(int copy) {
+        return copy % COPY_SHADES ^ WILD_SHADE;
+    }
+
+    /** Two copies that look like this, as much alike as can be. */
+    static int colorCopy(Looks looks, boolean second) {
+        int shade = (shadeOf(color(looks)) + (second ? 1 : 0)) / 2;
+        return color(looks) / SHADES << SHADE_GENES | shade ^ WILD_SHADE;
     }
 
     /** The number for a spot of this size at this place. Bigger ones have higher numbers. */
@@ -256,21 +274,26 @@ public final class BeanLooks {
     }
 
     private static int shown(int color) {
-        int levels = color ^ WILD_COLOR;
-        return FastColor.ARGB32.color(shown(levels, 2), shown(levels, 1), shown(levels, 0));
+        int[] gradient = GRADIENTS[color / SHADES];
+        float at = (float) shadeOf(color) / (SHADES - 1) * (gradient.length - 1);
+        int from = Math.min((int) at, gradient.length - 2);
+        return FastColor.ARGB32.lerp(at - from, gradient[from], gradient[from + 1]);
     }
 
-    private static int shown(int levels, int channel) {
-        return DARKEST + (levels >> channel * GENES_PER_CHANNEL) % LEVELS * BRIGHTER;
-    }
-
-    /** The word for its color. */
-    private static Shade shade(Looks looks) {
+    private static Word word(Looks looks) {
         int color = color(looks);
-        if (SHADES[color] == null) {
-            SHADES[color] = Arrays.stream(Shade.values()).min(Comparator.comparingDouble(shade -> difference(shown(color), shade.color))).orElseThrow();
+        if (WORDS[color] == null) {
+            WORDS[color] = Arrays.stream(Word.values()).min(Comparator.comparingDouble(word -> difference(shown(color), word.color))).orElseThrow();
         }
-        return SHADES[color];
+        return WORDS[color];
+    }
+
+    private static boolean hasGoldPods(Looks looks) {
+        return word(looks) == Word.GOLDEN;
+    }
+
+    private static boolean hasPurplePods(Looks looks) {
+        return word(looks) == Word.PURPLE || word(looks) == Word.BLACK;
     }
 
     /** As the eye sees it, more or less. */
@@ -294,7 +317,7 @@ public final class BeanLooks {
     }
 
     public static int podColor(Looks looks, boolean dry) {
-        return dry ? DRY_POD : GOLD_PODS.contains(shade(looks)) ? GOLD_POD : PURPLE_PODS.contains(shade(looks)) ? PURPLE_POD : GREEN_POD;
+        return dry ? DRY_POD : hasGoldPods(looks) ? GOLD_POD : hasPurplePods(looks) ? PURPLE_POD : GREEN_POD;
     }
 
     // In the kitchen
@@ -307,13 +330,13 @@ public final class BeanLooks {
     /** All that can be seen of a strain on a green pod. The rest shows once one has dried, and pods that look the same stack. */
     public static Strain seenOnPod(Strain strain) {
         Looks looks = strain.looks();
-        int color = GOLD_PODS.contains(shade(looks)) ? color(6, 5, 1) : PURPLE_PODS.contains(shade(looks)) ? color(2, 1, 4) : 0;
+        int color = hasGoldPods(looks) ? color(GREENS, 5) : hasPurplePods(looks) ? color(DARKS, 9) : 0;
         return new Strain(WILD.suits(), new Looks(0, shape(looks), color, height(looks) == 1 ? BUSH : 0, 0, looks.name()));
     }
 
     /** Such as "Small, brown, spotted". */
     public static Component describeLooks(Looks looks) {
-        return Component.translatable("bean.kithplants", trait("size", SIZE_NAMES[size(looks)]), trait("color", shade(looks).name().toLowerCase(Locale.ROOT)),
+        return Component.translatable("bean.kithplants", trait("size", SIZE_NAMES[size(looks)]), trait("color", word(looks).name().toLowerCase(Locale.ROOT)),
                 trait("pattern", looks.pattern() == 0 ? "solid" : "spotted")).withStyle(ChatFormatting.GRAY);
     }
 

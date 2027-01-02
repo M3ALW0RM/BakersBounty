@@ -35,7 +35,7 @@ adds:
     text: "Breed them lower until they grow as bushes without a post. Their shape makes them:"
     take: [Beans, Peas or chickpeas, Lentils, Broad beans]
   - title: Breeding beans by feather
-    text: Brush a flowering bean plant with a feather, then brush another with the pollen. Their beans take after both, and what doesn't show can come back a generation later. Beans come in 512 colors with spots that run in the family. A bean bag keeps all your kinds in one slot.
+    text: Brush a flowering bean plant with a feather, then brush another with the pollen. Their beans take after both, and what doesn't show can come back a generation later. Beans come in browns, reds, greens and near blacks, with spots that run in the family. A bean bag keeps all your kinds in one slot.
   - title: Chestnut and plum trees
     text: Chestnuts grow wild in forests and plums in plains. Plant a nut or a pit for a tree that can differ a little from its parent, then pick the fruit or shake it down. Chestnuts roast on a campfire, and a plum can be halved for its pit.
     art: photo-fruit
