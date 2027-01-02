@@ -122,8 +122,8 @@ configurations {
 }
 
 dependencies {
-    // The shared base mod, carried inside our jar so players download one file
-    jarJar(implementation(project(':foodways')))
+    // The shared base mod. Players install it themselves: neoforge.mods.toml requires it
+    implementation(project(':foodways'))
 
     // In the game when it is run from here, but not in our jar and not needed by our code
     localRuntime(project(':plants'))

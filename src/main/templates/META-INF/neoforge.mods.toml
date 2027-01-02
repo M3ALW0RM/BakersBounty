@@ -86,7 +86,7 @@ description='''${mod_description}'''
     ordering="NONE"
     side="BOTH"
 
-# The shared food rules. Bundled in this mod's jar
+# The shared food rules. A separate download
 [[dependencies.${mod_id}]]
     modId="foodways"
     type="required"
