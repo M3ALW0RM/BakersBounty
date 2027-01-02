@@ -2,12 +2,8 @@
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "kithplants:block/garlic_leaf",
-    "leaf": "kithplants:block/garlic_leaf",
-    "stem": "kithplants:block/garlic_stem",
+    "particle": "kithplants:block/garlic_skin",
     "skin": "kithplants:block/garlic_skin",
-    "flower": "kithplants:block/garlic_flower",
-    "florets": "kithplants:block/garlic_florets",
     "seedhead": "kithplants:block/garlic_seedhead",
     "streaks": "kithplants:block/garlic_streaks"
   },
