@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#kithplants:has_wild_beans",
+  "features": "kithplants:wild_beans",
+  "step": "vegetal_decoration"
+}

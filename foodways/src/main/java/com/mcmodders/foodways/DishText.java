@@ -56,6 +56,12 @@ public final class DishText {
                 item.getDescription().getString());
     }
 
+    /** The same for one that can go by another name than its kind, such as a bean that was bred into a chickpea. */
+    public static Component nameInDish(Dish.Ingredient ingredient) {
+        return ingredient.inDish().flatMap(InDish::called).<Component>map(Component::translatable)
+                .orElseGet(() -> ingredient.item().map(DishText::nameInDish).orElse(Component.empty()));
+    }
+
     /** One line for each different ingredient, such as "Ember (Chili) Spicy ■■■" or "Carrot ×2 Sweet ■■". */
     public static List<Component> listIngredients(Dish dish) {
         List<Component> lines = new ArrayList<>();
@@ -63,14 +69,13 @@ public final class DishText {
         dish.ingredients().forEach(ingredient -> portions.merge(ingredient, 1, Integer::sum));
         portions.forEach((ingredient, count) -> {
             ingredient.item().ifPresent(item -> {
-                Component kind = item instanceof Dumpling dumpling ? dumpling.getName(ingredient) : nameInDish(item);
+                Component kind = item instanceof Dumpling dumpling ? dumpling.getName(ingredient) : nameInDish(ingredient);
                 MutableComponent line = Component.empty().append(ingredient.variety()
                         .map(variety -> Component.translatable("ingredient.foodways.variety", variety, kind))
                         .orElseGet(kind::copy).withStyle(ChatFormatting.GRAY));
                 List<Dish.Ingredient> additions = ingredient.additions();
                 if (!additions.isEmpty()) {
-                    line = Component.translatable("ingredient.foodways.with", line, list(additions.stream()
-                            .flatMap(addition -> addition.item().stream()).toList())).withStyle(ChatFormatting.GRAY);
+                    line = Component.translatable("ingredient.foodways.with", line, list(additions)).withStyle(ChatFormatting.GRAY);
                 }
                 if (count > 1) {
                     line.append(Component.literal(" ×" + count).withStyle(ChatFormatting.GRAY));
@@ -83,8 +88,8 @@ public final class DishText {
     }
 
     /** "Honey", "Honey and Apple", "Honey, Apple, and Egg". */
-    public static Component list(List<Item> items) {
-        return listNames(items.stream().map(DishText::nameInDish).toList());
+    public static Component list(List<Dish.Ingredient> ingredients) {
+        return listNames(ingredients.stream().filter(ingredient -> ingredient.item().isPresent()).map(DishText::nameInDish).toList());
     }
 
     /** The same for anything else that is listed in a name. */

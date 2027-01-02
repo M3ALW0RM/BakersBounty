@@ -51,7 +51,7 @@ public class ChoppedItem extends Item {
         }
         Strain strain = stack.get(Foodways.STRAIN);
         Component name = strain == null || strain.looks().name().isEmpty()
-                ? DishText.nameInDish(whole) : Component.literal(strain.looks().name());
+                ? DishText.nameInDish(Dish.Ingredient.of(stack)) : Component.literal(strain.looks().name());
         boolean chopped = !whole.builtInRegistryHolder().is(Foodways.NOT_CHOPPED);
         return Component.translatable(chopped ? "item.foodways.chopped.of" : "item.foodways.leftover.of", name);
     }

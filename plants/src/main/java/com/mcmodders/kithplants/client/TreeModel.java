@@ -164,7 +164,7 @@ public class TreeModel extends PlantModel {
     /** As many as will be picked, each under its own leaves. */
     private void addFruit(List<BakedQuad> quads, TreeBlockEntity.View view, int slot, Branch branch, Direction facing, int part, Matrix4f turned, RandomSource random) {
         int fruit = TreeShape.getFruit(facing, part);
-        if (fruit < 0 || fruit >= TreeLooks.fruits(branch.strain(), view.off())) {
+        if (fruit < 0 || fruit >= branch.countFruits(view.off())) {
             return;
         }
         boolean ripe = branch.fruit() == Branch.RIPE;

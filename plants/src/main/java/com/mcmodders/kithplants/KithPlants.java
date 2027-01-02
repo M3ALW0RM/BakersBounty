@@ -2,6 +2,18 @@ package com.mcmodders.kithplants;
 
 import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.breeding.Looks;
+import com.mcmodders.kithplants.bean.BagContents;
+import com.mcmodders.kithplants.bean.Bean;
+import com.mcmodders.kithplants.bean.BeanBagItem;
+import com.mcmodders.kithplants.bean.BeanBlockEntity;
+import com.mcmodders.kithplants.bean.BeanItem;
+import com.mcmodders.kithplants.bean.BeanLooks;
+import com.mcmodders.kithplants.bean.BeanPlantBlock;
+import com.mcmodders.kithplants.bean.BeanVineBlock;
+import com.mcmodders.kithplants.bean.Genes;
+import com.mcmodders.kithplants.bean.GreenBeanItem;
+import com.mcmodders.kithplants.bean.PollenFeatherItem;
+import com.mcmodders.kithplants.bean.TakeBeansPayload;
 import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliBlockEntity;
 import com.mcmodders.kithplants.chili.ChiliItem;
@@ -40,6 +52,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCookingSerializer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -102,6 +115,15 @@ public class KithPlants {
             DATA_COMPONENTS.registerComponentType("cloves", builder -> builder
                     .persistent(ExtraCodecs.intRange(1, Item.DEFAULT_MAX_STACK_SIZE))
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** What is in a bean besides what shows, which is in {@code foodways:strain} as for every plant. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Genes>> GENES =
+            DATA_COMPONENTS.registerComponentType("genes", builder -> builder.persistent(Genes.CODEC).networkSynchronized(Genes.STREAM_CODEC).cacheEncoding());
+    /** On a feather, the plant it is from. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Bean>> POLLEN =
+            DATA_COMPONENTS.registerComponentType("pollen", builder -> builder.persistent(Bean.CODEC).networkSynchronized(Bean.STREAM_CODEC).cacheEncoding());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BagContents>> BAG_CONTENTS =
+            DATA_COMPONENTS.registerComponentType("bag_contents", builder -> builder.persistent(BagContents.CODEC).networkSynchronized(BagContents.STREAM_CODEC).cacheEncoding());
 
     /** Grams of a harvest that fit in one stack. As many of the smallest as fit in any stack. */
     public static final int MAX_STACK_WEIGHT = 640;
@@ -171,6 +193,31 @@ public class KithPlants {
             .component(Foodways.WEIGHT, ThymeLooks.WEIGHT)
             .component(Foodways.IN_DISH, ThymeLooks.inDish(Looks.WILD, true))));
 
+    // Beans, which are all legumes
+    public static final DeferredBlock<BeanVineBlock> BEAN_VINE = BLOCKS.registerBlock("bean_vine", BeanVineBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE).randomTicks().noLootTable().sound(BeanVineBlock.SOUND));
+    public static final DeferredBlock<BeanPlantBlock> BEAN_PLANT = BLOCKS.registerBlock("bean_plant", BeanPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak().noLootTable()
+                    .sound(SoundType.CROP).pushReaction(PushReaction.DESTROY));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BeanBlockEntity>> BEAN_ENTITY =
+            BLOCK_ENTITIES.register("bean", () -> BlockEntityType.Builder.of(BeanBlockEntity::new, BEAN_VINE.get(), BEAN_PLANT.get()).build(null));
+
+    public static final DeferredItem<Item> BEAN = ITEMS.register("bean", () -> new BeanItem(BEAN_PLANT.get(), new Item.Properties()
+            .component(GENES, Bean.pure(BeanLooks.WILD).genes())
+            .component(Foodways.STRAIN, BeanLooks.WILD)
+            .component(Foodways.WEIGHT, BeanLooks.weight(Looks.WILD))
+            .component(Foodways.IN_DISH, BeanLooks.inDish(Looks.WILD, false))));
+    public static final DeferredItem<Item> GREEN_BEAN = ITEMS.register("green_bean", () -> new GreenBeanItem(new Item.Properties()
+            .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.3F).build())
+            .component(Foodways.STRAIN, BeanLooks.seenOnPod(BeanLooks.WILD))
+            .component(Foodways.WEIGHT, BeanLooks.POD_WEIGHT)
+            .component(Foodways.IN_DISH, BeanLooks.inDish(Looks.WILD, true))));
+
+    public static final DeferredItem<Item> POLLEN_FEATHER = ITEMS.register("pollen_feather",
+            () -> new PollenFeatherItem(new Item.Properties().component(POLLEN, Bean.pure(BeanLooks.WILD))));
+    public static final DeferredItem<Item> BEAN_BAG = ITEMS.register("bean_bag",
+            () -> new BeanBagItem(new Item.Properties().stacksTo(1).component(BAG_CONTENTS, BagContents.EMPTY)));
+
     // Trees. The blocks are the same for all kinds, and the root knows which one it is
     public static final DeferredBlock<TrunkBlock> TREE_TRUNK = BLOCKS.registerBlock("tree_trunk", TrunkBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2).randomTicks().noOcclusion().noLootTable()
@@ -226,6 +273,11 @@ public class KithPlants {
                     output.accept(GARLIC_ROASTED_CLOVE);
                     output.accept(THYME_SPRIG);
                     output.accept(DRIED_THYME);
+                    output.accept(BEAN);
+                    BeanLooks.LEGUMES.forEach(legume -> output.accept(BeanItem.of(Bean.pure(legume), 1)));
+                    output.accept(GREEN_BEAN);
+                    output.accept(POLLEN_FEATHER);
+                    output.accept(BEAN_BAG);
                     output.accept(CHESTNUT);
                     output.accept(ROASTED_CHESTNUT);
                     output.accept(CHESTNUT_BRANCH);
@@ -247,6 +299,8 @@ public class KithPlants {
         NeoForge.EVENT_BUS.addListener(ChiliBlock::onUse);
         NeoForge.EVENT_BUS.addListener(GarlicBlock::onUse);
         NeoForge.EVENT_BUS.addListener(ThymeBlock::onUse);
+        NeoForge.EVENT_BUS.addListener(BeanBagItem::onPickup);
+        modEventBus.addListener(TakeBeansPayload::register);
     }
 
     public static ResourceLocation id(String path) {

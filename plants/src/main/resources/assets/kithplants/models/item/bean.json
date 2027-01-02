@@ -1,0 +1,95 @@
+{
+  "parent": "kithplants:item/dry_kidney_0",
+  "overrides": [
+    {
+      "predicate": {
+        "kithplants:looks": 0
+      },
+      "model": "kithplants:item/dry_kidney_0"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 1
+      },
+      "model": "kithplants:item/dry_kidney_1"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 2
+      },
+      "model": "kithplants:item/dry_kidney_2"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 3
+      },
+      "model": "kithplants:item/dry_pea_0"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 4
+      },
+      "model": "kithplants:item/dry_pea_1"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 5
+      },
+      "model": "kithplants:item/dry_pea_2"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 6
+      },
+      "model": "kithplants:item/dry_chickpea_0"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 7
+      },
+      "model": "kithplants:item/dry_chickpea_1"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 8
+      },
+      "model": "kithplants:item/dry_chickpea_2"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 9
+      },
+      "model": "kithplants:item/dry_flat_0"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 10
+      },
+      "model": "kithplants:item/dry_flat_1"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 11
+      },
+      "model": "kithplants:item/dry_flat_2"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 12
+      },
+      "model": "kithplants:item/dry_broad_0"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 13
+      },
+      "model": "kithplants:item/dry_broad_1"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 14
+      },
+      "model": "kithplants:item/dry_broad_2"
+    }
+  ]
+}

@@ -4,7 +4,9 @@ import com.mcmodders.foodways.Foodways;
 import com.mcmodders.foodways.breeding.Climate;
 import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.foodways.breeding.Strain;
+import com.mcmodders.kithplants.Feedable;
 import com.mcmodders.kithplants.KithPlants;
+import com.mcmodders.kithplants.bean.Feeding;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
@@ -27,7 +29,7 @@ import net.neoforged.neoforge.client.model.data.ModelProperty;
 import javax.annotation.Nullable;
 
 /** Remembers the strain of one plant, in its lower block. It never ticks, so a big field costs nothing. */
-public class ChiliBlockEntity extends BlockEntity {
+public class ChiliBlockEntity extends BlockEntity implements Feedable {
 
     /** What the model needs to know. The block state has the rest. */
     public record View(int off, Looks looks, long seed) {
@@ -43,6 +45,8 @@ public class ChiliBlockEntity extends BlockEntity {
     private boolean ripened;
     /** How often it was picked. */
     private int picked;
+    /** Whether beans help with the chilies it has now. It keeps that until they are picked, so that it never shrinks. */
+    private boolean fed;
     /** Only used on the client, which doesn't always know the biomes around the edge of what it has loaded. */
     private int sentOff = UNKNOWN;
 
@@ -67,9 +71,27 @@ public class ChiliBlockEntity extends BlockEntity {
         setChanged();
     }
 
-    /** How many steps the climate here is off from what the plant likes. */
+    /** How many steps the climate here is off from what the plant likes, or one less next to beans. */
     public int getStepsOff() {
-        return level.isClientSide && sentOff != UNKNOWN ? sentOff : strain.suits().distance(getClimate());
+        return level.isClientSide && sentOff != UNKNOWN ? sentOff : Math.max(0, strain.suits().distance(getClimate()) - (fed ? 1 : 0));
+    }
+
+    /** While it has no chilies yet. */
+    void lookForBeans() {
+        if (!fed && Feeding.isFed(level, worldPosition)) {
+            fed = true;
+            changed();
+        }
+    }
+
+    @Override
+    public boolean isFed() {
+        return fed;
+    }
+
+    @Override
+    public boolean canGrowFaster() {
+        return strain.suits().equals(getClimate());
     }
 
     public int getPicked() {
@@ -84,8 +106,14 @@ public class ChiliBlockEntity extends BlockEntity {
     /** Whether it has more harvests in it. */
     boolean pick() {
         picked++;
-        setChanged();
+        fed = Feeding.isFed(level, worldPosition);
+        changed();
         return picked < getHarvests();
+    }
+
+    private void changed() {
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     private Climate getClimate() {
@@ -120,6 +148,7 @@ public class ChiliBlockEntity extends BlockEntity {
         }
         planted = strain;
         ripened = false;
+        fed = false;
         if (level != null && level.isClientSide) {
             refreshModel();
         }
@@ -140,6 +169,7 @@ public class ChiliBlockEntity extends BlockEntity {
         }
         tag.putBoolean("Ripened", ripened);
         tag.putInt("Picked", picked);
+        tag.putBoolean("Fed", fed);
     }
 
     @Override
@@ -149,6 +179,7 @@ public class ChiliBlockEntity extends BlockEntity {
         planted = Strain.CODEC.parse(NbtOps.INSTANCE, tag.get("Planted")).result().orElse(null);
         ripened = tag.getBoolean("Ripened");
         picked = tag.getInt("Picked");
+        fed = tag.getBoolean("Fed");
         sentOff = tag.contains("StepsOff") ? tag.getInt("StepsOff") : UNKNOWN;
     }
 

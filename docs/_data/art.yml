@@ -109,6 +109,9 @@ photo-roasting:
 photo-thyme:
   file: /assets/updates/thyme/garden.jpg
   alt: A garden path lined with thyme in three colors
+photo-beans:
+  file: /assets/updates/beans/garden.jpg
+  alt: Beans on fence posts and low bushes in flower, in a field of wheat
 photo-windowsill:
   file: /assets/updates/thyme/shelf.jpg
   alt: Pots of thyme on a windowsill, with bunches hung up to dry

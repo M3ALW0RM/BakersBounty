@@ -8,6 +8,9 @@ import com.mcmodders.foodways.breeding.Looks;
 import com.mcmodders.kithplants.KithPlants;
 import com.mcmodders.kithplants.RoastingRecipe;
 import com.mcmodders.kithplants.TakeApartRecipe;
+import com.mcmodders.kithplants.bean.BeanLooks;
+import com.mcmodders.kithplants.bean.BeanPart;
+import com.mcmodders.kithplants.bean.BeanPlantBlock;
 import com.mcmodders.kithplants.chili.ChiliBlock;
 import com.mcmodders.kithplants.chili.ChiliPart;
 import com.mcmodders.kithplants.garlic.GarlicBlock;
@@ -29,6 +32,7 @@ import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.tags.BiomeTagsProvider;
@@ -53,6 +57,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -61,6 +66,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConf
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.placement.BiomeFilter;
+import net.minecraft.world.level.levelgen.placement.HeightmapPlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
@@ -85,6 +91,7 @@ import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.IntStream;
 
 @EventBusSubscriber(modid = KithPlants.MODID)
 public class PlantsData {
@@ -103,6 +110,9 @@ public class PlantsData {
 
     /** Where plums do: open grassland. */
     private static final TagKey<Biome> HAS_WILD_PLUM = TagKey.create(Registries.BIOME, KithPlants.id("has_wild_plum"));
+
+    /** Where beans do, which is the climate they suit. */
+    private static final TagKey<Biome> HAS_WILD_BEANS = TagKey.create(Registries.BIOME, KithPlants.id("has_wild_beans"));
 
     /** Shared with other mods, so that any of them can grind or cook our chestnuts and the other way around. */
     private static final TagKey<Item> CHESTNUTS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "nuts/chestnut"));
@@ -125,11 +135,16 @@ public class PlantsData {
     private static final ResourceKey<PlacedFeature> WILD_PLUM_TREE = ResourceKey.create(Registries.PLACED_FEATURE, KithPlants.id("wild_plum"));
     private static final ResourceKey<BiomeModifier> ADD_WILD_PLUM = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, KithPlants.id("wild_plum"));
 
+    private static final ResourceKey<ConfiguredFeature<?, ?>> WILD_BEANS = ResourceKey.create(Registries.CONFIGURED_FEATURE, KithPlants.id("wild_beans"));
+    private static final ResourceKey<PlacedFeature> WILD_BEAN_PATCH = ResourceKey.create(Registries.PLACED_FEATURE, KithPlants.id("wild_beans"));
+    private static final ResourceKey<BiomeModifier> ADD_WILD_BEANS = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, KithPlants.id("wild_beans"));
+
     /** On average one patch in this many chunks. */
     private static final int CHUNKS_PER_PATCH = 12;
     /** Single trees, and not everywhere that one is tried there is room. Plains are open, so a few plums already look like many. */
     private static final int CHUNKS_PER_CHESTNUT = 10;
     private static final int CHUNKS_PER_PLUM = 40;
+    private static final int CHUNKS_PER_BEANS = 6;
     private static final float ROASTING_EXPERIENCE = 0.1F;
 
     @SubscribeEvent
@@ -150,6 +165,7 @@ public class PlantsData {
                 tag(HAS_WILD_THYME).add(Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS, Biomes.WINDSWEPT_SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.SUNFLOWER_PLAINS);
                 tag(HAS_WILD_CHESTNUT).add(Biomes.FOREST, Biomes.FLOWER_FOREST, Biomes.DARK_FOREST, Biomes.WINDSWEPT_FOREST);
                 tag(HAS_WILD_PLUM).add(Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS);
+                tag(HAS_WILD_BEANS).addTag(BiomeTags.IS_JUNGLE);
             }
         });
         BlockTagsProvider blockTags = generator.addProvider(server, new BlockTagsProvider(output, registries, KithPlants.MODID, files) {
@@ -157,6 +173,12 @@ public class PlantsData {
             protected void addTags(HolderLookup.Provider lookup) {
                 tag(BlockTags.CROPS).add(KithPlants.CHILI_PLANT.get(), KithPlants.GARLIC_PLANT.get());
                 tag(BlockTags.MAINTAINS_FARMLAND).add(KithPlants.CHILI_PLANT.get(), KithPlants.GARLIC_PLANT.get());
+                tag(BlockTags.CROPS).add(KithPlants.BEAN_PLANT.get());
+                tag(BlockTags.MAINTAINS_FARMLAND).add(KithPlants.BEAN_PLANT.get());
+                // A post with beans on it connects and takes a lead like any other
+                tag(BlockTags.WOODEN_FENCES).add(KithPlants.BEAN_VINE.get());
+                tag(Tags.Blocks.FENCES_WOODEN).add(KithPlants.BEAN_VINE.get());
+                tag(BlockTags.MINEABLE_WITH_AXE).add(KithPlants.BEAN_VINE.get());
                 tag(BlockTags.FLOWER_POTS).add(KithPlants.POTTED_THYME.get());
                 // The trunk isn't in the tag for logs, or mods that fell whole trees would try to fell ours too
                 tag(BlockTags.MINEABLE_WITH_AXE).add(KithPlants.TREE_TRUNK.get(), KithPlants.TREE_LIMB.get());
@@ -168,16 +190,18 @@ public class PlantsData {
             @Override
             protected void addTags(HolderLookup.Provider lookup) {
                 // Not for villagers: they plant without reading the strain
-                tag(Tags.Items.SEEDS).add(KithPlants.CHILI_SEEDS.get(), KithPlants.GARLIC_SEEDS.get());
+                tag(Tags.Items.SEEDS).add(KithPlants.CHILI_SEEDS.get(), KithPlants.GARLIC_SEEDS.get(), KithPlants.BEAN.get());
+                tag(Foodways.THICKENERS).add(KithPlants.BEAN.get());
+                tag(Foodways.NOT_CHOPPED).add(KithPlants.BEAN.get());
                 tag(Foodways.HIDES_CLIMATE).add(KithPlants.GARLIC_ROASTED_BULB.get(), KithPlants.GARLIC_ROASTED_CLOVE.get(),
-                        KithPlants.THYME_SPRIG.get(), KithPlants.DRIED_THYME.get(),
+                        KithPlants.THYME_SPRIG.get(), KithPlants.DRIED_THYME.get(), KithPlants.GREEN_BEAN.get(),
                         KithPlants.ROASTED_CHESTNUT.get(), KithPlants.CHESTNUT_BRANCH.get(), KithPlants.PLUM_BRANCH.get(), KithPlants.PLUM_HALF.get());
                 tag(CHESTNUTS).add(KithPlants.CHESTNUT.get());
                 tag(NUTS).addTag(CHESTNUTS);
                 tag(Tags.Items.FOODS_FRUIT).add(KithPlants.PLUM.get(), KithPlants.PLUM_HALF.get());
                 tag(Foodways.HOT_FOODS).add(KithPlants.ROASTED_CHESTNUT.get());
-                tag(Tags.Items.CROPS).add(KithPlants.CHILI.get(), KithPlants.GARLIC_BULB.get());
-                tag(Tags.Items.FOODS_VEGETABLE).add(KithPlants.CHILI.get(), KithPlants.GARLIC_SCAPE.get());
+                tag(Tags.Items.CROPS).add(KithPlants.CHILI.get(), KithPlants.GARLIC_BULB.get(), KithPlants.BEAN.get());
+                tag(Tags.Items.FOODS_VEGETABLE).add(KithPlants.GREEN_BEAN.get(), KithPlants.CHILI.get(), KithPlants.GARLIC_SCAPE.get());
             }
         });
         generator.addProvider(server, new DataMapProvider(output, registries) {
@@ -193,7 +217,9 @@ public class PlantsData {
                 builder(Foodways.INGREDIENT)
                         .add(KithPlants.CHESTNUT, FoodIngredient.of(Part.SIDE, Flavor.SWEET, 1, 10), false)
                         .add(KithPlants.ROASTED_CHESTNUT, FoodIngredient.of(Part.SIDE, Flavor.SWEET, 1, 10), false)
-                        .add(KithPlants.PLUM, FoodIngredient.of(Part.SIDE, Flavor.SWEET, 1, 10), false);
+                        .add(KithPlants.PLUM, FoodIngredient.of(Part.SIDE, Flavor.SWEET, 1, 10), false)
+                        .add(KithPlants.BEAN, FoodIngredient.plain(Part.MAIN, BeanLooks.weight(Looks.WILD)), false)
+                        .add(KithPlants.GREEN_BEAN, FoodIngredient.of(Part.SIDE, Flavor.SWEET, 1, BeanLooks.POD_WEIGHT), false);
                 builder(NeoForgeDataMaps.COMPOSTABLES)
                         .add(KithPlants.CHESTNUT, new Compostable(0.3F), false)
                         .add(KithPlants.ROASTED_CHESTNUT, new Compostable(0.3F), false)
@@ -202,6 +228,8 @@ public class PlantsData {
                         .add(KithPlants.PLUM_HALF, new Compostable(0.3F), false)
                         .add(KithPlants.PLUM_PIT, new Compostable(0.3F), false)
                         .add(KithPlants.PLUM_BRANCH, new Compostable(0.3F), false)
+                        .add(KithPlants.BEAN, new Compostable(0.3F), false)
+                        .add(KithPlants.GREEN_BEAN, new Compostable(0.65F), false)
                         .add(KithPlants.CHILI, new Compostable(0.65F), false)
                         .add(KithPlants.CHILI_SEEDS, new Compostable(0.3F), false)
                         .add(KithPlants.GARLIC_BULB, new Compostable(0.65F), false)
@@ -239,6 +267,11 @@ public class PlantsData {
                         .requires(KithPlants.PLUM)
                         .unlockedBy("has_plum", has(KithPlants.PLUM))
                         .save(TakeApartRecipe.wrap(recipes));
+                ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, KithPlants.BEAN_BAG)
+                        .pattern(" S ").pattern("W W").pattern(" W ")
+                        .define('S', Tags.Items.STRINGS).define('W', ItemTags.WOOL)
+                        .unlockedBy("has_bean", has(KithPlants.BEAN))
+                        .save(recipes);
                 SimpleCookingRecipeBuilder.generic(Ingredient.of(KithPlants.CHESTNUT), RecipeCategory.FOOD, new ItemStack(KithPlants.ROASTED_CHESTNUT.get()),
                                 ROASTING_EXPERIENCE, KithPlants.CHESTNUT_TIME, RecipeSerializer.CAMPFIRE_COOKING_RECIPE, RoastingRecipe::new)
                         .unlockedBy("has_chestnut", has(KithPlants.CHESTNUT))
@@ -272,6 +305,13 @@ public class PlantsData {
                                     BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.wouldSurvive(thyme, Vec3i.ZERO))))));
                     context.register(WILD_CHESTNUT, new ConfiguredFeature<>(KithPlants.WILD_TREE.get(), new WildTreeFeature.Config(TreeKind.CHESTNUT)));
                     context.register(WILD_PLUM, new ConfiguredFeature<>(KithPlants.WILD_TREE.get(), new WildTreeFeature.Config(TreeKind.PLUM)));
+                    // The foot fills itself when the world makes it. In a jungle there is often no room for all of it
+                    context.register(WILD_BEANS, new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(40, 5, 3,
+                            PlacementUtils.filtered(Feature.BLOCK_COLUMN, new BlockColumnConfiguration(
+                                            IntStream.range(0, BeanLooks.TALLEST).mapToObj(PlantsData::beans).toList(), Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false),
+                                    BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE,
+                                            BlockPredicate.matchesTag(Vec3i.ZERO.above(), BlockTags.AIR), BlockPredicate.matchesTag(Vec3i.ZERO.above(2), BlockTags.AIR),
+                                            BlockPredicate.matchesTag(Vec3i.ZERO.below(), BlockTags.DIRT))))));
                 })
                 .add(Registries.PLACED_FEATURE, context -> {
                     context.register(WILD_CHESTNUT_TREE, tree(context, WILD_CHESTNUT, CHUNKS_PER_CHESTNUT));
@@ -279,6 +319,10 @@ public class PlantsData {
                     context.register(WILD_CHILI_PATCH, patch(context, WILD_CHILI));
                     context.register(WILD_GARLIC_PATCH, patch(context, WILD_GARLIC));
                     context.register(WILD_THYME_PATCH, patch(context, WILD_THYME));
+                    context.register(WILD_BEAN_PATCH, new PlacedFeature(context.lookup(Registries.CONFIGURED_FEATURE).getOrThrow(WILD_BEANS),
+                            // On the ground, because most of a jungle is under leaves
+                            List.of(RarityFilter.onAverageOnceEvery(CHUNKS_PER_BEANS), InSquarePlacement.spread(),
+                                    HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES), BiomeFilter.biome())));
                 })
                 .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, context -> {
                     // Before the other trees, which would leave no room in a forest
@@ -287,6 +331,7 @@ public class PlantsData {
                     context.register(ADD_WILD_CHILI, addTo(context, HAS_WILD_CHILI, WILD_CHILI_PATCH));
                     context.register(ADD_WILD_GARLIC, addTo(context, HAS_WILD_GARLIC, WILD_GARLIC_PATCH));
                     context.register(ADD_WILD_THYME, addTo(context, HAS_WILD_THYME, WILD_THYME_PATCH));
+                    context.register(ADD_WILD_BEANS, addTo(context, HAS_WILD_BEANS, WILD_BEAN_PATCH));
                 });
     }
 
@@ -315,6 +360,11 @@ public class PlantsData {
     private static BlockColumnConfiguration.Layer layer(ChiliPart part) {
         return BlockColumnConfiguration.layer(ConstantInt.of(1), BlockStateProvider.simple(KithPlants.CHILI_PLANT.get()
                 .getStateForAge(ChiliBlock.RIPE).setValue(ChiliBlock.PART, part)));
+    }
+
+    private static BlockColumnConfiguration.Layer beans(int section) {
+        return BlockColumnConfiguration.layer(ConstantInt.of(1), BlockStateProvider.simple(KithPlants.BEAN_PLANT.get().defaultBlockState()
+                .setValue(BeanPlantBlock.ON_SAPLING, true).setValue(BeanPart.SECTION, section)));
     }
 
     private static class PlantLoot extends BlockLootSubProvider {

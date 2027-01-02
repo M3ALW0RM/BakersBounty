@@ -1,5 +1,8 @@
 {
   "values": {
+    "kithplants:bean": {
+      "chance": 0.3
+    },
     "kithplants:chestnut": {
       "chance": 0.3
     },
@@ -32,6 +35,9 @@
     },
     "kithplants:garlic_seeds": {
       "chance": 0.3
+    },
+    "kithplants:green_bean": {
+      "chance": 0.65
     },
     "kithplants:plum": {
       "chance": 0.65

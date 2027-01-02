@@ -1,0 +1,29 @@
+{
+  "parent": "kithplants:item/green_bean_kidney",
+  "overrides": [
+    {
+      "predicate": {
+        "kithplants:looks": 0
+      },
+      "model": "kithplants:item/green_bean_kidney"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 1
+      },
+      "model": "kithplants:item/green_bean_round"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 2
+      },
+      "model": "kithplants:item/green_bean_flat"
+    },
+    {
+      "predicate": {
+        "kithplants:looks": 3
+      },
+      "model": "kithplants:item/green_bean_broad"
+    }
+  ]
+}

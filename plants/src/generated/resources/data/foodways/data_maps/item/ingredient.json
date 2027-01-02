@@ -1,5 +1,9 @@
 {
   "values": {
+    "kithplants:bean": {
+      "part": "main",
+      "weight": 5
+    },
     "kithplants:chestnut": {
       "flavor": "sweet",
       "part": "side",
@@ -34,6 +38,11 @@
       "flavor": "spicy",
       "part": "side",
       "weight": 20
+    },
+    "kithplants:green_bean": {
+      "flavor": "sweet",
+      "part": "side",
+      "weight": 10
     },
     "kithplants:plum": {
       "flavor": "sweet",

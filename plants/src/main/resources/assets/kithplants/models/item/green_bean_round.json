@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kithplants:item/green_bean_round",
+    "layer1": "kithplants:item/green_bean_round_cap"
+  }
+}

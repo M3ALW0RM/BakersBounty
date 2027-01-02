@@ -147,7 +147,7 @@ public record DoughTraits(Blend blend, boolean rustic, @Nullable Dish dish, @Nul
 
     /** The full name, such as "Rustic Small Einkorn Flatbread with Honey and Apple". */
     public static Component name(ItemStack stack) {
-        List<Item> additions = getAddedItems(stack.get(Foodways.DISH));
+        List<Dish.Ingredient> additions = getAdditions(stack.get(Foodways.DISH));
         Component name = Component.translatable(stack.getDescriptionId() + ".of", Blend.of(stack).getName());
         if (!additions.isEmpty()) {
             name = Component.translatable("item.bakersbounty.with", name, DishText.list(additions));
