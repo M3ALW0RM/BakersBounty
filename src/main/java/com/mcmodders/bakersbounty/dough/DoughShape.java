@@ -29,20 +29,6 @@ public enum DoughShape {
     }
 
     public Component getName() {
-        return Component.translatable("dough_shape.bakersbounty." + key());
-    }
-
-    /** Where this shape bakes, such as "Bakes in a stone oven". Not for a ball. */
-    public Component getBakingPlace() {
-        return Component.translatable("tooltip.bakersbounty.dough.bake." + key());
-    }
-
-    /** The same for dough that is on a block or about to be, where it rises if there is starter in it. */
-    public Component getBakingPlace(boolean starter) {
-        return starter ? Component.translatable("tooltip.bakersbounty.dough.rises", getBakingPlace()) : getBakingPlace();
-    }
-
-    private String key() {
-        return name().toLowerCase(Locale.ROOT);
+        return Component.translatable("dough_shape.bakersbounty." + name().toLowerCase(Locale.ROOT));
     }
 }

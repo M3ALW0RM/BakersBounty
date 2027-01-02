@@ -9,7 +9,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 
-/** Roasts a {@link Roastable} on a campfire, so that our food needs no other mod. It keeps everything it would in an oven. */
+/**
+ * Roasts a {@link Roastable} on a campfire, so that our food needs no other mod. It keeps everything it would in an oven.
+ */
 public class RoastingRecipe extends CampfireCookingRecipe {
 
     public RoastingRecipe(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int cookingTime) {

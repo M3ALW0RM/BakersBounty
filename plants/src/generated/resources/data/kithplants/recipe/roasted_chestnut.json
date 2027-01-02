@@ -1,0 +1,13 @@
+{
+  "type": "kithplants:roasting",
+  "category": "food",
+  "cookingtime": 400,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "kithplants:chestnut"
+  },
+  "result": {
+    "count": 1,
+    "id": "kithplants:roasted_chestnut"
+  }
+}

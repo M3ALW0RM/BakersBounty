@@ -114,7 +114,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
 
     /**
      * Something on the oven floor, or up to four buns, both as the dough it was and the golden bread it can become. It can
-     * also be something to roast, which isn't done until bread would be golden, and then stays the same.
+     * also be something to roast, or a pile of it, which isn't done until bread would be golden, and then stays the same.
      */
     public static final class Loaf {
         private final ItemStack dough;
@@ -141,6 +141,10 @@ public class StoneOvenBlockEntity extends BlockEntity {
         /** Whether it isn't bread. */
         public boolean isRoast() {
             return !(dough.getItem() instanceof DoughItem);
+        }
+
+        private boolean isPile() {
+            return dough.getItem() instanceof Roastable roastable && roastable.getPileSize() > 1;
         }
 
         /** Not for a roast. */
@@ -258,7 +262,7 @@ public class StoneOvenBlockEntity extends BlockEntity {
                     double x = getSpotX(spot);
                     double z = getSpotZ(spot);
                     double radius = isWholeFloor(spot) ? 0.35 : 0.17;
-                    double height = loaves[spot].isRoast() ? 0.24 : getHeight(loaves[spot].getDoughItem().getShape());
+                    double height = loaves[spot].isPile() ? 0.15 : loaves[spot].isRoast() ? 0.24 : getHeight(loaves[spot].getDoughItem().getShape());
                     outline = Shapes.or(outline, StoneOvenBlock.box(getFacing(), x - radius, StoneOvenBlock.FLOOR, z - radius,
                             x + radius, StoneOvenBlock.FLOOR + height, z + radius));
                 }
@@ -352,8 +356,9 @@ public class StoneOvenBlockEntity extends BlockEntity {
     @Nullable
     private Loaf createLoaf(ItemStack stack) {
         ItemStack roasted = Roastable.roast(stack);
-        if (!roasted.isEmpty()) {
-            return new Loaf(stack.copyWithCount(1), roasted.copyWithCount(1), ROASTING_TIME, 0);
+        if (!roasted.isEmpty() && stack.getItem() instanceof Roastable roastable) {
+            int pile = Math.min(stack.getCount(), roastable.getPileSize());
+            return new Loaf(stack.copyWithCount(pile), roasted.copyWithCount(pile), ROASTING_TIME, 0);
         }
         ItemStack dough = stack.copyWithCount(1);
         int count = 1;

@@ -18,16 +18,23 @@ import net.minecraft.data.recipes.*;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 
 import java.util.concurrent.CompletableFuture;
 
 public class ModRecipeProvider extends RecipeProvider {
+
+    /** From any mod that has them, such as Plant Plenitude. */
+    private static final TagKey<Item> CHESTNUTS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "nuts/chestnut"));
 
     public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries);
@@ -45,6 +52,12 @@ public class ModRecipeProvider extends RecipeProvider {
 
         grinding(output, Grain.WHEAT, Items.WHEAT_SEEDS);
         grinding(output, Grain.EINKORN, ModItems.EINKORN_SEEDS);
+        // We have no chestnuts ourselves
+        QuernRecipeBuilder.grinding(RecipeCategory.FOOD, Grain.CHESTNUT.getFlour())
+                .requires(Ingredient.of(CHESTNUTS))
+                .unlockedBy("has_chestnut", has(CHESTNUTS))
+                .save(output.withConditions(new NotCondition(new TagEmptyCondition(CHESTNUTS))), "chestnuts_to_flour");
+        sacs(output, Grain.CHESTNUT);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHEAT_SEEDS)
                 .requires(Tags.Items.CROPS_WHEAT)
@@ -156,7 +169,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_quern", has(ModBlocks.QUERN.get()))
                 .save(output, grain.key() + "_seeds_to_flour");
 
-        for (Grind grind : Grind.values()) {
+        sacs(output, grain);
+    }
+
+    private static void sacs(RecipeOutput output, Grain grain) {
+        String name = BakersBounty.MODID + ":" + grain.key() + "_flour";
+        for (Grind grind : grain.getGrinds()) {
             ItemStack flour = grain.getFlour(grind, 1);
             ItemStack sac = grain.getSac(grind);
             ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, sac)

@@ -19,7 +19,10 @@ public interface RoastRenderer {
     Map<Item, RoastRenderer> CUSTOM = new HashMap<>();
     float FLAT_SIZE = 0.3F;
 
-    /** @param roasted how far it is, where 1 is done. It can go on past that */
+    /**
+     * @param raw     all that lie there, if they roast in piles
+     * @param roasted how far it is, where 1 is done. It can go on past that
+     */
     void render(ItemStack raw, float roasted, PoseStack pose, MultiBufferSource buffers, int light);
 
     /** For mods to call during client setup. */

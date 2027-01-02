@@ -28,8 +28,16 @@ adds:
     text: "Thyme also grows in a flower pot, and sprigs hung under a block dry in a day. Each scent tastes different:"
     take: [Common, Lemon, Orange, Caraway]
     art: herbs
+  - title: Chestnut and plum trees
+    text: Chestnuts grow wild in forests and plums in plains. Plant a nut or a pit for a tree that can differ a little from its parent, then pick the fruit or shake it down. Chestnuts roast on a campfire, and a plum can be halved for its pit.
+    art: photo-fruit
+  - title: Grafting
+    text: "A strong trunk carries more branches, but less fruit on each. To put your best fruit on it, take:"
+    take: [1 pair of shears, 1 branch from your best tree]
+    then: Cut a branch off the strong tree and graft yours onto the stub. Chestnut and plum can share a tree.
+    art: photo-grafted
   - title: In the pot
-    text: Chilies, garlic, scapes and thyme go into soup and stew. Chilies color the broth too, so purple ones make purple stew.
+    text: Chilies, garlic, scapes, thyme, chestnuts and plums go into soup and stew. Chilies color the broth too, so purple ones make purple stew.
     art: stew
 plates: [photo-wild-chili, photo-garlic, photo-thyme, photo-windowsill, photo-colors, photo-climate]
 ---

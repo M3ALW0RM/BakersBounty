@@ -1,0 +1,77 @@
+{
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "particle": "kithplants:block/tree_tie",
+    "tie": "kithplants:block/tree_tie"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        0.9,
+        4.5
+      ],
+      "to": [
+        11.5,
+        3.7,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            12.3,
+            11.5,
+            15.1
+          ],
+          "texture": "#tie"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            12.3,
+            11.5,
+            15.1
+          ],
+          "texture": "#tie"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            12.3,
+            11.5,
+            15.1
+          ],
+          "texture": "#tie"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            12.3,
+            11.5,
+            15.1
+          ],
+          "texture": "#tie"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#tie"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#tie"
+        }
+      }
+    }
+  ]
+}

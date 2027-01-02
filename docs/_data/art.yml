@@ -112,6 +112,12 @@ photo-thyme:
 photo-windowsill:
   file: /assets/updates/thyme/shelf.jpg
   alt: Pots of thyme on a windowsill, with bunches hung up to dry
+photo-fruit:
+  file: /assets/updates/trees/fruit.png
+  alt: Chestnuts in split, spiny burrs and red plums hanging from the same tree
+photo-grafted:
+  file: /assets/updates/trees/grafted.png
+  alt: A tall chestnut tree with a golden-leaved plum branch grafted onto it
 photo-meal:
   file: /assets/updates/candle-meals/meal.jpg
   alt: Food on boards around a lit candle

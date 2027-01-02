@@ -166,10 +166,11 @@ public class DoughBlockEntity extends BlockEntity {
         return additions.stream().map(Addition::ingredient).toList();
     }
 
-    /** The flour and everything added to it, or null if nothing was added. */
+    /** The flour and everything added to it, or null if that is only flour that tastes of nothing. */
     @Nullable
     public Dish getDish() {
-        return additions.isEmpty() ? null : getFlourWithAdditions();
+        Dish dish = getFlourWithAdditions();
+        return additions.isEmpty() && dish.flavors().isEmpty() ? null : dish;
     }
 
     /** What the dish would be with this in it too. */
@@ -315,7 +316,11 @@ public class DoughBlockEntity extends BlockEntity {
             if (water >= balls) {
                 hint(player, "empty_hand");
             } else if (!client) {
-                pour(player, hand, stack, bucket);
+                if (blend.holdsTogether()) {
+                    pour(player, hand, stack, bucket);
+                } else {
+                    player.displayClientMessage(tooMuch(Grain.CHESTNUT), true);
+                }
             }
             return ItemInteractionResult.sidedSuccess(client);
         }
@@ -370,8 +375,23 @@ public class DoughBlockEntity extends BlockEntity {
         if (starter || !additions.isEmpty()) {
             return message("flour_first");
         }
+        Grain grain = ((FlourItem) stack.getItem()).getGrain();
+        if (balls < MAX_BALLS && !hasRoomFor(grain)) {
+            return tooMuch(grain);
+        }
         return balls >= MAX_BALLS || stack.getCount() >= Grain.FLOUR_PER_BALL || player.hasInfiniteMaterials()
                 ? null : message("more_flour", Grain.FLOUR_PER_BALL);
+    }
+
+    /** A heap can start with flour that has no gluten, as long as there is room left for enough of one that has. */
+    private boolean hasRoomFor(Grain grain) {
+        return grain.hasGluten() || (heaped.stream().anyMatch(Grain::hasGluten)
+                ? getBlendWith(grain).holdsTogether() : heaped.size() < MAX_BALLS / 2);
+    }
+
+    /** Doesn't say how much is too much, which is for the player to find out (Benji's call). */
+    private static Component tooMuch(Grain grain) {
+        return message("too_much", grain.getName());
     }
 
     /** Heaps one ball's flour from the stack onto what is here. Server side. */
@@ -557,10 +577,6 @@ public class DoughBlockEntity extends BlockEntity {
         clock.start(level);
         act(Action.SHAPE);
         play(SoundEvents.SLIME_SQUISH, 0.5F, 0.9F);
-        // With starter in it, the text at the crosshair says how it is rising
-        if (!starter) {
-            player.displayClientMessage(shape.getBakingPlace(), true);
-        }
     }
 
     /** Cuts this pattern into every loaf here. Server side. */
@@ -700,7 +716,7 @@ public class DoughBlockEntity extends BlockEntity {
     /** Shows how much flour and water there is, or the ingredients once there are any. */
     private void status(Player player) {
         if (additions.isEmpty()) {
-            hint(player, water < balls ? "status" : "status_ready", balls, MAX_BALLS, water, balls);
+            hint(player, "status", balls, MAX_BALLS, water, balls);
         } else {
             hint(player, "status_ingredients", additions.size(), MAX_ADDITIONS, DishText.list(DoughTraits.getAddedItems(getDish())));
         }

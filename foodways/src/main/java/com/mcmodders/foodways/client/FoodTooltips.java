@@ -36,9 +36,11 @@ public class FoodTooltips {
         Dish dish = stack.get(Foodways.DISH);
         if (dish != null) {
             lines.add(DishText.describe(dish));
+            // What bread is made of is in its name already, but in a stew flour is an ingredient like any other
+            List<Component> ingredients = DishText.listIngredients(stack.is(Foodways.STEW) ? dish : dish.withoutBase());
             if (Screen.hasShiftDown()) {
-                lines.addAll(DishText.listIngredients(dish));
-            } else {
+                lines.addAll(ingredients);
+            } else if (!ingredients.isEmpty()) {
                 lines.add(Component.translatable("tooltip.foodways.ingredients").withStyle(ChatFormatting.DARK_GRAY));
             }
         }

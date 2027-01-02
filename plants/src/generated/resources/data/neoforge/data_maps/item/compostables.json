@@ -1,5 +1,11 @@
 {
   "values": {
+    "kithplants:chestnut": {
+      "chance": 0.3
+    },
+    "kithplants:chestnut_branch": {
+      "chance": 0.3
+    },
     "kithplants:chili": {
       "chance": 0.65
     },
@@ -25,6 +31,21 @@
       "chance": 0.3
     },
     "kithplants:garlic_seeds": {
+      "chance": 0.3
+    },
+    "kithplants:plum": {
+      "chance": 0.65
+    },
+    "kithplants:plum_branch": {
+      "chance": 0.3
+    },
+    "kithplants:plum_half": {
+      "chance": 0.3
+    },
+    "kithplants:plum_pit": {
+      "chance": 0.3
+    },
+    "kithplants:roasted_chestnut": {
       "chance": 0.3
     },
     "kithplants:thyme_sprig": {

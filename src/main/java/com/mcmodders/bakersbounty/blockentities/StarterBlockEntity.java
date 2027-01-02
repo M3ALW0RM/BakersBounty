@@ -141,7 +141,7 @@ public class StarterBlockEntity extends BlockEntity {
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** What is in it and what comes of it. */
+    /** What is in it. */
     public Component describe() {
         return starter == null ? Component.translatable("starter.bakersbounty.water") : starter.describe();
     }

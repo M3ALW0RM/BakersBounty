@@ -1,6 +1,9 @@
 package com.mcmodders.foodways.stew;
 
 import com.mcmodders.foodways.Dish;
+import com.mcmodders.foodways.DishText;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -19,6 +22,11 @@ public interface Dumpling {
 
     /** What the stew remembers of it: a color of its own, and what is mixed into it. */
     Dish.Ingredient getIngredient(ItemStack stack);
+
+    /** What it is called among the ingredients, such as "Wheat Dumpling". In the name of a stew it is always the short one. */
+    default Component getName(Dish.Ingredient ingredient) {
+        return DishText.nameInDish((Item) this);
+    }
 
     static boolean is(ItemStack stack) {
         return stack.getItem() instanceof Dumpling dumpling && dumpling.isDumpling(stack);
